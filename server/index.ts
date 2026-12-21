@@ -74,6 +74,8 @@ export async function createGameServer(): Promise<GameServerRuntime> {
     res.end(JSON.stringify({ error: 'Not Found' }));
   });
 
+  const explicitCorsConfigured = Boolean(process.env.CORS_ORIGIN?.trim());
+
   const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
     cors: {
       origin: (origin, callback) => {
@@ -81,7 +83,8 @@ export async function createGameServer(): Promise<GameServerRuntime> {
         if (
           cfg.corsOrigins.includes('*') ||
           cfg.corsOrigins.includes(origin) ||
-          (!cfg.isProduction && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+          (!explicitCorsConfigured && /^https?:\/\/[^/]+:(3100|3110)$/.test(origin))
         ) {
           return callback(null, true);
         }

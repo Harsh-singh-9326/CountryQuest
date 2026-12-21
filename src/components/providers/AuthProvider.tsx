@@ -40,6 +40,16 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+async function safeJson(res: Response): Promise<Record<string, any>> {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { error: `Server returned HTTP ${res.status}` };
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<PlayerSummary | null>(null);
   const [settings, setSettings] = useState<UserSettingsState | null>(null);
@@ -79,16 +89,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
       });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!res.ok) {
-        return { ok: false, error: data.error || 'Login failed' };
+        return { ok: false, error: data.error || `Login failed (${res.status})` };
       }
       setUser(data.user);
       setSocketToken(data.socketToken);
       await refreshUser();
       return { ok: true };
     } catch {
-      return { ok: false, error: 'Network error while signing in' };
+      return { ok: false, error: 'Unable to reach Country Clash server' };
     }
   }, [refreshUser]);
 
@@ -110,16 +120,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...params, timezone }),
         });
-        const data = await res.json();
+        const data = await safeJson(res);
         if (!res.ok) {
-          return { ok: false, error: data.error || 'Registration failed' };
+          return { ok: false, error: data.error || `Registration failed (${res.status})` };
         }
         setUser(data.user);
         setSocketToken(data.socketToken);
         await refreshUser();
         return { ok: true };
       } catch {
-        return { ok: false, error: 'Network error while creating account' };
+        return { ok: false, error: 'Unable to reach Country Clash server' };
       }
     },
     [refreshUser]
@@ -141,16 +151,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...params, timezone }),
         });
-        const data = await res.json();
+        const data = await safeJson(res);
         if (!res.ok) {
-          return { ok: false, error: data.error || 'Unable to start guest session' };
+          return { ok: false, error: data.error || `Unable to start session (${res.status})` };
         }
         setUser(data.user);
         setSocketToken(data.socketToken);
         await refreshUser();
         return { ok: true };
       } catch {
-        return { ok: false, error: 'Network error while starting session' };
+        return { ok: false, error: 'Unable to reach Country Clash server' };
       }
     },
     [refreshUser]

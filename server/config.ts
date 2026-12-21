@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 
 export interface AppConfig {
@@ -31,17 +32,33 @@ function resolveSessionSecret(): string {
   if (configured && configured.length >= 32 && !configured.startsWith('replace-with-')) {
     return configured;
   }
-  if (process.env.NODE_ENV === 'production' && !configured) {
-    throw new Error('SESSION_SECRET must be set to at least 32 characters in production');
+  if (cachedFallbackSecret) {
+    return cachedFallbackSecret;
   }
-  if (!cachedFallbackSecret) {
-    // Deterministic dev secret per workspace path if unset in local dev, so Next.js and Game Server share the same signing key across processes!
+
+  // Persist an auto-generated random secret in data/.session-secret so Next.js and
+  // the standalone Game Server share the exact same key when SESSION_SECRET is unset.
+  const secretFile = path.resolve(process.cwd(), 'data', '.session-secret');
+  try {
+    if (fs.existsSync(secretFile)) {
+      const stored = fs.readFileSync(secretFile, 'utf8').trim();
+      if (stored.length >= 32) {
+        cachedFallbackSecret = stored;
+        return stored;
+      }
+    }
+    fs.mkdirSync(path.dirname(secretFile), { recursive: true });
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(secretFile, generated, { mode: 0o600 });
+    cachedFallbackSecret = generated;
+    return generated;
+  } catch {
     cachedFallbackSecret = crypto
       .createHash('sha256')
-      .update(`country-clash-dev-secret:${process.cwd()}`)
+      .update(`country-clash-fallback:${process.cwd()}`)
       .digest('hex');
+    return cachedFallbackSecret;
   }
-  return cachedFallbackSecret;
 }
 
 export function getConfig(): AppConfig {

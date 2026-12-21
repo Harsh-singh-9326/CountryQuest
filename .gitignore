@@ -5,6 +5,7 @@ dist-server
 .env.local
 data/*.sqlite
 data/*.sqlite-*
+data/.session-secret
 coverage
 *.log
 .DS_Store
