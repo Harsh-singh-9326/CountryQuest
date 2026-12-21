@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getDb } from '../../../../server/db/index.js';
+import { findCountryByIso2 } from '../../../../server/geo/ip-country.js';
 import { logger } from '../../../../server/logger.js';
 import { AVATAR_OPTIONS, getAuthenticatedUser } from '../../../lib/server-auth.js';
 
@@ -9,6 +10,7 @@ const UpdateSettingsSchema = z.object({
   preferredRegion: z.enum(['global', 'europe', 'americas', 'asia', 'africa', 'oceania']).optional(),
   soundEnabled: z.boolean().optional(),
   animationsEnabled: z.boolean().optional(),
+  countryIso2: z.string().trim().length(2).optional(),
 }).strict();
 
 export async function GET(request: Request) {
@@ -60,7 +62,19 @@ export async function PATCH(request: Request) {
     );
   }
 
+  const { countryIso2, ...rest } = parsed.data;
+  const countryMatch = countryIso2 ? findCountryByIso2(countryIso2) : undefined;
   const db = await getDb();
-  const updated = await db.updateUserSettings(session.id, parsed.data);
+  const updated = await db.updateUserSettings(session.id, {
+    ...rest,
+    ...(countryMatch
+      ? {
+          countryIso2: countryMatch.iso2,
+          countryIso3: countryMatch.iso3,
+          countryName: countryMatch.name,
+          flagUrl: countryMatch.flagUrl,
+        }
+      : {}),
+  });
   return NextResponse.json({ settings: updated });
 }

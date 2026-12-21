@@ -84,6 +84,12 @@ export class PostgresAdapter implements DatabaseRepository {
       );
       await client.query(m4);
 
+      const m5 = fs.readFileSync(
+        path.resolve(process.cwd(), 'supabase/migrations/005_guest_play_and_country_flags.sql'),
+        'utf8'
+      );
+      await client.query(m5);
+
       // Ensure local_credentials table exists if local auth is paired with Postgres in Docker
       await client.query(`
         CREATE TABLE IF NOT EXISTS public.local_credentials (
@@ -159,6 +165,10 @@ export class PostgresAdapter implements DatabaseRepository {
     username: string;
     passwordHash: string;
     avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
   }): Promise<AuthUserRecord> {
     const client = await this.pool.connect();
     const avatarUrl = params.avatarUrl || '/avatars/globe.svg';
@@ -166,8 +176,18 @@ export class PostgresAdapter implements DatabaseRepository {
     try {
       await client.query('BEGIN');
       await client.query(
-        'INSERT INTO public.profiles (id, username, avatar_url) VALUES ($1, $2, $3)',
-        [params.id, params.username, avatarUrl]
+        `INSERT INTO public.profiles (
+          id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)`,
+        [
+          params.id,
+          params.username,
+          avatarUrl,
+          params.countryIso2 ?? null,
+          params.countryIso3 ?? null,
+          params.countryName ?? null,
+          params.flagUrl ?? null,
+        ]
       );
       await client.query(
         'INSERT INTO public.local_credentials (id, email, password_hash) VALUES ($1, $2, $3)',
@@ -189,11 +209,58 @@ export class PostgresAdapter implements DatabaseRepository {
     }
   }
 
+  async createGuestUser(params: {
+    id: string;
+    username: string;
+    avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
+  }): Promise<AuthUserRecord> {
+    const client = await this.pool.connect();
+    const avatarUrl = params.avatarUrl || '/avatars/globe.svg';
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        `INSERT INTO public.profiles (
+          id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)`,
+        [
+          params.id,
+          params.username,
+          avatarUrl,
+          params.countryIso2 ?? null,
+          params.countryIso3 ?? null,
+          params.countryName ?? null,
+          params.flagUrl ?? null,
+        ]
+      );
+      await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [
+        params.id,
+      ]);
+      await client.query('INSERT INTO public.player_ratings (player_id) VALUES ($1)', [
+        params.id,
+      ]);
+      await client.query('COMMIT');
+      return { id: params.id, email: `${params.id}@guest.local`, username: params.username, avatarUrl };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
   async ensureExternalUserProfile(params: {
     id: string;
     email: string;
     username: string;
     avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
   }): Promise<AuthUserRecord> {
     const existing = await this.pool.query(
       'SELECT id, username, avatar_url FROM public.profiles WHERE id = $1',
@@ -213,8 +280,18 @@ export class PostgresAdapter implements DatabaseRepository {
     try {
       await client.query('BEGIN');
       await client.query(
-        'INSERT INTO public.profiles (id, username, avatar_url) VALUES ($1, $2, $3)',
-        [params.id, params.username, avatarUrl]
+        `INSERT INTO public.profiles (
+          id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)`,
+        [
+          params.id,
+          params.username,
+          avatarUrl,
+          params.countryIso2 ?? null,
+          params.countryIso3 ?? null,
+          params.countryName ?? null,
+          params.flagUrl ?? null,
+        ]
       );
       await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [
         params.id,
@@ -255,7 +332,8 @@ export class PostgresAdapter implements DatabaseRepository {
 
   async getPlayerSummary(playerId: string): Promise<PlayerSummary | null> {
     const res = await this.pool.query(
-      `SELECT p.id, p.username, p.avatar_url, r.rating, s.wins, s.losses, s.draws
+      `SELECT p.id, p.username, p.avatar_url, p.country_iso2, p.country_iso3, p.country_name, p.flag_url, p.is_guest,
+              r.rating, s.wins, s.losses, s.draws
        FROM public.profiles p
        JOIN public.player_ratings r ON r.player_id = p.id
        JOIN public.player_stats s ON s.player_id = p.id
@@ -268,6 +346,11 @@ export class PostgresAdapter implements DatabaseRepository {
       id: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      countryIso2: row.country_iso2 ?? undefined,
+      countryIso3: row.country_iso3 ?? undefined,
+      countryName: row.country_name ?? undefined,
+      flagUrl: row.flag_url ?? undefined,
+      isGuest: Boolean(row.is_guest),
       rating: row.rating,
       tier: getEloTier(row.rating),
       wins: row.wins,
@@ -282,7 +365,7 @@ export class PostgresAdapter implements DatabaseRepository {
   }): Promise<PlayerProfileData | null> {
     const res = await this.pool.query(
       `SELECT
-        p.id, p.username, p.avatar_url, p.created_at,
+        p.id, p.username, p.avatar_url, p.country_iso2, p.country_name, p.flag_url, p.is_guest, p.created_at,
         r.rating, r.weekly_score, r.monthly_score, r.weekly_period_key, r.monthly_period_key,
         s.wins, s.losses, s.draws, s.total_matches, s.highest_score,
         s.current_win_streak, s.best_win_streak,
@@ -325,6 +408,10 @@ export class PostgresAdapter implements DatabaseRepository {
       id: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      countryIso2: row.country_iso2 ?? undefined,
+      countryName: row.country_name ?? undefined,
+      flagUrl: row.flag_url ?? undefined,
+      isGuest: Boolean(row.is_guest),
       createdAt: new Date(row.created_at).toISOString(),
       rating: row.rating,
       tier: getEloTier(row.rating),
@@ -351,7 +438,7 @@ export class PostgresAdapter implements DatabaseRepository {
 
   async getUserSettings(playerId: string): Promise<UserSettingsRecord | null> {
     const res = await this.pool.query(
-      'SELECT id, username, avatar_url, preferred_region, sound_enabled, animations_enabled FROM public.profiles WHERE id = $1',
+      'SELECT id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, preferred_region, sound_enabled, animations_enabled FROM public.profiles WHERE id = $1',
       [playerId]
     );
     const row = res.rows[0];
@@ -360,6 +447,10 @@ export class PostgresAdapter implements DatabaseRepository {
       id: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      countryIso2: row.country_iso2 ?? undefined,
+      countryIso3: row.country_iso3 ?? undefined,
+      countryName: row.country_name ?? undefined,
+      flagUrl: row.flag_url ?? undefined,
       preferredRegion: row.preferred_region,
       soundEnabled: row.sound_enabled,
       animationsEnabled: row.animations_enabled,
@@ -373,14 +464,22 @@ export class PostgresAdapter implements DatabaseRepository {
     await this.pool.query(
       `UPDATE public.profiles
        SET avatar_url = COALESCE($2, avatar_url),
-           preferred_region = COALESCE($3, preferred_region),
-           sound_enabled = COALESCE($4, sound_enabled),
-           animations_enabled = COALESCE($5, animations_enabled),
+           country_iso2 = COALESCE($3, country_iso2),
+           country_iso3 = COALESCE($4, country_iso3),
+           country_name = COALESCE($5, country_name),
+           flag_url = COALESCE($6, flag_url),
+           preferred_region = COALESCE($7, preferred_region),
+           sound_enabled = COALESCE($8, sound_enabled),
+           animations_enabled = COALESCE($9, animations_enabled),
            updated_at = NOW()
        WHERE id = $1`,
       [
         playerId,
         settings.avatarUrl ?? null,
+        settings.countryIso2 ?? null,
+        settings.countryIso3 ?? null,
+        settings.countryName ?? null,
+        settings.flagUrl ?? null,
         settings.preferredRegion ?? null,
         settings.soundEnabled ?? null,
         settings.animationsEnabled ?? null,
@@ -654,7 +753,7 @@ export class PostgresAdapter implements DatabaseRepository {
     if (params.period === 'friends') {
       if (!params.viewerId) return [];
       const res = await this.pool.query(
-        `SELECT p.id, p.username, p.avatar_url, r.rating, s.wins, s.losses, s.draws, s.total_matches
+        `SELECT p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating, s.wins, s.losses, s.draws, s.total_matches
          FROM public.profiles p
          JOIN public.player_ratings r ON r.player_id = p.id
          JOIN public.player_stats s ON s.player_id = p.id
@@ -673,6 +772,8 @@ export class PostgresAdapter implements DatabaseRepository {
         playerId: row.id,
         username: row.username,
         avatarUrl: row.avatar_url,
+        flagUrl: row.flag_url ?? undefined,
+        countryName: row.country_name ?? undefined,
         rating: row.rating,
         tier: getEloTier(row.rating),
         wins: row.wins,
@@ -690,7 +791,7 @@ export class PostgresAdapter implements DatabaseRepository {
 
       const res = await this.pool.query(
         `SELECT
-          p.id, p.username, p.avatar_url, r.rating,
+          p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating,
           CASE WHEN r.${keyCol} = $1 THEN r.${col} ELSE 0 END AS period_score,
           s.wins, s.losses, s.draws, s.total_matches
          FROM public.profiles p
@@ -705,6 +806,8 @@ export class PostgresAdapter implements DatabaseRepository {
         playerId: row.id,
         username: row.username,
         avatarUrl: row.avatar_url,
+        flagUrl: row.flag_url ?? undefined,
+        countryName: row.country_name ?? undefined,
         rating: row.rating,
         tier: getEloTier(row.rating),
         wins: row.wins,
@@ -717,7 +820,7 @@ export class PostgresAdapter implements DatabaseRepository {
     }
 
     const res = await this.pool.query(
-      `SELECT p.id, p.username, p.avatar_url, r.rating, s.wins, s.losses, s.draws, s.total_matches
+      `SELECT p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating, s.wins, s.losses, s.draws, s.total_matches
        FROM public.profiles p
        JOIN public.player_ratings r ON r.player_id = p.id
        JOIN public.player_stats s ON s.player_id = p.id
@@ -730,6 +833,8 @@ export class PostgresAdapter implements DatabaseRepository {
       playerId: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      flagUrl: row.flag_url ?? undefined,
+      countryName: row.country_name ?? undefined,
       rating: row.rating,
       tier: getEloTier(row.rating),
       wins: row.wins,

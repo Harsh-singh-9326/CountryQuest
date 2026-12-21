@@ -181,7 +181,20 @@ export function MatchArena({ matchId }: { matchId: string }) {
                 className="mx-auto h-16 w-16 rounded-xl border border-[#25334F]"
               />
               <div>
-                <div className="text-lg font-semibold text-white">{me.username}</div>
+                <div className="flex items-center justify-center gap-2">
+                  {me.flagUrl && (
+                    <img
+                      src={me.flagUrl}
+                      alt={me.countryName ?? 'Flag'}
+                      title={me.countryName}
+                      className="h-4 w-6 rounded-sm border border-[#25334F] object-cover"
+                    />
+                  )}
+                  <span className="text-lg font-semibold text-white">{me.username}</span>
+                </div>
+                {me.countryName && (
+                  <div className="text-xs text-slate-400 mt-0.5">{me.countryName}</div>
+                )}
                 <div className="mt-1 flex items-center justify-center gap-2">
                   <span className="font-mono text-sm text-slate-300">
                     {me.rating} Elo
@@ -231,6 +244,14 @@ export function MatchArena({ matchId }: { matchId: string }) {
               />
               <div>
                 <div className="flex items-center justify-center gap-2">
+                  {opponent.flagUrl && !opponent.isAi && (
+                    <img
+                      src={opponent.flagUrl}
+                      alt={opponent.countryName ?? 'Flag'}
+                      title={opponent.countryName}
+                      className="h-4 w-6 rounded-sm border border-[#25334F] object-cover"
+                    />
+                  )}
                   <span className="text-lg font-semibold text-white">
                     {opponent.username}
                   </span>
@@ -240,6 +261,9 @@ export function MatchArena({ matchId }: { matchId: string }) {
                     </span>
                   )}
                 </div>
+                {!opponent.isAi && opponent.countryName && (
+                  <div className="text-xs text-slate-400 mt-0.5">{opponent.countryName}</div>
+                )}
                 {opponent.isAi && opponent.flagUrl && (
                   <div className="mt-1.5 flex items-center justify-center gap-1.5 text-xs text-slate-300">
                     <img
@@ -396,8 +420,18 @@ export function MatchArena({ matchId }: { matchId: string }) {
             </div>
 
             <div className="min-w-0">
-              <div className="truncate text-xs sm:text-sm font-semibold text-white">
-                {me.username}
+              <div className="flex items-center gap-1.5">
+                {me.flagUrl && (
+                  <img
+                    src={me.flagUrl}
+                    alt={me.countryName ?? 'Flag'}
+                    title={me.countryName}
+                    className="h-3.5 w-5 rounded-sm object-cover shrink-0"
+                  />
+                )}
+                <span className="truncate text-xs sm:text-sm font-semibold text-white">
+                  {me.username}
+                </span>
               </div>
               <div className="flex items-center gap-1.5 text-xs">
                 <span className="font-mono font-bold text-blue-400 text-sm sm:text-base">
@@ -469,6 +503,14 @@ export function MatchArena({ matchId }: { matchId: string }) {
                 <span className="truncate text-xs sm:text-sm font-semibold text-white">
                   {opponent.username}
                 </span>
+                {opponent.flagUrl && (
+                  <img
+                    src={opponent.flagUrl}
+                    alt={opponent.countryName ?? 'Flag'}
+                    title={opponent.countryName}
+                    className="h-3.5 w-5 rounded-sm object-cover shrink-0"
+                  />
+                )}
               </div>
               <div className="flex items-center justify-end gap-1.5 text-xs">
                 {opponentSubmitted ? (

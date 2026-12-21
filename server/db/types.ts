@@ -32,6 +32,10 @@ export interface UserSettingsInput {
   preferredRegion?: string;
   soundEnabled?: boolean;
   animationsEnabled?: boolean;
+  countryIso2?: string;
+  countryIso3?: string;
+  countryName?: string;
+  flagUrl?: string;
 }
 
 export interface UserSettingsRecord {
@@ -41,6 +45,10 @@ export interface UserSettingsRecord {
   preferredRegion: string;
   soundEnabled: boolean;
   animationsEnabled: boolean;
+  countryIso2?: string;
+  countryIso3?: string;
+  countryName?: string;
+  flagUrl?: string;
 }
 
 export interface CreateMatchInput {
@@ -166,12 +174,29 @@ export interface DatabaseRepository {
     username: string;
     passwordHash: string;
     avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
+  }): Promise<AuthUserRecord>;
+  createGuestUser(params: {
+    id: string;
+    username: string;
+    avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
   }): Promise<AuthUserRecord>;
   ensureExternalUserProfile(params: {
     id: string;
     email: string;
     username: string;
     avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
   }): Promise<AuthUserRecord>;
   findLocalUserByEmailOrUsername(identifier: string): Promise<AuthUserRecord | null>;
   getPlayerSummary(playerId: string): Promise<PlayerSummary | null>;

@@ -1,9 +1,9 @@
 'use client';
 
 import { Loader2, Radio, X } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useSocket } from '../../components/providers/SocketProvider';
 
@@ -25,14 +25,11 @@ export default function MatchmakingPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 text-center space-y-4">
-        <p className="text-slate-300">Sign in required to enter matchmaking.</p>
-        <Link
-          href="/auth/login"
-          className="inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
-        >
-          Sign In
-        </Link>
+      <div className="mx-auto max-w-xl px-4 py-12 space-y-4">
+        <QuickPlayCard
+          title="Enter Your Name to Find a Match"
+          ctaLabel="Join Queue"
+        />
       </div>
     );
   }

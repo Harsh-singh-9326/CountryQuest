@@ -1,4 +1,4 @@
-import { ArrowRight, Flag, Globe2, MapPin, ShieldCheck, Swords, Trophy } from 'lucide-react';
+import { ArrowRight, Bot, Flag, Globe2, MapPin, ShieldCheck, Swords, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { getDb } from '../../server/db/index';
 
@@ -41,6 +41,13 @@ export default async function LandingPage() {
               <Swords className="h-4 w-4" />
               Play Online
               <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/play-ai"
+              className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-5 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-600/30 transition-colors"
+            >
+              <Bot className="h-4 w-4" />
+              Play Against AI
             </Link>
             <Link
               href="/daily"
@@ -96,8 +103,15 @@ export default async function LandingPage() {
                         className="h-7 w-7 rounded border border-[#25334F]"
                       />
                       <div>
-                        <div className="text-sm font-medium text-white">
-                          {entry.username}
+                        <div className="flex items-center gap-1.5 text-sm font-medium text-white">
+                          {entry.flagUrl && (
+                            <img
+                              src={entry.flagUrl}
+                              alt={entry.countryName ?? 'Flag'}
+                              className="h-3.5 w-5 rounded-sm object-cover"
+                            />
+                          )}
+                          <span>{entry.username}</span>
                         </div>
                         <div className="text-[11px] text-slate-400">
                           {entry.wins}W - {entry.losses}L

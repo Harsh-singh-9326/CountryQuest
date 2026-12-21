@@ -27,6 +27,8 @@ interface FriendshipItem {
 export default function SettingsPage() {
   const { user, settings, refreshUser, loading } = useAuth();
   const [avatarUrl, setAvatarUrl] = useState('/avatars/globe.svg');
+  const [countryIso2, setCountryIso2] = useState('');
+  const [countries, setCountries] = useState<Array<{ iso2: string; name: string }>>([]);
   const [preferredRegion, setPreferredRegion] = useState('global');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [animationsEnabled, setAnimationsEnabled] = useState(true);
@@ -40,11 +42,19 @@ export default function SettingsPage() {
   useEffect(() => {
     if (settings) {
       setAvatarUrl(settings.avatarUrl);
+      setCountryIso2(settings.countryIso2 ?? '');
       setPreferredRegion(settings.preferredRegion);
       setSoundEnabled(settings.soundEnabled);
       setAnimationsEnabled(settings.animationsEnabled);
     }
   }, [settings]);
+
+  useEffect(() => {
+    fetch('/api/countries', { cache: 'force-cache' })
+      .then((r) => r.json())
+      .then((d) => setCountries(d.countries ?? []))
+      .catch(() => {});
+  }, []);
 
   const loadFriends = () => {
     if (!user) return;
@@ -66,6 +76,7 @@ export default function SettingsPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         avatarUrl,
+        ...(countryIso2 ? { countryIso2 } : {}),
         preferredRegion,
         soundEnabled,
         animationsEnabled,
@@ -171,6 +182,24 @@ export default function SettingsPage() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            Country Flag
+          </label>
+          <select
+            value={countryIso2}
+            onChange={(e) => setCountryIso2(e.target.value)}
+            className="w-full sm:w-64 rounded-lg border border-[#25334F] bg-[#0B111E] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+          >
+            <option value="">Auto-detected</option>
+            {countries.map((c) => (
+              <option key={c.iso2} value={c.iso2}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>

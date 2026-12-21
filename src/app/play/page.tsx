@@ -4,6 +4,7 @@ import { Flag, Globe2, MapPin, ShieldCheck, Swords } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useSocket } from '../../components/providers/SocketProvider';
 import { TierBadge } from '../../components/ui/TierBadge';
@@ -37,26 +38,15 @@ export default function PlayOnlinePage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center space-y-4">
-        <Swords className="mx-auto h-10 w-10 text-blue-400" />
-        <h1 className="text-2xl font-bold text-white">Sign in to Play Online</h1>
-        <p className="text-sm text-slate-400">
-          Ranked 1v1 matchmaking requires an authenticated player account.
-        </p>
-        <div className="flex justify-center gap-3 pt-2">
-          <Link
-            href="/auth/login"
-            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/auth/register"
-            className="rounded-lg border border-[#25334F] bg-[#11192B] px-5 py-2.5 text-sm font-medium text-slate-200"
-          >
-            Register
-          </Link>
+      <div className="mx-auto max-w-xl px-4 py-12 space-y-6">
+        <div className="text-center space-y-2">
+          <Swords className="mx-auto h-10 w-10 text-blue-400" />
+          <h1 className="text-2xl font-bold text-white">Play Online — 1v1 Arena</h1>
+          <p className="text-sm text-slate-400">
+            Sign in is optional. Enter your name and jump straight into matchmaking.
+          </p>
         </div>
+        <QuickPlayCard ctaLabel="Continue to Matchmaking" />
       </div>
     );
   }
@@ -92,7 +82,16 @@ export default function PlayOnlinePage() {
           <div className="flex items-center gap-3 rounded-xl border border-[#25334F] bg-[#0B111E] px-4 py-2.5">
             <img src={user.avatarUrl} alt={user.username} className="h-9 w-9 rounded-lg" />
             <div>
-              <div className="text-sm font-semibold text-white">{user.username}</div>
+              <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                {user.flagUrl && (
+                  <img
+                    src={user.flagUrl}
+                    alt={user.countryName ?? 'Flag'}
+                    className="h-3.5 w-5 rounded-sm object-cover"
+                  />
+                )}
+                <span>{user.username}</span>
+              </div>
               <div className="flex items-center gap-1.5 text-xs font-mono text-slate-300">
                 {user.rating} Elo <TierBadge tier={user.tier} />
               </div>

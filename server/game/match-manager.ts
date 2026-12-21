@@ -1341,6 +1341,8 @@ export class MatchManager {
           tierAfter: human.tier,
           leaderboardPosition: rank1,
           isAi: false,
+          flagUrl: human.flagUrl,
+          countryName: human.countryName,
         },
         [botP.id]: {
           playerId: botP.id,
@@ -1357,6 +1359,8 @@ export class MatchManager {
           tierAfter: botP.tier,
           leaderboardPosition: null,
           isAi: true,
+          flagUrl: botP.flagUrl,
+          countryName: botP.countryName,
         },
       };
 
@@ -1431,6 +1435,8 @@ export class MatchManager {
         ratingDelta: elo.playerADelta,
         tierAfter: getEloTier(elo.playerARatingAfter),
         leaderboardPosition: rank1,
+        flagUrl: p1.flagUrl,
+        countryName: p1.countryName,
       },
       [p2.id]: {
         playerId: p2.id,
@@ -1446,6 +1452,8 @@ export class MatchManager {
         ratingDelta: elo.playerBDelta,
         tierAfter: getEloTier(elo.playerBRatingAfter),
         leaderboardPosition: rank2,
+        flagUrl: p2.flagUrl,
+        countryName: p2.countryName,
       },
     };
 

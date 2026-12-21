@@ -5,6 +5,10 @@ import { z } from 'zod';
 import { hashPassword, signSessionToken } from '../../../../../server/auth/session.js';
 import { getConfig } from '../../../../../server/config.js';
 import { getDb } from '../../../../../server/db/index.js';
+import {
+  detectCountryFromRequest,
+  findCountryByIso2,
+} from '../../../../../server/geo/ip-country.js';
 import { logger } from '../../../../../server/logger.js';
 import { apiRateLimiter, attachSessionCookie, AVATAR_OPTIONS, getClientIp } from '../../../../lib/server-auth.js';
 
@@ -16,6 +20,8 @@ const RegisterSchema = z.object({
     .regex(/^[a-zA-Z0-9_]{3,20}$/, 'Username must be 3-20 characters (letters, numbers, underscore)'),
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
   avatarUrl: z.string().optional(),
+  countryIso2: z.string().trim().length(2).optional(),
+  timezone: z.string().max(64).optional(),
 }).strict();
 
 export async function POST(request: Request) {
@@ -39,9 +45,23 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, username, password, avatarUrl } = parsed.data;
+  const { email, username, password, avatarUrl, countryIso2, timezone } = parsed.data;
   const safeAvatar =
     avatarUrl && AVATAR_OPTIONS.includes(avatarUrl) ? avatarUrl : AVATAR_OPTIONS[0];
+
+  const explicitCountry = countryIso2 ? findCountryByIso2(countryIso2) : undefined;
+  const resolvedCountry = explicitCountry
+    ? {
+        iso2: explicitCountry.iso2,
+        iso3: explicitCountry.iso3,
+        countryName: explicitCountry.name,
+        flagUrl: explicitCountry.flagUrl,
+      }
+    : await detectCountryFromRequest({
+        headers: request.headers,
+        clientIp: ip,
+        timezoneHint: timezone,
+      });
 
   const cfg = getConfig();
   const db = await getDb();
@@ -69,6 +89,10 @@ export async function POST(request: Request) {
         email,
         username,
         avatarUrl: safeAvatar,
+        countryIso2: resolvedCountry.iso2,
+        countryIso3: resolvedCountry.iso3,
+        countryName: resolvedCountry.countryName,
+        flagUrl: resolvedCountry.flagUrl,
       });
 
       const sessionUser = { id: profile.id, username: profile.username, email: profile.email };
@@ -95,6 +119,10 @@ export async function POST(request: Request) {
       username,
       passwordHash,
       avatarUrl: safeAvatar,
+      countryIso2: resolvedCountry.iso2,
+      countryIso3: resolvedCountry.iso3,
+      countryName: resolvedCountry.countryName,
+      flagUrl: resolvedCountry.flagUrl,
     });
 
     const sessionUser = { id: created.id, username: created.username, email: created.email };

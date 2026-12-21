@@ -7,6 +7,10 @@ export interface UserSettingsState {
   id: string;
   username: string;
   avatarUrl: string;
+  countryIso2?: string;
+  countryIso3?: string;
+  countryName?: string;
+  flagUrl?: string;
   preferredRegion: string;
   soundEnabled: boolean;
   animationsEnabled: boolean;
@@ -23,6 +27,12 @@ interface AuthContextValue {
     email: string;
     username: string;
     password: string;
+    avatarUrl?: string;
+    countryIso2?: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  playAsGuest: (params: {
+    displayName: string;
+    countryIso2?: string;
     avatarUrl?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
@@ -88,12 +98,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       username: string;
       password: string;
       avatarUrl?: string;
+      countryIso2?: string;
     }) => {
       try {
+        const timezone =
+          typeof Intl !== 'undefined'
+            ? Intl.DateTimeFormat().resolvedOptions().timeZone
+            : undefined;
         const res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(params),
+          body: JSON.stringify({ ...params, timezone }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -105,6 +120,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { ok: true };
       } catch {
         return { ok: false, error: 'Network error while creating account' };
+      }
+    },
+    [refreshUser]
+  );
+
+  const playAsGuest = useCallback(
+    async (params: {
+      displayName: string;
+      countryIso2?: string;
+      avatarUrl?: string;
+    }) => {
+      try {
+        const timezone =
+          typeof Intl !== 'undefined'
+            ? Intl.DateTimeFormat().resolvedOptions().timeZone
+            : undefined;
+        const res = await fetch('/api/auth/guest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...params, timezone }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return { ok: false, error: data.error || 'Unable to start guest session' };
+        }
+        setUser(data.user);
+        setSocketToken(data.socketToken);
+        await refreshUser();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Network error while starting session' };
       }
     },
     [refreshUser]
@@ -127,6 +173,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshUser,
         login,
         register,
+        playAsGuest,
         logout,
       }}
     >

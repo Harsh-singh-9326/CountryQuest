@@ -79,6 +79,11 @@ export class SqliteAdapter implements DatabaseRepository {
         id TEXT PRIMARY KEY,
         username TEXT NOT NULL UNIQUE,
         avatar_url TEXT NOT NULL DEFAULT '/avatars/globe.svg',
+        country_iso2 TEXT,
+        country_iso3 TEXT,
+        country_name TEXT,
+        flag_url TEXT,
+        is_guest INTEGER NOT NULL DEFAULT 0,
         preferred_region TEXT NOT NULL DEFAULT 'global',
         sound_enabled INTEGER NOT NULL DEFAULT 1,
         animations_enabled INTEGER NOT NULL DEFAULT 1,
@@ -287,6 +292,21 @@ export class SqliteAdapter implements DatabaseRepository {
     if (!colNames.has('mute_emotes')) {
       this.db.exec('ALTER TABLE profiles ADD COLUMN mute_emotes INTEGER NOT NULL DEFAULT 0;');
     }
+    if (!colNames.has('country_iso2')) {
+      this.db.exec('ALTER TABLE profiles ADD COLUMN country_iso2 TEXT;');
+    }
+    if (!colNames.has('country_iso3')) {
+      this.db.exec('ALTER TABLE profiles ADD COLUMN country_iso3 TEXT;');
+    }
+    if (!colNames.has('country_name')) {
+      this.db.exec('ALTER TABLE profiles ADD COLUMN country_name TEXT;');
+    }
+    if (!colNames.has('flag_url')) {
+      this.db.exec('ALTER TABLE profiles ADD COLUMN flag_url TEXT;');
+    }
+    if (!colNames.has('is_guest')) {
+      this.db.exec('ALTER TABLE profiles ADD COLUMN is_guest INTEGER NOT NULL DEFAULT 0;');
+    }
 
     this.seedReferenceData();
   }
@@ -357,6 +377,10 @@ export class SqliteAdapter implements DatabaseRepository {
     username: string;
     passwordHash: string;
     avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
   }): Promise<AuthUserRecord> {
     const now = new Date().toISOString();
     const { weekKey, monthKey } = getUtcPeriodKeys();
@@ -373,9 +397,21 @@ export class SqliteAdapter implements DatabaseRepository {
 
       this.db
         .prepare(
-          'INSERT INTO profiles (id, username, avatar_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+          `INSERT INTO profiles (
+            id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
         )
-        .run(params.id, params.username, avatarUrl, now, now);
+        .run(
+          params.id,
+          params.username,
+          avatarUrl,
+          params.countryIso2 ?? null,
+          params.countryIso3 ?? null,
+          params.countryName ?? null,
+          params.flagUrl ?? null,
+          now,
+          now
+        );
 
       this.db
         .prepare('INSERT INTO player_stats (player_id, updated_at) VALUES (?, ?)')
@@ -401,11 +437,72 @@ export class SqliteAdapter implements DatabaseRepository {
     };
   }
 
+  async createGuestUser(params: {
+    id: string;
+    username: string;
+    avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
+  }): Promise<AuthUserRecord> {
+    const now = new Date().toISOString();
+    const { weekKey, monthKey } = getUtcPeriodKeys();
+    const avatarUrl = params.avatarUrl || '/avatars/globe.svg';
+
+    this.db.exec('BEGIN IMMEDIATE;');
+    try {
+      this.db
+        .prepare(
+          `INSERT INTO profiles (
+            id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
+        )
+        .run(
+          params.id,
+          params.username,
+          avatarUrl,
+          params.countryIso2 ?? null,
+          params.countryIso3 ?? null,
+          params.countryName ?? null,
+          params.flagUrl ?? null,
+          now,
+          now
+        );
+
+      this.db
+        .prepare('INSERT INTO player_stats (player_id, updated_at) VALUES (?, ?)')
+        .run(params.id, now);
+
+      this.db
+        .prepare(
+          'INSERT INTO player_ratings (player_id, rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key, updated_at) VALUES (?, 1000, 0, 0, ?, ?, ?)'
+        )
+        .run(params.id, weekKey, monthKey, now);
+
+      this.db.exec('COMMIT;');
+    } catch (err) {
+      this.db.exec('ROLLBACK;');
+      throw err;
+    }
+
+    return {
+      id: params.id,
+      email: `${params.id}@guest.local`,
+      username: params.username,
+      avatarUrl,
+    };
+  }
+
   async ensureExternalUserProfile(params: {
     id: string;
     email: string;
     username: string;
     avatarUrl?: string;
+    countryIso2?: string;
+    countryIso3?: string;
+    countryName?: string;
+    flagUrl?: string;
   }): Promise<AuthUserRecord> {
     const existing = this.db
       .prepare('SELECT id, username, avatar_url FROM profiles WHERE id = ?')
@@ -428,9 +525,21 @@ export class SqliteAdapter implements DatabaseRepository {
     try {
       this.db
         .prepare(
-          'INSERT INTO profiles (id, username, avatar_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+          `INSERT INTO profiles (
+            id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
         )
-        .run(params.id, params.username, avatarUrl, now, now);
+        .run(
+          params.id,
+          params.username,
+          avatarUrl,
+          params.countryIso2 ?? null,
+          params.countryIso3 ?? null,
+          params.countryName ?? null,
+          params.flagUrl ?? null,
+          now,
+          now
+        );
 
       this.db
         .prepare('INSERT INTO player_stats (player_id, updated_at) VALUES (?, ?)')
@@ -489,7 +598,8 @@ export class SqliteAdapter implements DatabaseRepository {
   async getPlayerSummary(playerId: string): Promise<PlayerSummary | null> {
     const row = this.db
       .prepare(`
-        SELECT p.id, p.username, p.avatar_url, r.rating, s.wins, s.losses, s.draws
+        SELECT p.id, p.username, p.avatar_url, p.country_iso2, p.country_iso3, p.country_name, p.flag_url, p.is_guest,
+               r.rating, s.wins, s.losses, s.draws
         FROM profiles p
         JOIN player_ratings r ON r.player_id = p.id
         JOIN player_stats s ON s.player_id = p.id
@@ -500,6 +610,11 @@ export class SqliteAdapter implements DatabaseRepository {
           id: string;
           username: string;
           avatar_url: string;
+          country_iso2: string | null;
+          country_iso3: string | null;
+          country_name: string | null;
+          flag_url: string | null;
+          is_guest: number;
           rating: number;
           wins: number;
           losses: number;
@@ -512,6 +627,11 @@ export class SqliteAdapter implements DatabaseRepository {
       id: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      countryIso2: row.country_iso2 ?? undefined,
+      countryIso3: row.country_iso3 ?? undefined,
+      countryName: row.country_name ?? undefined,
+      flagUrl: row.flag_url ?? undefined,
+      isGuest: Boolean(row.is_guest),
       rating: row.rating,
       tier: getEloTier(row.rating),
       wins: row.wins,
@@ -531,7 +651,7 @@ export class SqliteAdapter implements DatabaseRepository {
     const row = this.db
       .prepare(`
         SELECT
-          p.id, p.username, p.avatar_url, p.created_at,
+          p.id, p.username, p.avatar_url, p.country_iso2, p.country_name, p.flag_url, p.is_guest, p.created_at,
           r.rating, r.weekly_score, r.monthly_score, r.weekly_period_key, r.monthly_period_key,
           s.wins, s.losses, s.draws, s.total_matches, s.highest_score,
           s.current_win_streak, s.best_win_streak,
@@ -547,6 +667,10 @@ export class SqliteAdapter implements DatabaseRepository {
           id: string;
           username: string;
           avatar_url: string;
+          country_iso2: string | null;
+          country_name: string | null;
+          flag_url: string | null;
+          is_guest: number;
           created_at: string;
           rating: number;
           weekly_score: number;
@@ -603,6 +727,10 @@ export class SqliteAdapter implements DatabaseRepository {
       id: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      countryIso2: row.country_iso2 ?? undefined,
+      countryName: row.country_name ?? undefined,
+      flagUrl: row.flag_url ?? undefined,
+      isGuest: Boolean(row.is_guest),
       createdAt: row.created_at,
       rating: row.rating,
       tier: getEloTier(row.rating),
@@ -632,13 +760,17 @@ export class SqliteAdapter implements DatabaseRepository {
   async getUserSettings(playerId: string): Promise<UserSettingsRecord | null> {
     const row = this.db
       .prepare(
-        'SELECT id, username, avatar_url, preferred_region, sound_enabled, animations_enabled FROM profiles WHERE id = ?'
+        'SELECT id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, preferred_region, sound_enabled, animations_enabled FROM profiles WHERE id = ?'
       )
       .get(playerId) as
       | {
           id: string;
           username: string;
           avatar_url: string;
+          country_iso2: string | null;
+          country_iso3: string | null;
+          country_name: string | null;
+          flag_url: string | null;
           preferred_region: string;
           sound_enabled: number;
           animations_enabled: number;
@@ -649,6 +781,10 @@ export class SqliteAdapter implements DatabaseRepository {
       id: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      countryIso2: row.country_iso2 ?? undefined,
+      countryIso3: row.country_iso3 ?? undefined,
+      countryName: row.country_name ?? undefined,
+      flagUrl: row.flag_url ?? undefined,
       preferredRegion: row.preferred_region,
       soundEnabled: Boolean(row.sound_enabled),
       animationsEnabled: Boolean(row.animations_enabled),
@@ -665,11 +801,16 @@ export class SqliteAdapter implements DatabaseRepository {
     this.db
       .prepare(`
         UPDATE profiles
-        SET avatar_url = ?, preferred_region = ?, sound_enabled = ?, animations_enabled = ?, updated_at = ?
+        SET avatar_url = ?, country_iso2 = ?, country_iso3 = ?, country_name = ?, flag_url = ?,
+            preferred_region = ?, sound_enabled = ?, animations_enabled = ?, updated_at = ?
         WHERE id = ?
       `)
       .run(
         settings.avatarUrl ?? current.avatarUrl,
+        settings.countryIso2 ?? current.countryIso2 ?? null,
+        settings.countryIso3 ?? current.countryIso3 ?? null,
+        settings.countryName ?? current.countryName ?? null,
+        settings.flagUrl ?? current.flagUrl ?? null,
         settings.preferredRegion ?? current.preferredRegion,
         (settings.soundEnabled ?? current.soundEnabled) ? 1 : 0,
         (settings.animationsEnabled ?? current.animationsEnabled) ? 1 : 0,
@@ -1191,7 +1332,7 @@ export class SqliteAdapter implements DatabaseRepository {
       if (!params.viewerId) return [];
       const rows = this.db
         .prepare(`
-          SELECT p.id, p.username, p.avatar_url, r.rating, s.wins, s.losses, s.draws, s.total_matches
+          SELECT p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating, s.wins, s.losses, s.draws, s.total_matches
           FROM profiles p
           JOIN player_ratings r ON r.player_id = p.id
           JOIN player_stats s ON s.player_id = p.id
@@ -1208,6 +1349,8 @@ export class SqliteAdapter implements DatabaseRepository {
         id: string;
         username: string;
         avatar_url: string;
+        flag_url: string | null;
+        country_name: string | null;
         rating: number;
         wins: number;
         losses: number;
@@ -1220,6 +1363,8 @@ export class SqliteAdapter implements DatabaseRepository {
         playerId: row.id,
         username: row.username,
         avatarUrl: row.avatar_url,
+        flagUrl: row.flag_url ?? undefined,
+        countryName: row.country_name ?? undefined,
         rating: row.rating,
         tier: getEloTier(row.rating),
         wins: row.wins,
@@ -1238,7 +1383,7 @@ export class SqliteAdapter implements DatabaseRepository {
       const rows = this.db
         .prepare(`
           SELECT
-            p.id, p.username, p.avatar_url, r.rating,
+            p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating,
             CASE WHEN r.${keyCol} = ? THEN r.${col} ELSE 0 END AS period_score,
             s.wins, s.losses, s.draws, s.total_matches
           FROM profiles p
@@ -1251,6 +1396,8 @@ export class SqliteAdapter implements DatabaseRepository {
         id: string;
         username: string;
         avatar_url: string;
+        flag_url: string | null;
+        country_name: string | null;
         rating: number;
         period_score: number;
         wins: number;
@@ -1264,6 +1411,8 @@ export class SqliteAdapter implements DatabaseRepository {
         playerId: row.id,
         username: row.username,
         avatarUrl: row.avatar_url,
+        flagUrl: row.flag_url ?? undefined,
+        countryName: row.country_name ?? undefined,
         rating: row.rating,
         tier: getEloTier(row.rating),
         wins: row.wins,
@@ -1277,7 +1426,7 @@ export class SqliteAdapter implements DatabaseRepository {
 
     const rows = this.db
       .prepare(`
-        SELECT p.id, p.username, p.avatar_url, r.rating, s.wins, s.losses, s.draws, s.total_matches
+        SELECT p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating, s.wins, s.losses, s.draws, s.total_matches
         FROM profiles p
         JOIN player_ratings r ON r.player_id = p.id
         JOIN player_stats s ON s.player_id = p.id
@@ -1288,6 +1437,8 @@ export class SqliteAdapter implements DatabaseRepository {
       id: string;
       username: string;
       avatar_url: string;
+      flag_url: string | null;
+      country_name: string | null;
       rating: number;
       wins: number;
       losses: number;
@@ -1300,6 +1451,8 @@ export class SqliteAdapter implements DatabaseRepository {
       playerId: row.id,
       username: row.username,
       avatarUrl: row.avatar_url,
+      flagUrl: row.flag_url ?? undefined,
+      countryName: row.country_name ?? undefined,
       rating: row.rating,
       tier: getEloTier(row.rating),
       wins: row.wins,

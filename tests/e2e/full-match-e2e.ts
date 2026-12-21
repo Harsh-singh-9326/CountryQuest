@@ -96,7 +96,26 @@ async function main() {
     assert.equal(notFoundRes.status, 404);
     console.log(`E2E: Verified all ${pageRoutes.length} routes + 404 page.`);
 
-    // 2. Register two users via real REST API
+    // 2. Test frictionless Guest Play (name only + auto-detected country flag) & Geo Detection
+    const geoRes = await fetch(`${webUrl}/api/geo/detect?tz=Asia/Kolkata`);
+    assert.equal(geoRes.status, 200);
+    const geoData = await geoRes.json();
+    assert.equal(geoData.iso2, 'in');
+    assert.equal(geoData.flagUrl, '/flags/in.svg');
+
+    const guestRes = await fetch(`${webUrl}/api/auth/guest`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'Quick Guest', timezone: 'Asia/Kolkata' }),
+    });
+    assert.equal(guestRes.status, 201);
+    const guestData = await guestRes.json();
+    assert.equal(guestData.user.flagUrl, '/flags/in.svg');
+    assert.equal(guestData.user.countryName, 'India');
+    assert.equal(guestData.user.isGuest, true);
+    assert.ok(guestData.socketToken);
+
+    // 2b. Register two users via real REST API
     const regA = await fetch(`${webUrl}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -239,10 +258,11 @@ async function main() {
     assert.equal(matchEnd.state, 'MATCH_COMPLETED');
     assert.equal(matchEnd.rounds.length, 5);
 
-    // 6. Verify REST leaderboard, match history, and match detail updated
+    // 6. Verify REST leaderboard, match history, and match detail updated (Quick Guest + Alice + Bob = 3)
     const lbRes = await fetch(`${webUrl}/api/leaderboard?period=global`);
     const lbData = await lbRes.json();
-    assert.equal(lbData.entries.length, 2);
+    assert.equal(lbData.entries.length, 3);
+    assert.ok(lbData.entries.some((e: { flagUrl?: string }) => e.flagUrl === '/flags/in.svg'));
 
     const histRes = await fetch(`${webUrl}/api/matches/history`, { headers: { Cookie: cookieA } });
     const histData = await histRes.json();

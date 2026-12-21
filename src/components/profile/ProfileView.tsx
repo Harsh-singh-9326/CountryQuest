@@ -85,6 +85,14 @@ export function ProfileView({ targetUsername }: { targetUsername?: string }) {
           />
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
+              {profile.flagUrl && (
+                <img
+                  src={profile.flagUrl}
+                  alt={profile.countryName ?? 'Flag'}
+                  title={profile.countryName}
+                  className="h-5 w-7 rounded-sm border border-[#25334F] object-cover"
+                />
+              )}
               <h1 className="text-2xl font-bold text-white">{profile.username}</h1>
               <TierBadge tier={profile.tier} />
             </div>

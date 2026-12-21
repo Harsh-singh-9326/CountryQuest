@@ -56,10 +56,12 @@ export interface PlayerSummary {
   draws: number;
   ready?: boolean;
   connected?: boolean;
+  isGuest?: boolean;
   isAi?: boolean;
   aiDifficulty?: 'easy' | 'medium' | 'hard' | 'expert';
   aiPersonality?: string;
   countryIso2?: string;
+  countryIso3?: string;
   countryName?: string;
   flagUrl?: string;
 }
@@ -161,6 +163,8 @@ export interface MatchPlayerFinalStats {
   tierAfter: EloTier;
   leaderboardPosition: number | null;
   isAi?: boolean;
+  flagUrl?: string;
+  countryName?: string;
 }
 
 export interface MatchEndPayload {
@@ -208,12 +212,18 @@ export interface LeaderboardEntry {
   totalMatches: number;
   winRate: number;
   periodScore?: number;
+  flagUrl?: string;
+  countryName?: string;
 }
 
 export interface PlayerProfileData {
   id: string;
   username: string;
   avatarUrl: string;
+  countryIso2?: string;
+  countryName?: string;
+  flagUrl?: string;
+  isGuest?: boolean;
   createdAt: string;
   rating: number;
   tier: EloTier;

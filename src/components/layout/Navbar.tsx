@@ -107,6 +107,14 @@ export function Navbar() {
                   alt={user.username}
                   className="h-5 w-5 rounded"
                 />
+                {user.flagUrl && (
+                  <img
+                    src={user.flagUrl}
+                    alt={user.countryName ?? 'Flag'}
+                    title={user.countryName}
+                    className="h-3.5 w-5 rounded-sm object-cover"
+                  />
+                )}
                 <span className="font-medium">{user.username}</span>
               </Link>
 
@@ -173,6 +181,13 @@ export function Navbar() {
                 className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-200 hover:bg-[#182238]"
               >
                 <User className="h-4 w-4" />
+                {user.flagUrl && (
+                  <img
+                    src={user.flagUrl}
+                    alt={user.countryName ?? 'Flag'}
+                    className="h-3.5 w-5 rounded-sm object-cover"
+                  />
+                )}
                 {user.username} ({user.rating} Elo)
               </Link>
               <Link

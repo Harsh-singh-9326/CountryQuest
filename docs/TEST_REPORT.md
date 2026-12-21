@@ -4,8 +4,8 @@
 
 | Suite | Command | Scope | Result | Timing |
 | --- | --- | --- | --- | --- |
-| Vitest Suite (Unit, Integration, Security) | `npm test` | 6 files, 28 tests (`game-engine.test.ts`, `ai-bots.test.ts`, `emotes-and-share.test.ts`, `multiplayer-sync.test.ts`, `ai-and-emotes.test.ts`, `security-controls.test.ts`) | **28 / 28 passed** | 36.64s |
-| Full-Stack E2E | `npm run test:e2e` | Live `next start` + `server/index.ts`, 18 page routes + 404, registration, privilege escalation check, Daily Challenge, Emote Deck GET/PATCH, AI Opponents API, 5-round 2-player Socket.IO match, leaderboard & history verification | **Passed** | 28s |
+| Vitest Suite (Unit, Integration, Security) | `npm test` | 7 files, 31 tests (`game-engine.test.ts`, `ai-bots.test.ts`, `emotes-and-share.test.ts`, `ip-country.test.ts`, `multiplayer-sync.test.ts`, `ai-and-emotes.test.ts`, `security-controls.test.ts`) | **31 / 31 passed** | 34.59s |
+| Full-Stack E2E | `npm run test:e2e` | Live `next start` + `server/index.ts`, 18 page routes + 404, geo detect, name-only guest play with country flag, registration, privilege escalation check, Daily Challenge, Emote Deck GET/PATCH, AI Opponents API, 5-round 2-player Socket.IO match, leaderboard & history verification | **Passed** | 28s |
 | Concurrent Load & DB Recovery | `npm run test:load` | 20 concurrent WebSocket clients, 10 concurrent 1v1 matches, SQLite backup & `PRAGMA integrity_check` | **Passed** (`connectDurationMs: 160`, `matchmakingDurationMs: 106`, `dbRecoveryIntegrity: "ok"`, `recoveredProfiles: 20`) | 10s |
 | TypeScript & Production Build | `npx tsc --noEmit && npm run build` | Strict TypeScript check + Next.js production bundle (36 routes) + `tsconfig.server.json` compile | **Passed (0 errors)** | 1m19s |
 

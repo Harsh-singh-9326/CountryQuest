@@ -3,6 +3,7 @@
 import { ArrowRight, Bot, Calendar, History, Swords, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { TierBadge } from '../../components/ui/TierBadge';
 import { GAME_MODE_META } from '../../shared/constants';
@@ -41,25 +42,14 @@ export default function DashboardPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-white">Sign in to view your dashboard</h1>
-        <p className="text-sm text-slate-400">
-          Track your Elo rating, match history, daily challenge streak, and friends leaderboard.
-        </p>
-        <div className="flex justify-center gap-3">
-          <Link
-            href="/auth/login"
-            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/auth/register"
-            className="rounded-lg border border-[#25334F] bg-[#11192B] px-5 py-2.5 text-sm font-medium text-slate-200"
-          >
-            Create Account
-          </Link>
+      <div className="mx-auto max-w-xl px-4 py-12 space-y-5">
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl font-bold text-white">Welcome to Country Clash</h1>
+          <p className="text-sm text-slate-400">
+            Enter your name to play 1v1 online, battle AI opponents, or tackle the Daily Challenge.
+          </p>
         </div>
+        <QuickPlayCard ctaLabel="Enter Dashboard" />
       </div>
     );
   }
@@ -137,6 +127,14 @@ export default function DashboardPage() {
             />
             <div>
               <div className="flex items-center gap-2.5">
+                {user.flagUrl && (
+                  <img
+                    src={user.flagUrl}
+                    alt={user.countryName ?? 'Flag'}
+                    title={user.countryName}
+                    className="h-5 w-7 rounded-sm border border-[#25334F] object-cover"
+                  />
+                )}
                 <h1 className="text-2xl font-bold text-white">{user.username}</h1>
                 <TierBadge tier={user.tier} />
               </div>

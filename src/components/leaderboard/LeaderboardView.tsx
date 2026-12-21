@@ -155,6 +155,14 @@ export function LeaderboardView({
                             alt={e.username}
                             className="h-7 w-7 rounded border border-[#25334F]"
                           />
+                          {e.flagUrl && (
+                            <img
+                              src={e.flagUrl}
+                              alt={e.countryName ?? 'Flag'}
+                              title={e.countryName}
+                              className="h-3.5 w-5 rounded-sm object-cover"
+                            />
+                          )}
                           <span className="font-medium text-white">
                             {e.username}
                           </span>

@@ -4,6 +4,7 @@ import { Bot, Check, Flag, Globe2, MapPin, Shuffle, Sparkles, Swords } from 'luc
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useSocket } from '../../components/providers/SocketProvider';
 import type {
@@ -91,26 +92,15 @@ export default function PlayAiPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 text-center space-y-4">
-        <Bot className="mx-auto h-10 w-10 text-emerald-400" />
-        <h1 className="text-2xl font-bold text-white">Sign in to Battle AI Opponents</h1>
-        <p className="text-sm text-slate-400">
-          Your AI match scores and statistics are saved separately to your account.
-        </p>
-        <div className="flex justify-center gap-3">
-          <Link
-            href="/auth/login"
-            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/auth/register"
-            className="rounded-lg border border-[#25334F] bg-[#11192B] px-5 py-2.5 text-sm font-medium text-slate-200"
-          >
-            Create Account
-          </Link>
+      <div className="mx-auto max-w-xl px-4 py-12 space-y-6">
+        <div className="text-center space-y-2">
+          <Bot className="mx-auto h-10 w-10 text-emerald-400" />
+          <h1 className="text-2xl font-bold text-white">Play Against AI</h1>
+          <p className="text-sm text-slate-400">
+            No account needed — enter your name and your country flag is attached automatically.
+          </p>
         </div>
+        <QuickPlayCard ctaLabel="Continue to AI Arena" />
       </div>
     );
   }

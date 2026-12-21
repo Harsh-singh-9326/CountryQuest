@@ -111,6 +111,14 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
             />
             <div className="text-left">
               <div className="flex items-center gap-2">
+                {me.flagUrl && (
+                  <img
+                    src={me.flagUrl}
+                    alt={me.countryName ?? 'Flag'}
+                    title={me.countryName}
+                    className="h-4 w-6 rounded-sm object-cover"
+                  />
+                )}
                 <span className="font-semibold text-white">{me.username}</span>
                 <TierBadge tier={me.tierAfter} />
               </div>
@@ -151,6 +159,14 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
                   <TierBadge tier={opponent.tierAfter} />
                 )}
                 <span className="font-semibold text-white">{opponent.username}</span>
+                {opponent.flagUrl && (
+                  <img
+                    src={opponent.flagUrl}
+                    alt={opponent.countryName ?? 'Flag'}
+                    title={opponent.countryName}
+                    className="h-4 w-6 rounded-sm object-cover"
+                  />
+                )}
               </div>
               <div className="text-xs font-mono text-slate-400">
                 {result.isAiMatch ? (
