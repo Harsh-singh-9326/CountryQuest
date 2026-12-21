@@ -1,0 +1,238 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  applyHangmanLetterGuess,
+  buildHangmanPattern,
+  createInitialHangmanBoard,
+  isCountryNameMatch,
+  normalizeCountryGuess,
+} from '../../src/shared/country-matching.js';
+import { calculateEloUpdate, getEloTier } from '../../src/shared/elo.js';
+import {
+  calculateHangmanCompletionBonus,
+  calculateHangmanTimeBonus,
+  calculateSpeedBonus,
+  calculateStandardRoundScore,
+  determineFirstCorrectPlayer,
+  resolveMatchWinner,
+} from '../../src/shared/scoring.js';
+import {
+  assertMatchStateTransition,
+  canTransitionMatchState,
+} from '../../src/shared/state-machine.js';
+import {
+  generateBorderBattleChoices,
+  getAllCountries,
+  getSilhouetteByIso3,
+} from '../../server/geo/country-store.js';
+
+describe('Scoring Engine', () => {
+  it('computes speed bonus across all time buckets', () => {
+    expect(calculateSpeedBonus(0)).toBe(30);
+    expect(calculateSpeedBonus(2000)).toBe(30);
+    expect(calculateSpeedBonus(2500)).toBe(25);
+    expect(calculateSpeedBonus(5000)).toBe(25);
+    expect(calculateSpeedBonus(7500)).toBe(15);
+    expect(calculateSpeedBonus(10000)).toBe(15);
+    expect(calculateSpeedBonus(12000)).toBe(10);
+    expect(calculateSpeedBonus(15000)).toBe(10);
+    expect(calculateSpeedBonus(18000)).toBe(5);
+    expect(calculateSpeedBonus(20000)).toBe(5);
+  });
+
+  it('awards 0 points for incorrect answers regardless of speed or first status', () => {
+    const score = calculateStandardRoundScore({
+      isCorrect: false,
+      responseTimeMs: 500,
+      isFirstCorrect: true,
+    });
+    expect(score).toEqual({
+      basePoints: 0,
+      firstBonus: 0,
+      speedBonus: 0,
+      totalPoints: 0,
+    });
+  });
+
+  it('awards base + first + speed bonus for fast first correct answer', () => {
+    const score = calculateStandardRoundScore({
+      isCorrect: true,
+      responseTimeMs: 1500,
+      isFirstCorrect: true,
+    });
+    expect(score).toEqual({
+      basePoints: 100,
+      firstBonus: 20,
+      speedBonus: 30,
+      totalPoints: 150,
+    });
+  });
+
+  it('determines first correct player deterministically on equal timestamps', () => {
+    const first = determineFirstCorrectPlayer([
+      { playerId: 'p2', receivedAtMs: 1000, submissionSeq: 2 },
+      { playerId: 'p1', receivedAtMs: 1000, submissionSeq: 1 },
+    ]);
+    expect(first).toBe('p1');
+  });
+
+  it('resolves match winner using score -> correctCount -> cumulativeTime -> draw', () => {
+    expect(
+      resolveMatchWinner(
+        { playerId: 'a', totalScore: 300, correctCount: 2, cumulativeCorrectTimeMs: 5000 },
+        { playerId: 'b', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 9000 }
+      ).winnerId
+    ).toBe('b');
+
+    expect(
+      resolveMatchWinner(
+        { playerId: 'a', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 4200 },
+        { playerId: 'b', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 6800 }
+      ).winnerId
+    ).toBe('a');
+
+    expect(
+      resolveMatchWinner(
+        { playerId: 'a', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 5000 },
+        { playerId: 'b', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 5000 }
+      )
+    ).toEqual({ isDraw: true, winnerId: null, loserId: null });
+  });
+
+  it('computes Hangman time & completion bonuses', () => {
+    expect(calculateHangmanTimeBonus(20000, 20000)).toBe(30);
+    expect(calculateHangmanTimeBonus(10000, 20000)).toBe(15);
+    expect(calculateHangmanTimeBonus(0, 20000)).toBe(0);
+
+    expect(
+      calculateHangmanCompletionBonus({
+        isFirstToComplete: true,
+        remainingTimeMs: 20000,
+      })
+    ).toEqual({
+      completionPoints: 50,
+      firstBonus: 20,
+      timeBonus: 30,
+      totalBonus: 100,
+    });
+  });
+});
+
+describe('Country Hangman & Name Matching', () => {
+  it('masks letters while preserving spaces and punctuation', () => {
+    const { pattern } = buildHangmanPattern('Guinea-Bissau');
+    expect(pattern.join('')).toBe('______-______');
+
+    const spacePat = buildHangmanPattern('New Zealand');
+    expect(spacePat.pattern.join('')).toBe('___ _______');
+    expect(spacePat.wordLengths).toEqual([3, 7]);
+  });
+
+  it('awards +10 per unique correct letter, reveals all occurrences, and rejects repeats', () => {
+    let board = createInitialHangmanBoard('Canada');
+    const g1 = applyHangmanLetterGuess('Canada', board, 'a');
+    expect(g1.accepted).toBe(true);
+    expect(g1.isCorrect).toBe(true);
+    expect(g1.newlyRevealedCount).toBe(3);
+    expect(g1.pointsAwarded).toBe(10); // Unique letter, not 30!
+    expect(g1.board.maskedCharacters.join('')).toBe('_A_A_A');
+
+    const repeat = applyHangmanLetterGuess('Canada', g1.board, 'A');
+    expect(repeat.accepted).toBe(false);
+
+    const miss = applyHangmanLetterGuess('Canada', g1.board, 'z');
+    expect(miss.accepted).toBe(true);
+    expect(miss.isCorrect).toBe(false);
+    expect(miss.pointsAwarded).toBe(0);
+
+    board = applyHangmanLetterGuess('Canada', miss.board, 'c').board;
+    board = applyHangmanLetterGuess('Canada', board, 'n').board;
+    const fin = applyHangmanLetterGuess('Canada', board, 'd');
+    expect(fin.completedWord).toBe(true);
+    expect(fin.board.completed).toBe(true);
+  });
+
+  it('matches country names with diacritics and accepted aliases', () => {
+    expect(normalizeCountryGuess("Côte d'Ivoire")).toBe('cote d ivoire');
+    expect(
+      isCountryNameMatch(
+        { name: 'United States', acceptedNames: ['usa', 'united states of america'] },
+        'USA'
+      )
+    ).toBe(true);
+    expect(
+      isCountryNameMatch(
+        { name: 'Turkey', acceptedNames: ['turkiye', 'republic of turkey'] },
+        'Türkiye'
+      )
+    ).toBe(true);
+  });
+});
+
+describe('Elo Rating & Match State Machine', () => {
+  it('resolves Elo tiers accurately', () => {
+    expect(getEloTier(950)).toBe('Bronze');
+    expect(getEloTier(1100)).toBe('Silver');
+    expect(getEloTier(1350)).toBe('Gold');
+    expect(getEloTier(1500)).toBe('Platinum');
+    expect(getEloTier(1750)).toBe('Diamond');
+    expect(getEloTier(1950)).toBe('Champion');
+  });
+
+  it('computes symmetric Elo deltas', () => {
+    const res = calculateEloUpdate({
+      ratingA: 1000,
+      ratingB: 1000,
+      outcomeForA: 1,
+    });
+    expect(res.playerADelta).toBe(16);
+    expect(res.playerBDelta).toBe(-16);
+    expect(res.playerARatingAfter).toBe(1016);
+    expect(res.playerBRatingAfter).toBe(984);
+  });
+
+  it('enforces valid match state transitions', () => {
+    expect(canTransitionMatchState('WAITING', 'MATCHED')).toBe(true);
+    expect(canTransitionMatchState('MATCHED', 'READY')).toBe(true);
+    expect(canTransitionMatchState('READY', 'COUNTDOWN')).toBe(true);
+    expect(canTransitionMatchState('COUNTDOWN', 'ACTIVE')).toBe(true);
+    expect(canTransitionMatchState('ACTIVE', 'ROUND_COMPLETED')).toBe(true);
+    expect(canTransitionMatchState('ROUND_COMPLETED', 'MATCH_COMPLETED')).toBe(true);
+
+    expect(canTransitionMatchState('WAITING', 'ACTIVE')).toBe(false);
+    expect(canTransitionMatchState('MATCH_COMPLETED', 'ACTIVE')).toBe(false);
+    expect(() => assertMatchStateTransition('CANCELLED', 'ACTIVE')).toThrow();
+  });
+});
+
+describe('Geography Dataset Integrity', () => {
+  it('contains unique sovereign countries with existing SVG flags and valid Border Battle choices', () => {
+    const countries = getAllCountries();
+    expect(countries.length).toBeGreaterThanOrEqual(190);
+
+    const seenIso3 = new Set<string>();
+    const seenIso2 = new Set<string>();
+
+    for (const c of countries) {
+      expect(seenIso3.has(c.iso3)).toBe(false);
+      expect(seenIso2.has(c.iso2)).toBe(false);
+      seenIso3.add(c.iso3);
+      seenIso2.add(c.iso2);
+
+      const flagPath = path.resolve(process.cwd(), 'public', c.flagUrl.replace(/^\//, ''));
+      expect(fs.existsSync(flagPath)).toBe(true);
+
+      if (c.eligibleBorderBattle) {
+        const sil = getSilhouetteByIso3(c.iso3);
+        expect(sil).toBeDefined();
+        expect(sil!.coordinates.length).toBeGreaterThan(0);
+
+        const choices = generateBorderBattleChoices(c);
+        expect(choices).toHaveLength(4);
+        expect(choices.filter((x) => x.isCorrect)).toHaveLength(1);
+        expect(new Set(choices.map((x) => x.flagUrl)).size).toBe(4);
+      }
+    }
+  });
+});

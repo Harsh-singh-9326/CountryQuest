@@ -1,0 +1,190 @@
+'use client';
+
+import { Trophy, Users } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import type { LeaderboardEntry } from '../../shared/types';
+import { useAuth } from '../providers/AuthProvider';
+import { TierBadge } from '../ui/TierBadge';
+
+type LeaderboardPeriod = 'global' | 'weekly' | 'monthly' | 'friends';
+
+export function LeaderboardView({
+  initialPeriod = 'global',
+}: {
+  initialPeriod?: LeaderboardPeriod;
+}) {
+  const { user } = useAuth();
+  const [period, setPeriod] = useState<LeaderboardPeriod>(initialPeriod);
+  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [personalRank, setPersonalRank] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`/api/leaderboard?period=${period}&limit=50`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { entries: [], personalRank: null }))
+      .then((data) => {
+        setEntries(data.entries ?? []);
+        setPersonalRank(data.personalRank ?? null);
+      })
+      .finally(() => setLoading(false));
+  }, [period]);
+
+  const tabs: Array<{ key: LeaderboardPeriod; label: string; href: string }> = [
+    { key: 'global', label: 'Global Elo', href: '/leaderboard/global' },
+    { key: 'weekly', label: 'Weekly', href: '/leaderboard/weekly' },
+    { key: 'monthly', label: 'Monthly', href: '/leaderboard/monthly' },
+    { key: 'friends', label: 'Friends', href: '/leaderboard?period=friends' },
+  ];
+
+  const isPeriodScore = period === 'weekly' || period === 'monthly';
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+            <Trophy className="h-6 w-6 text-amber-400" />
+            Competitive Leaderboards
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Lifetime Elo rating is tracked separately from weekly and monthly match scores.
+          </p>
+        </div>
+
+        {user && personalRank && (
+          <div className="rounded-xl border border-[#25334F] bg-[#11192B] px-4 py-2.5 text-sm">
+            <span className="text-slate-400">Your Global Rank: </span>
+            <span className="font-mono font-bold text-blue-300">#{personalRank}</span>
+            <span className="mx-2 text-slate-600">•</span>
+            <span className="font-mono text-slate-200">{user.rating} Elo</span>
+          </div>
+        )}
+      </div>
+
+      {/* Period Navigation Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#25334F] pb-3">
+        {tabs.map((t) => {
+          const active = period === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setPeriod(t.key)}
+              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                active
+                  ? 'bg-blue-600 text-white'
+                  : 'border border-[#25334F] bg-[#11192B] text-slate-300 hover:bg-[#182238]'
+              }`}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+        <div className="ml-auto hidden sm:flex items-center gap-2 text-xs text-slate-500">
+          <Link href="/leaderboard/global" className="hover:text-slate-300">
+            /global
+          </Link>
+          <Link href="/leaderboard/weekly" className="hover:text-slate-300">
+            /weekly
+          </Link>
+          <Link href="/leaderboard/monthly" className="hover:text-slate-300">
+            /monthly
+          </Link>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="rounded-xl border border-[#25334F] bg-[#11192B] overflow-hidden">
+        {loading ? (
+          <div className="p-8 text-center text-sm text-slate-400">
+            Loading rankings...
+          </div>
+        ) : period === 'friends' && !user ? (
+          <div className="p-10 text-center space-y-3">
+            <Users className="mx-auto h-8 w-8 text-slate-500" />
+            <p className="text-sm text-slate-300">
+              Sign in to view your Friends leaderboard.
+            </p>
+            <Link
+              href="/auth/login"
+              className="inline-block rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
+            >
+              Sign In
+            </Link>
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="p-10 text-center text-sm text-slate-400">
+            No ranked players in this view yet.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[#25334F] bg-[#0B111E] text-xs uppercase text-slate-400">
+                <tr>
+                  <th className="px-4 py-3">Rank</th>
+                  <th className="px-4 py-3">Player</th>
+                  <th className="px-4 py-3">Tier</th>
+                  <th className="px-4 py-3 text-right">
+                    {isPeriodScore ? 'Period Score' : 'Elo Rating'}
+                  </th>
+                  {isPeriodScore && <th className="px-4 py-3 text-right">Elo</th>}
+                  <th className="px-4 py-3 text-right">W - L - D</th>
+                  <th className="px-4 py-3 text-right">Win %</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#25334F]">
+                {entries.map((e) => {
+                  const isSelf = user?.id === e.playerId;
+                  return (
+                    <tr
+                      key={e.playerId}
+                      className={isSelf ? 'bg-blue-950/25' : 'hover:bg-[#182238]/50'}
+                    >
+                      <td className="px-4 py-3 font-mono font-bold text-slate-300">
+                        #{e.rank}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Link
+                          href={`/profile/${e.username}`}
+                          className="flex items-center gap-2.5 hover:underline"
+                        >
+                          <img
+                            src={e.avatarUrl}
+                            alt={e.username}
+                            className="h-7 w-7 rounded border border-[#25334F]"
+                          />
+                          <span className="font-medium text-white">
+                            {e.username}
+                          </span>
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3">
+                        <TierBadge tier={e.tier} />
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-semibold text-blue-300">
+                        {isPeriodScore ? e.periodScore ?? 0 : e.rating}
+                      </td>
+                      {isPeriodScore && (
+                        <td className="px-4 py-3 text-right font-mono text-slate-400">
+                          {e.rating}
+                        </td>
+                      )}
+                      <td className="px-4 py-3 text-right font-mono text-xs text-slate-300">
+                        {e.wins} - {e.losses} - {e.draws}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-xs text-slate-300">
+                        {e.winRate}%
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

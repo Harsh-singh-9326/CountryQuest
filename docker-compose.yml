@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: country_clash
+      POSTGRES_USER: country_clash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-country_clash_local_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U country_clash -d country_clash"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./deploy/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  game-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      GAME_SERVER_PORT: 3101
+      DATABASE_URL: postgres://country_clash:${POSTGRES_PASSWORD:-country_clash_local_dev}@postgres:5432/country_clash
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: ${SESSION_SECRET:-change-this-local-docker-session-secret-32chars}
+      CORS_ORIGIN: ${NEXT_PUBLIC_APP_URL:-http://localhost:3100}
+      AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+    ports:
+      - "3101:3101"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      game-server:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      WEB_PORT: 3100
+      DATABASE_URL: postgres://country_clash:${POSTGRES_PASSWORD:-country_clash_local_dev}@postgres:5432/country_clash
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3100}
+      NEXT_PUBLIC_GAME_SERVER_URL: ${NEXT_PUBLIC_GAME_SERVER_URL:-http://localhost:3101}
+      SESSION_SECRET: ${SESSION_SECRET:-change-this-local-docker-session-secret-32chars}
+      AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+    ports:
+      - "3100:3100"
+
+volumes:
+  pg_data:
+  redis_data:

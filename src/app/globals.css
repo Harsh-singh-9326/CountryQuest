@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0b111e;
+  color: #f1f5f9;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* MapLibre GL overrides for dark competitive interface */
+.maplibregl-canvas {
+  outline: none;
+}
+
+.maplibregl-ctrl-attrib {
+  display: none !important;
+}
+
+@keyframes pulse-border {
+  0%, 100% {
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+  50% {
+    border-color: rgba(59, 130, 246, 0.9);
+  }
+}
+
+.animate-pulse-border {
+  animation: pulse-border 1.6s ease-in-out infinite;
+}
+
+/* ============================================================================
+   Globi Emote Keyframe Animations (1.2s - 1.6s smooth vector motion)
+   ============================================================================ */
+@keyframes globi-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes globi-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-4px) rotate(-5deg); }
+  40% { transform: translateX(4px) rotate(5deg); }
+  60% { transform: translateX(-3px) rotate(-3deg); }
+  80% { transform: translateX(3px) rotate(3deg); }
+}
+
+@keyframes globi-spin-wobble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-12deg) scale(1.03); }
+  50% { transform: rotate(12deg) scale(0.98); }
+  75% { transform: rotate(-8deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes globi-jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-10px) scale(0.96, 1.05); }
+  60% { transform: translateY(0) scale(1.04, 0.96); }
+}
+
+@keyframes globi-orbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes globi-wave-arm {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-28deg); }
+  70% { transform: rotate(18deg); }
+}
+
+@keyframes globi-drop-in {
+  0% { transform: translateY(-14px); opacity: 0; }
+  45% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes globi-pop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.16); }
+  70% { transform: scale(0.95); }
+}
+
+@keyframes globi-tears {
+  0% { transform: translateY(0); opacity: 0.9; }
+  100% { transform: translateY(14px); opacity: 0.15; }
+}
+
+.globi-anim-facepalm { animation: globi-shake 1.5s ease-in-out infinite; }
+.globi-anim-flip-map { animation: globi-spin-wobble 1.6s ease-in-out infinite; }
+.globi-anim-dizzy { animation: globi-spin-wobble 1.4s linear infinite; }
+.globi-anim-blush { animation: globi-bob 1.5s ease-in-out infinite; }
+.globi-anim-shades .globi-prop { animation: globi-drop-in 1.4s ease-out infinite; }
+.globi-anim-brain-bounce .globi-prop { animation: globi-jump 1.2s ease-in-out infinite; }
+.globi-anim-laugh { animation: globi-shake 0.7s ease-in-out infinite; }
+.globi-anim-shock { animation: globi-pop 1.1s ease-in-out infinite; }
+.globi-anim-squint { animation: globi-bob 1.6s ease-in-out infinite; }
+.globi-anim-reach { animation: globi-bob 1.2s ease-in-out infinite; }
+.globi-anim-spin-finger .globi-prop { transform-origin: 94px 36px; animation: globi-orbit 1.1s linear infinite; }
+.globi-anim-cry .globi-tears { animation: globi-tears 0.85s linear infinite; }
+.globi-anim-cry { animation: globi-shake 1.2s ease-in-out infinite; }
+.globi-anim-trophy { animation: globi-jump 1.3s ease-in-out infinite; }
+.globi-anim-salute { animation: globi-bob 1.4s ease-in-out infinite; }
+.globi-anim-explode .globi-prop { transform-origin: 60px 58px; animation: globi-pop 1.2s ease-in-out infinite; }
+.globi-anim-wave .globi-arm-wave { transform-origin: 86px 64px; animation: globi-wave-arm 1.1s ease-in-out infinite; }
+.globi-anim-dizzy .globi-orbit-stars { transform-origin: 60px 26px; animation: globi-orbit 1.6s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="globi-anim-"],
+  [class*="globi-anim-"] * {
+    animation: none !important;
+  }
+}
+

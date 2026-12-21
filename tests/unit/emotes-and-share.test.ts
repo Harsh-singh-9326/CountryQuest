@@ -1,0 +1,134 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  mapBotToEmotePersonality,
+  selectBotEmoteForRoundEvent,
+} from '../../server/bots/bot-emote-engine.js';
+import {
+  DEFAULT_EQUIPPED_EMOTES,
+  EMOTE_CATALOG,
+  getUnlockedLaunchEmotes,
+  isValidEquippedDeck,
+} from '../../src/shared/emotes.js';
+import {
+  buildDailyShareText,
+  buildMatchShareText,
+  buildProfileShareText,
+  buildXIntentUrl,
+  X_CHAR_LIMIT,
+} from '../../src/shared/share.js';
+
+describe('Globi Original Emotes & Deck Validation', () => {
+  it('provides 16 unlocked launch emotes with valid static fallback SVGs and zero text watermarks', () => {
+    const launch = getUnlockedLaunchEmotes();
+    expect(launch).toHaveLength(16);
+    expect(new Set(EMOTE_CATALOG.map((e) => e.id)).size).toBe(EMOTE_CATALOG.length);
+
+    for (const emote of launch) {
+      const svgPath = path.resolve(
+        process.cwd(),
+        'public',
+        emote.staticFallbackPath.replace(/^\//, '')
+      );
+      expect(fs.existsSync(svgPath)).toBe(true);
+      const svgContent = fs.readFileSync(svgPath, 'utf8');
+      expect(svgContent).toContain('<svg');
+      expect(svgContent).not.toContain('<text');
+    }
+  });
+
+  it('validates 8-slot equipped emote deck strictly', () => {
+    expect(isValidEquippedDeck(DEFAULT_EQUIPPED_EMOTES)).toBe(true);
+    expect(isValidEquippedDeck(DEFAULT_EQUIPPED_EMOTES.slice(0, 7))).toBe(false);
+    expect(
+      isValidEquippedDeck([...DEFAULT_EQUIPPED_EMOTES.slice(0, 7), DEFAULT_EQUIPPED_EMOTES[0]])
+    ).toBe(false);
+    expect(
+      isValidEquippedDeck([...DEFAULT_EQUIPPED_EMOTES.slice(0, 7), 'frosty_compass'])
+    ).toBe(false);
+  });
+
+  it('triggers distinct AI event-driven emote personalities', () => {
+    expect(mapBotToEmotePersonality('SPEEDSTER')).toBe('confident');
+    expect(mapBotToEmotePersonality('GEOGRAPHY_EXPERT')).toBe('competitive');
+    expect(mapBotToEmotePersonality('BALANCED')).toBe('friendly');
+    expect(mapBotToEmotePersonality('CHALLENGER')).toBe('funny');
+
+    const finalFriendly = selectBotEmoteForRoundEvent({
+      emotePersonality: 'friendly',
+      humanCorrect: true,
+      humanResponseTimeMs: 3000,
+      botCorrect: true,
+      isFinalRound: true,
+      botAheadOnScore: false,
+      rng: () => 0.1,
+    });
+    expect(finalFriendly).toBe('good_game');
+
+    const competitiveFast = selectBotEmoteForRoundEvent({
+      emotePersonality: 'competitive',
+      humanCorrect: true,
+      humanResponseTimeMs: 1800,
+      botCorrect: false,
+      isFinalRound: false,
+      botAheadOnScore: false,
+      rng: () => 0.1,
+    });
+    expect(['suspicious_globe', 'how_did_you_know']).toContain(competitiveFast);
+  });
+});
+
+describe('Share on X Formatter (280-Char Limit)', () => {
+  it('formats match, daily, and profile share payloads strictly within 280 characters', () => {
+    const matchText = buildMatchShareText({
+      mode: 'FLAG_ROULETTE',
+      myScore: 680,
+      opponentScore: 540,
+      opponentName: 'SuperLongChallengerName',
+      isAiMatch: false,
+      isDraw: false,
+      didWin: true,
+      accuracyPercent: 100,
+      ratingAfter: 1016,
+      ratingDelta: 16,
+    });
+    expect(matchText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
+    expect(matchText).toContain('#CountryClash');
+
+    const aiMatchText = buildMatchShareText({
+      mode: 'COUNTRY_HANGMAN',
+      myScore: 520,
+      opponentScore: 490,
+      opponentName: 'GeoNinja',
+      isAiMatch: true,
+      isDraw: false,
+      didWin: true,
+      accuracyPercent: 80,
+    });
+    expect(aiMatchText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
+    expect(aiMatchText).toContain('(AI)');
+
+    const dailyText = buildDailyShareText({
+      challengeDate: '2026-12-21',
+      mode: 'BORDER_BATTLE',
+      isCorrect: true,
+      score: 125,
+      responseTimeMs: 3400,
+    });
+    expect(dailyText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
+
+    const profText = buildProfileShareText({
+      username: 'atlas_master',
+      rating: 1420,
+      tier: 'Gold',
+      wins: 24,
+      losses: 10,
+      winPercentage: 70.6,
+    });
+    expect(profText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
+
+    const intent = buildXIntentUrl(matchText, 'https://countryclash.example.com');
+    expect(intent.startsWith('https://twitter.com/intent/tweet?')).toBe(true);
+  });
+});

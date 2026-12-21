@@ -1,0 +1,6085 @@
+[
+  {
+    "id": "AFG",
+    "iso2": "af",
+    "iso3": "AFG",
+    "numericCode": "004",
+    "name": "Afghanistan",
+    "officialName": "Islamic Republic of Afghanistan",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "afghanistan",
+      "islamic republic of afghanistan",
+      "afganistan"
+    ],
+    "flagUrl": "/flags/af.svg",
+    "centroid": [
+      65,
+      33
+    ],
+    "bbox": [
+      60.486,
+      29.3912,
+      74.8897,
+      38.4566
+    ],
+    "areaKm2": 652230,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ALB",
+    "iso2": "al",
+    "iso3": "ALB",
+    "numericCode": "008",
+    "name": "Albania",
+    "officialName": "Republic of Albania",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "albania",
+      "republic of albania",
+      "shqiperi",
+      "shqiperia",
+      "shqipnia"
+    ],
+    "flagUrl": "/flags/al.svg",
+    "centroid": [
+      20,
+      41
+    ],
+    "bbox": [
+      19.28,
+      39.6527,
+      21.0296,
+      42.6473
+    ],
+    "areaKm2": 28748,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "DZA",
+    "iso2": "dz",
+    "iso3": "DZA",
+    "numericCode": "012",
+    "name": "Algeria",
+    "officialName": "People's Democratic Republic of Algeria",
+    "region": "Africa",
+    "subregion": "Northern Africa",
+    "acceptedNames": [
+      "algeria",
+      "people s democratic republic of algeria",
+      "dzayer",
+      "algerie"
+    ],
+    "flagUrl": "/flags/dz.svg",
+    "centroid": [
+      3,
+      28
+    ],
+    "bbox": [
+      -8.6851,
+      18.9873,
+      11.9683,
+      37.0921
+    ],
+    "areaKm2": 2381741,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "AND",
+    "iso2": "ad",
+    "iso3": "AND",
+    "numericCode": "020",
+    "name": "Andorra",
+    "officialName": "Principality of Andorra",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "andorra",
+      "principality of andorra",
+      "principat d andorra"
+    ],
+    "flagUrl": "/flags/ad.svg",
+    "centroid": [
+      1.5,
+      42.5
+    ],
+    "bbox": [
+      1.4166,
+      42.4338,
+      1.7406,
+      42.6421
+    ],
+    "areaKm2": 468,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "AGO",
+    "iso2": "ao",
+    "iso3": "AGO",
+    "numericCode": "024",
+    "name": "Angola",
+    "officialName": "Republic of Angola",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "angola",
+      "republic of angola",
+      "republica de angola",
+      "publika de an la"
+    ],
+    "flagUrl": "/flags/ao.svg",
+    "centroid": [
+      18.5,
+      -12.5
+    ],
+    "bbox": [
+      11.7415,
+      -18.0191,
+      24.0464,
+      -4.4297
+    ],
+    "areaKm2": 1246700,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ATG",
+    "iso2": "ag",
+    "iso3": "ATG",
+    "numericCode": "028",
+    "name": "Antigua and Barbuda",
+    "officialName": "Antigua and Barbuda",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "antigua and barbuda"
+    ],
+    "flagUrl": "/flags/ag.svg",
+    "centroid": [
+      -61.8,
+      17.05
+    ],
+    "bbox": [
+      -61.8864,
+      16.9978,
+      -61.6848,
+      17.7148
+    ],
+    "areaKm2": 442,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ARG",
+    "iso2": "ar",
+    "iso3": "ARG",
+    "numericCode": "032",
+    "name": "Argentina",
+    "officialName": "Argentine Republic",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "argentina",
+      "argentine republic",
+      "republica argentina"
+    ],
+    "flagUrl": "/flags/ar.svg",
+    "centroid": [
+      -64,
+      -34
+    ],
+    "bbox": [
+      -73.5757,
+      -55.0324,
+      -53.6675,
+      -21.8018
+    ],
+    "areaKm2": 2780400,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ARM",
+    "iso2": "am",
+    "iso3": "ARM",
+    "numericCode": "051",
+    "name": "Armenia",
+    "officialName": "Republic of Armenia",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "armenia",
+      "republic of armenia",
+      "hayastan"
+    ],
+    "flagUrl": "/flags/am.svg",
+    "centroid": [
+      45,
+      40
+    ],
+    "bbox": [
+      43.4398,
+      38.8697,
+      46.5863,
+      41.2915
+    ],
+    "areaKm2": 29743,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "AUS",
+    "iso2": "au",
+    "iso3": "AUS",
+    "numericCode": "036",
+    "name": "Australia",
+    "officialName": "Commonwealth of Australia",
+    "region": "Oceania",
+    "subregion": "Australia and New Zealand",
+    "acceptedNames": [
+      "australia",
+      "commonwealth of australia"
+    ],
+    "flagUrl": "/flags/au.svg",
+    "centroid": [
+      133,
+      -27
+    ],
+    "bbox": [
+      123.573,
+      -12.4361,
+      123.5946,
+      -12.4239
+    ],
+    "areaKm2": 7692024,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "AUT",
+    "iso2": "at",
+    "iso3": "AUT",
+    "numericCode": "040",
+    "name": "Austria",
+    "officialName": "Republic of Austria",
+    "region": "Europe",
+    "subregion": "Central Europe",
+    "acceptedNames": [
+      "austria",
+      "republic of austria",
+      "osterreich",
+      "oesterreich"
+    ],
+    "flagUrl": "/flags/at.svg",
+    "centroid": [
+      13.3333,
+      47.3333
+    ],
+    "bbox": [
+      9.5239,
+      46.4005,
+      17.1488,
+      49.0011
+    ],
+    "areaKm2": 83871,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "AZE",
+    "iso2": "az",
+    "iso3": "AZE",
+    "numericCode": "031",
+    "name": "Azerbaijan",
+    "officialName": "Republic of Azerbaijan",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "azerbaijan",
+      "republic of azerbaijan",
+      "az rbaycan respublikas"
+    ],
+    "flagUrl": "/flags/az.svg",
+    "centroid": [
+      47.5,
+      40.5
+    ],
+    "bbox": [
+      44.7682,
+      38.3993,
+      50.3663,
+      41.8904
+    ],
+    "areaKm2": 86600,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BHS",
+    "iso2": "bs",
+    "iso3": "BHS",
+    "numericCode": "044",
+    "name": "Bahamas",
+    "officialName": "Commonwealth of the Bahamas",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "bahamas",
+      "commonwealth of the bahamas"
+    ],
+    "flagUrl": "/flags/bs.svg",
+    "centroid": [
+      -76,
+      24.25
+    ],
+    "bbox": [
+      -78.9866,
+      20.9368,
+      -72.7477,
+      26.9399
+    ],
+    "areaKm2": 13943,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BHR",
+    "iso2": "bh",
+    "iso3": "BHR",
+    "numericCode": "048",
+    "name": "Bahrain",
+    "officialName": "Kingdom of Bahrain",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "bahrain",
+      "kingdom of bahrain",
+      "mamlakat al bahrayn"
+    ],
+    "flagUrl": "/flags/bh.svg",
+    "centroid": [
+      50.55,
+      26
+    ],
+    "bbox": [
+      50.4527,
+      25.8063,
+      50.6183,
+      26.2473
+    ],
+    "areaKm2": 765,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BGD",
+    "iso2": "bd",
+    "iso3": "BGD",
+    "numericCode": "050",
+    "name": "Bangladesh",
+    "officialName": "People's Republic of Bangladesh",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "bangladesh",
+      "people s republic of bangladesh",
+      "gonoprojatontri bangladesh"
+    ],
+    "flagUrl": "/flags/bd.svg",
+    "centroid": [
+      90,
+      24
+    ],
+    "bbox": [
+      88.0227,
+      20.791,
+      92.6307,
+      26.5719
+    ],
+    "areaKm2": 147570,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BRB",
+    "iso2": "bb",
+    "iso3": "BRB",
+    "numericCode": "052",
+    "name": "Barbados",
+    "officialName": "Barbados",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "barbados"
+    ],
+    "flagUrl": "/flags/bb.svg",
+    "centroid": [
+      -59.5333,
+      13.1667
+    ],
+    "bbox": [
+      -59.6472,
+      13.0623,
+      -59.4276,
+      13.3175
+    ],
+    "areaKm2": 430,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BLR",
+    "iso2": "by",
+    "iso3": "BLR",
+    "numericCode": "112",
+    "name": "Belarus",
+    "officialName": "Republic of Belarus",
+    "region": "Europe",
+    "subregion": "Eastern Europe",
+    "acceptedNames": [
+      "belarus",
+      "republic of belarus",
+      "bielarus"
+    ],
+    "flagUrl": "/flags/by.svg",
+    "centroid": [
+      28,
+      53
+    ],
+    "bbox": [
+      23.1752,
+      51.2648,
+      32.7117,
+      56.1465
+    ],
+    "areaKm2": 207600,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BEL",
+    "iso2": "be",
+    "iso3": "BEL",
+    "numericCode": "056",
+    "name": "Belgium",
+    "officialName": "Kingdom of Belgium",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "belgium",
+      "kingdom of belgium",
+      "belgie",
+      "belgien",
+      "belgique",
+      "koninkrijk belgie",
+      "royaume de belgique",
+      "konigreich belgien"
+    ],
+    "flagUrl": "/flags/be.svg",
+    "centroid": [
+      4,
+      50.8333
+    ],
+    "bbox": [
+      2.5254,
+      49.5114,
+      6.3631,
+      51.4905
+    ],
+    "areaKm2": 30528,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BLZ",
+    "iso2": "bz",
+    "iso3": "BLZ",
+    "numericCode": "084",
+    "name": "Belize",
+    "officialName": "Belize",
+    "region": "Americas",
+    "subregion": "Central America",
+    "acceptedNames": [
+      "belize"
+    ],
+    "flagUrl": "/flags/bz.svg",
+    "centroid": [
+      -88.75,
+      17.25
+    ],
+    "bbox": [
+      -89.2359,
+      15.8885,
+      -87.7887,
+      18.4821
+    ],
+    "areaKm2": 22966,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BEN",
+    "iso2": "bj",
+    "iso3": "BEN",
+    "numericCode": "204",
+    "name": "Benin",
+    "officialName": "Republic of Benin",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "benin",
+      "republic of benin",
+      "republique du benin"
+    ],
+    "flagUrl": "/flags/bj.svg",
+    "centroid": [
+      2.25,
+      9.5
+    ],
+    "bbox": [
+      0.765,
+      6.2173,
+      3.8358,
+      12.3835
+    ],
+    "areaKm2": 112622,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BTN",
+    "iso2": "bt",
+    "iso3": "BTN",
+    "numericCode": "064",
+    "name": "Bhutan",
+    "officialName": "Kingdom of Bhutan",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "bhutan",
+      "kingdom of bhutan"
+    ],
+    "flagUrl": "/flags/bt.svg",
+    "centroid": [
+      90.5,
+      27.5
+    ],
+    "bbox": [
+      88.7391,
+      26.7021,
+      92.0835,
+      28.3114
+    ],
+    "areaKm2": 38394,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BOL",
+    "iso2": "bo",
+    "iso3": "BOL",
+    "numericCode": "068",
+    "name": "Bolivia",
+    "officialName": "Plurinational State of Bolivia",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "bolivia",
+      "plurinational state of bolivia",
+      "buliwya",
+      "wuliwya",
+      "bolivia plurinational state of",
+      "estado plurinacional de bolivia",
+      "buliwya mamallaqta",
+      "wuliwya suyu",
+      "teta volivia"
+    ],
+    "flagUrl": "/flags/bo.svg",
+    "centroid": [
+      -65,
+      -17
+    ],
+    "bbox": [
+      -69.6445,
+      -22.8921,
+      -57.4944,
+      -9.7106
+    ],
+    "areaKm2": 1098581,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BIH",
+    "iso2": "ba",
+    "iso3": "BIH",
+    "numericCode": "070",
+    "name": "Bosnia and Herzegovina",
+    "officialName": "Bosnia and Herzegovina",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "bosnia and herzegovina",
+      "bosnia herzegovina",
+      "bosnia"
+    ],
+    "flagUrl": "/flags/ba.svg",
+    "centroid": [
+      18,
+      44
+    ],
+    "bbox": [
+      15.7376,
+      42.5605,
+      19.5824,
+      45.2773
+    ],
+    "areaKm2": 51209,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BWA",
+    "iso2": "bw",
+    "iso3": "BWA",
+    "numericCode": "072",
+    "name": "Botswana",
+    "officialName": "Republic of Botswana",
+    "region": "Africa",
+    "subregion": "Southern Africa",
+    "acceptedNames": [
+      "botswana",
+      "republic of botswana",
+      "lefatshe la botswana"
+    ],
+    "flagUrl": "/flags/bw.svg",
+    "centroid": [
+      24,
+      -22
+    ],
+    "bbox": [
+      19.9784,
+      -26.8536,
+      29.3637,
+      -17.7882
+    ],
+    "areaKm2": 582000,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BRA",
+    "iso2": "br",
+    "iso3": "BRA",
+    "numericCode": "076",
+    "name": "Brazil",
+    "officialName": "Federative Republic of Brazil",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "brazil",
+      "federative republic of brazil",
+      "brasil",
+      "republica federativa do brasil"
+    ],
+    "flagUrl": "/flags/br.svg",
+    "centroid": [
+      -55,
+      -10
+    ],
+    "bbox": [
+      -74.0005,
+      -33.7421,
+      -34.8069,
+      5.2572
+    ],
+    "areaKm2": 8515767,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BRN",
+    "iso2": "bn",
+    "iso3": "BRN",
+    "numericCode": "096",
+    "name": "Brunei",
+    "officialName": "Nation of Brunei, Abode of Peace",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "brunei",
+      "nation of brunei abode of peace",
+      "brunei darussalam",
+      "nation of brunei",
+      "the abode of peace"
+    ],
+    "flagUrl": "/flags/bn.svg",
+    "centroid": [
+      114.6667,
+      4.5
+    ],
+    "bbox": [
+      114.0653,
+      4.0247,
+      115.3254,
+      5.0229
+    ],
+    "areaKm2": 5765,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BGR",
+    "iso2": "bg",
+    "iso3": "BGR",
+    "numericCode": "100",
+    "name": "Bulgaria",
+    "officialName": "Republic of Bulgaria",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "bulgaria",
+      "republic of bulgaria"
+    ],
+    "flagUrl": "/flags/bg.svg",
+    "centroid": [
+      25,
+      43
+    ],
+    "bbox": [
+      22.3436,
+      41.2429,
+      28.5861,
+      44.2375
+    ],
+    "areaKm2": 110879,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BFA",
+    "iso2": "bf",
+    "iso3": "BFA",
+    "numericCode": "854",
+    "name": "Burkina Faso",
+    "officialName": "Burkina Faso",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "burkina faso"
+    ],
+    "flagUrl": "/flags/bf.svg",
+    "centroid": [
+      -2,
+      13
+    ],
+    "bbox": [
+      -5.5243,
+      9.4254,
+      2.3886,
+      15.0778
+    ],
+    "areaKm2": 272967,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "BDI",
+    "iso2": "bi",
+    "iso3": "BDI",
+    "numericCode": "108",
+    "name": "Burundi",
+    "officialName": "Republic of Burundi",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "burundi",
+      "republic of burundi",
+      "republika y uburundi",
+      "republique du burundi"
+    ],
+    "flagUrl": "/flags/bi.svg",
+    "centroid": [
+      30,
+      -3.5
+    ],
+    "bbox": [
+      29.0145,
+      -4.4557,
+      30.8109,
+      -2.3135
+    ],
+    "areaKm2": 27834,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KHM",
+    "iso2": "kh",
+    "iso3": "KHM",
+    "numericCode": "116",
+    "name": "Cambodia",
+    "officialName": "Kingdom of Cambodia",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "cambodia",
+      "kingdom of cambodia"
+    ],
+    "flagUrl": "/flags/kh.svg",
+    "centroid": [
+      105,
+      13
+    ],
+    "bbox": [
+      102.3184,
+      10.4114,
+      107.6069,
+      14.7046
+    ],
+    "areaKm2": 181035,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CMR",
+    "iso2": "cm",
+    "iso3": "CMR",
+    "numericCode": "120",
+    "name": "Cameroon",
+    "officialName": "Republic of Cameroon",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "cameroon",
+      "republic of cameroon",
+      "republique du cameroun"
+    ],
+    "flagUrl": "/flags/cm.svg",
+    "centroid": [
+      12,
+      6
+    ],
+    "bbox": [
+      8.5339,
+      1.6759,
+      16.184,
+      13.0779
+    ],
+    "areaKm2": 475442,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CAN",
+    "iso2": "ca",
+    "iso3": "CAN",
+    "numericCode": "124",
+    "name": "Canada",
+    "officialName": "Canada",
+    "region": "Americas",
+    "subregion": "North America",
+    "acceptedNames": [
+      "canada"
+    ],
+    "flagUrl": "/flags/ca.svg",
+    "centroid": [
+      -95,
+      60
+    ],
+    "bbox": [
+      -141.0008,
+      41.6751,
+      -55.6728,
+      83.1153
+    ],
+    "areaKm2": 9984670,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CPV",
+    "iso2": "cv",
+    "iso3": "CPV",
+    "numericCode": "132",
+    "name": "Cape Verde",
+    "officialName": "Republic of Cabo Verde",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "cape verde",
+      "republic of cabo verde",
+      "republica de cabo verde",
+      "cabo verde"
+    ],
+    "flagUrl": "/flags/cv.svg",
+    "centroid": [
+      -24,
+      16
+    ],
+    "bbox": [
+      -25.3425,
+      14.8174,
+      -22.682,
+      17.194
+    ],
+    "areaKm2": 4033,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CAF",
+    "iso2": "cf",
+    "iso3": "CAF",
+    "numericCode": "140",
+    "name": "Central African Republic",
+    "officialName": "Central African Republic",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "central african republic",
+      "republique centrafricaine"
+    ],
+    "flagUrl": "/flags/cf.svg",
+    "centroid": [
+      21,
+      7
+    ],
+    "bbox": [
+      14.4307,
+      2.2696,
+      27.4017,
+      10.9965
+    ],
+    "areaKm2": 622984,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TCD",
+    "iso2": "td",
+    "iso3": "TCD",
+    "numericCode": "148",
+    "name": "Chad",
+    "officialName": "Republic of Chad",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "chad",
+      "republic of chad",
+      "tchad",
+      "republique du tchad"
+    ],
+    "flagUrl": "/flags/td.svg",
+    "centroid": [
+      19,
+      15
+    ],
+    "bbox": [
+      13.4479,
+      7.4759,
+      23.9816,
+      23.4454
+    ],
+    "areaKm2": 1284000,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CHL",
+    "iso2": "cl",
+    "iso3": "CHL",
+    "numericCode": "152",
+    "name": "Chile",
+    "officialName": "Republic of Chile",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "chile",
+      "republic of chile",
+      "republica de chile"
+    ],
+    "flagUrl": "/flags/cl.svg",
+    "centroid": [
+      -71,
+      -30
+    ],
+    "bbox": [
+      -75.707,
+      -55.6504,
+      -67.0093,
+      -17.5052
+    ],
+    "areaKm2": 756102,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CHN",
+    "iso2": "cn",
+    "iso3": "CHN",
+    "numericCode": "156",
+    "name": "China",
+    "officialName": "People's Republic of China",
+    "region": "Asia",
+    "subregion": "Eastern Asia",
+    "acceptedNames": [
+      "china",
+      "people s republic of china",
+      "zhongguo",
+      "zhonghua",
+      "zhonghua renmin gongheguo"
+    ],
+    "flagUrl": "/flags/cn.svg",
+    "centroid": [
+      105,
+      35
+    ],
+    "bbox": [
+      73.6081,
+      18.2182,
+      134.7511,
+      53.5563
+    ],
+    "areaKm2": 9706961,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "COL",
+    "iso2": "co",
+    "iso3": "COL",
+    "numericCode": "170",
+    "name": "Colombia",
+    "officialName": "Republic of Colombia",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "colombia",
+      "republic of colombia",
+      "republica de colombia"
+    ],
+    "flagUrl": "/flags/co.svg",
+    "centroid": [
+      -72,
+      4
+    ],
+    "bbox": [
+      -79.0262,
+      -4.2352,
+      -66.8761,
+      12.4339
+    ],
+    "areaKm2": 1141748,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "COM",
+    "iso2": "km",
+    "iso3": "COM",
+    "numericCode": "174",
+    "name": "Comoros",
+    "officialName": "Union of the Comoros",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "comoros",
+      "union of the comoros",
+      "union des comores",
+      "udzima wa komori",
+      "al ittihad al qumuri"
+    ],
+    "flagUrl": "/flags/km.svg",
+    "centroid": [
+      44.25,
+      -12.1667
+    ],
+    "bbox": [
+      43.2274,
+      -12.3684,
+      44.527,
+      -11.3685
+    ],
+    "areaKm2": 1862,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CRI",
+    "iso2": "cr",
+    "iso3": "CRI",
+    "numericCode": "188",
+    "name": "Costa Rica",
+    "officialName": "Republic of Costa Rica",
+    "region": "Americas",
+    "subregion": "Central America",
+    "acceptedNames": [
+      "costa rica",
+      "republic of costa rica",
+      "republica de costa rica"
+    ],
+    "flagUrl": "/flags/cr.svg",
+    "centroid": [
+      -84,
+      10
+    ],
+    "bbox": [
+      -85.9095,
+      8.0713,
+      -82.565,
+      11.1892
+    ],
+    "areaKm2": 51100,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "HRV",
+    "iso2": "hr",
+    "iso3": "HRV",
+    "numericCode": "191",
+    "name": "Croatia",
+    "officialName": "Republic of Croatia",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "croatia",
+      "republic of croatia",
+      "hrvatska",
+      "republika hrvatska"
+    ],
+    "flagUrl": "/flags/hr.svg",
+    "centroid": [
+      15.5,
+      45.1667
+    ],
+    "bbox": [
+      13.5163,
+      42.4338,
+      19.4024,
+      46.5342
+    ],
+    "areaKm2": 56594,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CUB",
+    "iso2": "cu",
+    "iso3": "CUB",
+    "numericCode": "192",
+    "name": "Cuba",
+    "officialName": "Republic of Cuba",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "cuba",
+      "republic of cuba",
+      "republica de cuba"
+    ],
+    "flagUrl": "/flags/cu.svg",
+    "centroid": [
+      -80,
+      21.5
+    ],
+    "bbox": [
+      -84.887,
+      19.8553,
+      -74.1373,
+      23.1902
+    ],
+    "areaKm2": 109884,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CYP",
+    "iso2": "cy",
+    "iso3": "CYP",
+    "numericCode": "196",
+    "name": "Cyprus",
+    "officialName": "Republic of Cyprus",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "cyprus",
+      "republic of cyprus",
+      "kypros",
+      "k br s",
+      "k br s cumhuriyeti"
+    ],
+    "flagUrl": "/flags/cy.svg",
+    "centroid": [
+      33,
+      35
+    ],
+    "bbox": [
+      32.3013,
+      34.5697,
+      34.0509,
+      35.1825
+    ],
+    "areaKm2": 9251,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CZE",
+    "iso2": "cz",
+    "iso3": "CZE",
+    "numericCode": "203",
+    "name": "Czechia",
+    "officialName": "Czech Republic",
+    "region": "Europe",
+    "subregion": "Central Europe",
+    "acceptedNames": [
+      "czechia",
+      "czech republic",
+      "ceska republika",
+      "cesko"
+    ],
+    "flagUrl": "/flags/cz.svg",
+    "centroid": [
+      15.5,
+      49.75
+    ],
+    "bbox": [
+      12.0907,
+      48.5757,
+      18.8336,
+      51.0374
+    ],
+    "areaKm2": 78865,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "DNK",
+    "iso2": "dk",
+    "iso3": "DNK",
+    "numericCode": "208",
+    "name": "Denmark",
+    "officialName": "Kingdom of Denmark",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "denmark",
+      "kingdom of denmark",
+      "danmark",
+      "kongeriget danmark"
+    ],
+    "flagUrl": "/flags/dk.svg",
+    "centroid": [
+      10,
+      56
+    ],
+    "bbox": [
+      8.1199,
+      54.6292,
+      15.1364,
+      57.7366
+    ],
+    "areaKm2": 43094,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "DJI",
+    "iso2": "dj",
+    "iso3": "DJI",
+    "numericCode": "262",
+    "name": "Djibouti",
+    "officialName": "Republic of Djibouti",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "djibouti",
+      "republic of djibouti",
+      "jabuuti",
+      "gabuuti",
+      "republique de djibouti",
+      "gabuutih ummuuno",
+      "jamhuuriyadda jabuuti"
+    ],
+    "flagUrl": "/flags/dj.svg",
+    "centroid": [
+      43,
+      11.5
+    ],
+    "bbox": [
+      41.7658,
+      10.9409,
+      43.411,
+      12.7082
+    ],
+    "areaKm2": 23200,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "DMA",
+    "iso2": "dm",
+    "iso3": "DMA",
+    "numericCode": "212",
+    "name": "Dominica",
+    "officialName": "Commonwealth of Dominica",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "dominica",
+      "commonwealth of dominica",
+      "dominique",
+      "wai tu kubuli"
+    ],
+    "flagUrl": "/flags/dm.svg",
+    "centroid": [
+      -61.3333,
+      15.4167
+    ],
+    "bbox": [
+      -61.4796,
+      15.2271,
+      -61.2528,
+      15.6333
+    ],
+    "areaKm2": 751,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "DOM",
+    "iso2": "do",
+    "iso3": "DOM",
+    "numericCode": "214",
+    "name": "Dominican Republic",
+    "officialName": "Dominican Republic",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "dominican republic"
+    ],
+    "flagUrl": "/flags/do.svg",
+    "centroid": [
+      -70.6667,
+      19
+    ],
+    "bbox": [
+      -71.9989,
+      17.635,
+      -68.3377,
+      19.9143
+    ],
+    "areaKm2": 48671,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "COD",
+    "iso2": "cd",
+    "iso3": "COD",
+    "numericCode": "180",
+    "name": "DR Congo",
+    "officialName": "Democratic Republic of the Congo",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "dr congo",
+      "democratic republic of the congo",
+      "congo kinshasa",
+      "congo the democratic republic of the",
+      "democratic republic of congo",
+      "drc"
+    ],
+    "flagUrl": "/flags/cd.svg",
+    "centroid": [
+      25,
+      0
+    ],
+    "bbox": [
+      12.2131,
+      -13.4534,
+      31.2753,
+      5.3128
+    ],
+    "areaKm2": 2344858,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ECU",
+    "iso2": "ec",
+    "iso3": "ECU",
+    "numericCode": "218",
+    "name": "Ecuador",
+    "officialName": "Republic of Ecuador",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "ecuador",
+      "republic of ecuador",
+      "republica del ecuador"
+    ],
+    "flagUrl": "/flags/ec.svg",
+    "centroid": [
+      -77.5,
+      -2
+    ],
+    "bbox": [
+      -91.5975,
+      -4.9904,
+      -75.2498,
+      1.4554
+    ],
+    "areaKm2": 276841,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "EGY",
+    "iso2": "eg",
+    "iso3": "EGY",
+    "numericCode": "818",
+    "name": "Egypt",
+    "officialName": "Arab Republic of Egypt",
+    "region": "Africa",
+    "subregion": "Northern Africa",
+    "acceptedNames": [
+      "egypt",
+      "arab republic of egypt"
+    ],
+    "flagUrl": "/flags/eg.svg",
+    "centroid": [
+      30,
+      27
+    ],
+    "bbox": [
+      24.7016,
+      21.9941,
+      36.8698,
+      31.6549
+    ],
+    "areaKm2": 1002450,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SLV",
+    "iso2": "sv",
+    "iso3": "SLV",
+    "numericCode": "222",
+    "name": "El Salvador",
+    "officialName": "Republic of El Salvador",
+    "region": "Americas",
+    "subregion": "Central America",
+    "acceptedNames": [
+      "el salvador",
+      "republic of el salvador",
+      "republica de el salvador"
+    ],
+    "flagUrl": "/flags/sv.svg",
+    "centroid": [
+      -88.9167,
+      13.8333
+    ],
+    "bbox": [
+      -90.1071,
+      13.1647,
+      -87.7167,
+      14.4303
+    ],
+    "areaKm2": 21041,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GNQ",
+    "iso2": "gq",
+    "iso3": "GNQ",
+    "numericCode": "226",
+    "name": "Equatorial Guinea",
+    "officialName": "Republic of Equatorial Guinea",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "equatorial guinea",
+      "republic of equatorial guinea",
+      "republica de guinea ecuatorial",
+      "republique de guinee equatoriale",
+      "republica da guine equatorial"
+    ],
+    "flagUrl": "/flags/gq.svg",
+    "centroid": [
+      10,
+      2
+    ],
+    "bbox": [
+      8.4331,
+      0.9606,
+      11.3347,
+      3.7591
+    ],
+    "areaKm2": 28051,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ERI",
+    "iso2": "er",
+    "iso3": "ERI",
+    "numericCode": "232",
+    "name": "Eritrea",
+    "officialName": "State of Eritrea",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "eritrea",
+      "state of eritrea",
+      "dawlat iritriya",
+      "ertra",
+      "iritriya"
+    ],
+    "flagUrl": "/flags/er.svg",
+    "centroid": [
+      39,
+      15
+    ],
+    "bbox": [
+      36.427,
+      12.3766,
+      43.1158,
+      18.0047
+    ],
+    "areaKm2": 117600,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "EST",
+    "iso2": "ee",
+    "iso3": "EST",
+    "numericCode": "233",
+    "name": "Estonia",
+    "officialName": "Republic of Estonia",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "estonia",
+      "republic of estonia",
+      "eesti",
+      "eesti vabariik"
+    ],
+    "flagUrl": "/flags/ee.svg",
+    "centroid": [
+      26,
+      59
+    ],
+    "bbox": [
+      21.854,
+      57.5248,
+      28.1505,
+      59.6393
+    ],
+    "areaKm2": 45227,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SWZ",
+    "iso2": "sz",
+    "iso3": "SWZ",
+    "numericCode": "748",
+    "name": "Eswatini",
+    "officialName": "Kingdom of Eswatini",
+    "region": "Africa",
+    "subregion": "Southern Africa",
+    "acceptedNames": [
+      "eswatini",
+      "kingdom of eswatini",
+      "swaziland",
+      "weswatini",
+      "swatini",
+      "ngwane",
+      "umbuso weswatini"
+    ],
+    "flagUrl": "/flags/sz.svg",
+    "centroid": [
+      31.5,
+      -26.5
+    ],
+    "bbox": [
+      30.7857,
+      -27.3102,
+      32.1141,
+      -25.7426
+    ],
+    "areaKm2": 17364,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ETH",
+    "iso2": "et",
+    "iso3": "ETH",
+    "numericCode": "231",
+    "name": "Ethiopia",
+    "officialName": "Federal Democratic Republic of Ethiopia",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "ethiopia",
+      "federal democratic republic of ethiopia",
+      "ityoppya"
+    ],
+    "flagUrl": "/flags/et.svg",
+    "centroid": [
+      38,
+      8
+    ],
+    "bbox": [
+      32.9997,
+      3.4553,
+      47.9795,
+      14.8521
+    ],
+    "areaKm2": 1104300,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "FJI",
+    "iso2": "fj",
+    "iso3": "FJI",
+    "numericCode": "242",
+    "name": "Fiji",
+    "officialName": "Republic of Fiji",
+    "region": "Oceania",
+    "subregion": "Melanesia",
+    "acceptedNames": [
+      "fiji",
+      "republic of fiji",
+      "viti",
+      "matanitu ko viti",
+      "fiji ganarajya"
+    ],
+    "flagUrl": "/flags/fj.svg",
+    "centroid": [
+      175,
+      -18
+    ],
+    "bbox": [
+      -180.0144,
+      -16.5417,
+      -179.8992,
+      -16.4324
+    ],
+    "areaKm2": 18272,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "FIN",
+    "iso2": "fi",
+    "iso3": "FIN",
+    "numericCode": "246",
+    "name": "Finland",
+    "officialName": "Republic of Finland",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "finland",
+      "republic of finland",
+      "suomi",
+      "suomen tasavalta",
+      "republiken finland"
+    ],
+    "flagUrl": "/flags/fi.svg",
+    "centroid": [
+      26,
+      64
+    ],
+    "bbox": [
+      20.6228,
+      59.8164,
+      31.5381,
+      70.064
+    ],
+    "areaKm2": 338424,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "FRA",
+    "iso2": "fr",
+    "iso3": "FRA",
+    "numericCode": "250",
+    "name": "France",
+    "officialName": "French Republic",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "france",
+      "french republic",
+      "republique francaise"
+    ],
+    "flagUrl": "/flags/fr.svg",
+    "centroid": [
+      2,
+      46
+    ],
+    "bbox": [
+      -4.761,
+      41.3852,
+      9.5563,
+      51.0964
+    ],
+    "areaKm2": 551695,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GAB",
+    "iso2": "ga",
+    "iso3": "GAB",
+    "numericCode": "266",
+    "name": "Gabon",
+    "officialName": "Gabonese Republic",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "gabon",
+      "gabonese republic",
+      "republique gabonaise"
+    ],
+    "flagUrl": "/flags/ga.svg",
+    "centroid": [
+      11.75,
+      -1
+    ],
+    "bbox": [
+      8.7031,
+      -3.9158,
+      14.4811,
+      2.3026
+    ],
+    "areaKm2": 267668,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GMB",
+    "iso2": "gm",
+    "iso3": "GMB",
+    "numericCode": "270",
+    "name": "Gambia",
+    "officialName": "Republic of the Gambia",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "gambia",
+      "republic of the gambia"
+    ],
+    "flagUrl": "/flags/gm.svg",
+    "centroid": [
+      -16.5667,
+      13.4667
+    ],
+    "bbox": [
+      -16.8248,
+      13.0641,
+      -13.8259,
+      13.8123
+    ],
+    "areaKm2": 10689,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GEO",
+    "iso2": "ge",
+    "iso3": "GEO",
+    "numericCode": "268",
+    "name": "Georgia",
+    "officialName": "Georgia",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "georgia",
+      "sakartvelo"
+    ],
+    "flagUrl": "/flags/ge.svg",
+    "centroid": [
+      43.5,
+      42
+    ],
+    "bbox": [
+      39.9766,
+      41.071,
+      46.6727,
+      43.5691
+    ],
+    "areaKm2": 69700,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "DEU",
+    "iso2": "de",
+    "iso3": "DEU",
+    "numericCode": "276",
+    "name": "Germany",
+    "officialName": "Federal Republic of Germany",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "germany",
+      "federal republic of germany",
+      "bundesrepublik deutschland"
+    ],
+    "flagUrl": "/flags/de.svg",
+    "centroid": [
+      9,
+      51
+    ],
+    "bbox": [
+      5.8591,
+      47.2789,
+      15.0176,
+      54.9035
+    ],
+    "areaKm2": 357114,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GHA",
+    "iso2": "gh",
+    "iso3": "GHA",
+    "numericCode": "288",
+    "name": "Ghana",
+    "officialName": "Republic of Ghana",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "ghana",
+      "republic of ghana"
+    ],
+    "flagUrl": "/flags/gh.svg",
+    "centroid": [
+      -2,
+      8
+    ],
+    "bbox": [
+      -3.2454,
+      4.7625,
+      1.1862,
+      11.1666
+    ],
+    "areaKm2": 238533,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GRC",
+    "iso2": "gr",
+    "iso3": "GRC",
+    "numericCode": "300",
+    "name": "Greece",
+    "officialName": "Hellenic Republic",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "greece",
+      "hellenic republic",
+      "ellada"
+    ],
+    "flagUrl": "/flags/gr.svg",
+    "centroid": [
+      22,
+      39
+    ],
+    "bbox": [
+      19.6472,
+      34.9342,
+      28.2333,
+      41.7446
+    ],
+    "areaKm2": 131990,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GRD",
+    "iso2": "gd",
+    "iso3": "GRD",
+    "numericCode": "308",
+    "name": "Grenada",
+    "officialName": "Grenada",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "grenada"
+    ],
+    "flagUrl": "/flags/gd.svg",
+    "centroid": [
+      -61.6667,
+      12.1167
+    ],
+    "bbox": [
+      -61.782,
+      12.0086,
+      -61.6056,
+      12.2377
+    ],
+    "areaKm2": 344,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GTM",
+    "iso2": "gt",
+    "iso3": "GTM",
+    "numericCode": "320",
+    "name": "Guatemala",
+    "officialName": "Republic of Guatemala",
+    "region": "Americas",
+    "subregion": "Central America",
+    "acceptedNames": [
+      "guatemala",
+      "republic of guatemala"
+    ],
+    "flagUrl": "/flags/gt.svg",
+    "centroid": [
+      -90.25,
+      15.5
+    ],
+    "bbox": [
+      -92.2347,
+      13.7359,
+      -88.2279,
+      17.8172
+    ],
+    "areaKm2": 108889,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GIN",
+    "iso2": "gn",
+    "iso3": "GIN",
+    "numericCode": "324",
+    "name": "Guinea",
+    "officialName": "Republic of Guinea",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "guinea",
+      "republic of guinea",
+      "republique de guinee"
+    ],
+    "flagUrl": "/flags/gn.svg",
+    "centroid": [
+      -10,
+      11
+    ],
+    "bbox": [
+      -15.05,
+      7.2155,
+      -7.6807,
+      12.6735
+    ],
+    "areaKm2": 245857,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GNB",
+    "iso2": "gw",
+    "iso3": "GNB",
+    "numericCode": "624",
+    "name": "Guinea-Bissau",
+    "officialName": "Republic of Guinea-Bissau",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "guinea bissau",
+      "republic of guinea bissau",
+      "republica da guine bissau"
+    ],
+    "flagUrl": "/flags/gw.svg",
+    "centroid": [
+      -15,
+      12
+    ],
+    "bbox": [
+      -16.7132,
+      10.9409,
+      -13.6747,
+      12.6804
+    ],
+    "areaKm2": 36125,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GUY",
+    "iso2": "gy",
+    "iso3": "GUY",
+    "numericCode": "328",
+    "name": "Guyana",
+    "officialName": "Co-operative Republic of Guyana",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "guyana",
+      "co operative republic of guyana"
+    ],
+    "flagUrl": "/flags/gy.svg",
+    "centroid": [
+      -59,
+      5
+    ],
+    "bbox": [
+      -61.3896,
+      1.2019,
+      -56.4828,
+      8.5487
+    ],
+    "areaKm2": 214969,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "HTI",
+    "iso2": "ht",
+    "iso3": "HTI",
+    "numericCode": "332",
+    "name": "Haiti",
+    "officialName": "Republic of Haiti",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "haiti",
+      "republic of haiti",
+      "republique d haiti",
+      "repiblik ayiti"
+    ],
+    "flagUrl": "/flags/ht.svg",
+    "centroid": [
+      -72.4167,
+      19
+    ],
+    "bbox": [
+      -74.4793,
+      18.0394,
+      -71.6461,
+      20.0931
+    ],
+    "areaKm2": 27750,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "HND",
+    "iso2": "hn",
+    "iso3": "HND",
+    "numericCode": "340",
+    "name": "Honduras",
+    "officialName": "Republic of Honduras",
+    "region": "Americas",
+    "subregion": "Central America",
+    "acceptedNames": [
+      "honduras",
+      "republic of honduras",
+      "republica de honduras"
+    ],
+    "flagUrl": "/flags/hn.svg",
+    "centroid": [
+      -86.5,
+      15
+    ],
+    "bbox": [
+      -89.3619,
+      12.979,
+      -83.159,
+      16.4388
+    ],
+    "areaKm2": 112492,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "HUN",
+    "iso2": "hu",
+    "iso3": "HUN",
+    "numericCode": "348",
+    "name": "Hungary",
+    "officialName": "Hungary",
+    "region": "Europe",
+    "subregion": "Central Europe",
+    "acceptedNames": [
+      "hungary"
+    ],
+    "flagUrl": "/flags/hu.svg",
+    "centroid": [
+      20,
+      47
+    ],
+    "bbox": [
+      16.094,
+      45.753,
+      22.8764,
+      48.5532
+    ],
+    "areaKm2": 93028,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ISL",
+    "iso2": "is",
+    "iso3": "ISL",
+    "numericCode": "352",
+    "name": "Iceland",
+    "officialName": "Iceland",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "iceland",
+      "island",
+      "republic of iceland",
+      "ly veldi island"
+    ],
+    "flagUrl": "/flags/is.svg",
+    "centroid": [
+      -18,
+      65
+    ],
+    "bbox": [
+      -24.4748,
+      63.4064,
+      -13.5559,
+      66.526
+    ],
+    "areaKm2": 103000,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "IND",
+    "iso2": "in",
+    "iso3": "IND",
+    "numericCode": "356",
+    "name": "India",
+    "officialName": "Republic of India",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "india",
+      "republic of india",
+      "bharat",
+      "bharat ganrajya"
+    ],
+    "flagUrl": "/flags/in.svg",
+    "centroid": [
+      77,
+      20
+    ],
+    "bbox": [
+      68.1649,
+      8.0783,
+      97.3432,
+      35.4967
+    ],
+    "areaKm2": 3287590,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "IDN",
+    "iso2": "id",
+    "iso3": "IDN",
+    "numericCode": "360",
+    "name": "Indonesia",
+    "officialName": "Republic of Indonesia",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "indonesia",
+      "republic of indonesia",
+      "republik indonesia"
+    ],
+    "flagUrl": "/flags/id.svg",
+    "centroid": [
+      120,
+      -5
+    ],
+    "bbox": [
+      95.2084,
+      -10.9102,
+      140.9756,
+      5.6288
+    ],
+    "areaKm2": 1904569,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "IRN",
+    "iso2": "ir",
+    "iso3": "IRN",
+    "numericCode": "364",
+    "name": "Iran",
+    "officialName": "Islamic Republic of Iran",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "iran",
+      "islamic republic of iran",
+      "iran islamic republic of",
+      "jomhuri ye eslami ye iran"
+    ],
+    "flagUrl": "/flags/ir.svg",
+    "centroid": [
+      53,
+      32
+    ],
+    "bbox": [
+      44.023,
+      25.1015,
+      63.3048,
+      39.769
+    ],
+    "areaKm2": 1648195,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "IRQ",
+    "iso2": "iq",
+    "iso3": "IRQ",
+    "numericCode": "368",
+    "name": "Iraq",
+    "officialName": "Republic of Iraq",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "iraq",
+      "republic of iraq",
+      "jumhuriyyat al iraq"
+    ],
+    "flagUrl": "/flags/iq.svg",
+    "centroid": [
+      44,
+      33
+    ],
+    "bbox": [
+      38.7742,
+      29.0631,
+      48.5447,
+      37.3716
+    ],
+    "areaKm2": 438317,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "IRL",
+    "iso2": "ie",
+    "iso3": "IRL",
+    "numericCode": "372",
+    "name": "Ireland",
+    "officialName": "Republic of Ireland",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "ireland",
+      "republic of ireland",
+      "eire",
+      "poblacht na heireann"
+    ],
+    "flagUrl": "/flags/ie.svg",
+    "centroid": [
+      -8,
+      53
+    ],
+    "bbox": [
+      -10.3915,
+      51.4731,
+      -6.0283,
+      55.3652
+    ],
+    "areaKm2": 70273,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ISR",
+    "iso2": "il",
+    "iso3": "ISR",
+    "numericCode": "376",
+    "name": "Israel",
+    "officialName": "State of Israel",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "israel",
+      "state of israel",
+      "medinat yisra el"
+    ],
+    "flagUrl": "/flags/il.svg",
+    "centroid": [
+      35.13,
+      31.47
+    ],
+    "bbox": [
+      34.2453,
+      29.478,
+      35.9122,
+      33.4326
+    ],
+    "areaKm2": 20770,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ITA",
+    "iso2": "it",
+    "iso3": "ITA",
+    "numericCode": "380",
+    "name": "Italy",
+    "officialName": "Italian Republic",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "italy",
+      "italian republic",
+      "repubblica italiana"
+    ],
+    "flagUrl": "/flags/it.svg",
+    "centroid": [
+      12.8333,
+      42.8333
+    ],
+    "bbox": [
+      6.6295,
+      36.6876,
+      18.4844,
+      47.0828
+    ],
+    "areaKm2": 301336,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CIV",
+    "iso2": "ci",
+    "iso3": "CIV",
+    "numericCode": "384",
+    "name": "Ivory Coast",
+    "officialName": "Republic of Côte d'Ivoire",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "ivory coast",
+      "republic of cote d ivoire",
+      "cote d ivoire",
+      "republique de cote d ivoire",
+      "cote divoire"
+    ],
+    "flagUrl": "/flags/ci.svg",
+    "centroid": [
+      -5,
+      8
+    ],
+    "bbox": [
+      -8.6023,
+      4.3511,
+      -2.5074,
+      10.7239
+    ],
+    "areaKm2": 322463,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "JAM",
+    "iso2": "jm",
+    "iso3": "JAM",
+    "numericCode": "388",
+    "name": "Jamaica",
+    "officialName": "Jamaica",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "jamaica"
+    ],
+    "flagUrl": "/flags/jm.svg",
+    "centroid": [
+      -77.5,
+      18.25
+    ],
+    "bbox": [
+      -78.3386,
+      17.7148,
+      -76.211,
+      18.522
+    ],
+    "areaKm2": 10991,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "JPN",
+    "iso2": "jp",
+    "iso3": "JPN",
+    "numericCode": "392",
+    "name": "Japan",
+    "officialName": "Japan",
+    "region": "Asia",
+    "subregion": "Eastern Asia",
+    "acceptedNames": [
+      "japan",
+      "nippon",
+      "nihon"
+    ],
+    "flagUrl": "/flags/jp.svg",
+    "centroid": [
+      138,
+      36
+    ],
+    "bbox": [
+      127.6483,
+      26.0945,
+      145.8321,
+      45.51
+    ],
+    "areaKm2": 377930,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "JOR",
+    "iso2": "jo",
+    "iso3": "JOR",
+    "numericCode": "400",
+    "name": "Jordan",
+    "officialName": "Hashemite Kingdom of Jordan",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "jordan",
+      "hashemite kingdom of jordan",
+      "al mamlakah al urduniyah al hashimiyah"
+    ],
+    "flagUrl": "/flags/jo.svg",
+    "centroid": [
+      36,
+      31
+    ],
+    "bbox": [
+      34.9509,
+      29.1898,
+      39.2926,
+      33.3718
+    ],
+    "areaKm2": 89342,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KAZ",
+    "iso2": "kz",
+    "iso3": "KAZ",
+    "numericCode": "398",
+    "name": "Kazakhstan",
+    "officialName": "Republic of Kazakhstan",
+    "region": "Asia",
+    "subregion": "Central Asia",
+    "acceptedNames": [
+      "kazakhstan",
+      "republic of kazakhstan",
+      "qazaqstan",
+      "qazaqstan respublikas",
+      "respublika kazakhstan"
+    ],
+    "flagUrl": "/flags/kz.svg",
+    "centroid": [
+      68,
+      48
+    ],
+    "bbox": [
+      46.6079,
+      40.6092,
+      87.3243,
+      55.3896
+    ],
+    "areaKm2": 2724900,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KEN",
+    "iso2": "ke",
+    "iso3": "KEN",
+    "numericCode": "404",
+    "name": "Kenya",
+    "officialName": "Republic of Kenya",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "kenya",
+      "republic of kenya",
+      "jamhuri ya kenya"
+    ],
+    "flagUrl": "/flags/ke.svg",
+    "centroid": [
+      38,
+      1
+    ],
+    "bbox": [
+      33.8997,
+      -4.6918,
+      41.8846,
+      5.4916
+    ],
+    "areaKm2": 580367,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KIR",
+    "iso2": "ki",
+    "iso3": "KIR",
+    "numericCode": "296",
+    "name": "Kiribati",
+    "officialName": "Independent and Sovereign Republic of Kiribati",
+    "region": "Oceania",
+    "subregion": "Micronesia",
+    "acceptedNames": [
+      "kiribati",
+      "independent and sovereign republic of kiribati",
+      "republic of kiribati",
+      "ribaberiki kiribati"
+    ],
+    "flagUrl": "/flags/ki.svg",
+    "centroid": [
+      173,
+      1.4167
+    ],
+    "bbox": [
+      -190.4761,
+      -11.457,
+      -151.7829,
+      3.924
+    ],
+    "areaKm2": 811,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KWT",
+    "iso2": "kw",
+    "iso3": "KWT",
+    "numericCode": "414",
+    "name": "Kuwait",
+    "officialName": "State of Kuwait",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "kuwait",
+      "state of kuwait",
+      "dawlat al kuwait"
+    ],
+    "flagUrl": "/flags/kw.svg",
+    "centroid": [
+      45.75,
+      29.5
+    ],
+    "bbox": [
+      46.5323,
+      28.5336,
+      48.4439,
+      30.0977
+    ],
+    "areaKm2": 17818,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KGZ",
+    "iso2": "kg",
+    "iso3": "KGZ",
+    "numericCode": "417",
+    "name": "Kyrgyzstan",
+    "officialName": "Kyrgyz Republic",
+    "region": "Asia",
+    "subregion": "Central Asia",
+    "acceptedNames": [
+      "kyrgyzstan",
+      "kyrgyz republic",
+      "kyrgyz respublikasy"
+    ],
+    "flagUrl": "/flags/kg.svg",
+    "centroid": [
+      75,
+      41
+    ],
+    "bbox": [
+      69.2305,
+      39.2083,
+      80.2466,
+      43.241
+    ],
+    "areaKm2": 199951,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LAO",
+    "iso2": "la",
+    "iso3": "LAO",
+    "numericCode": "418",
+    "name": "Laos",
+    "officialName": "Lao People's Democratic Republic",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "laos",
+      "lao people s democratic republic",
+      "lao",
+      "sathalanalat paxathipatai paxaxon lao"
+    ],
+    "flagUrl": "/flags/la.svg",
+    "centroid": [
+      105,
+      18
+    ],
+    "bbox": [
+      100.1152,
+      13.9216,
+      107.6537,
+      22.4958
+    ],
+    "areaKm2": 236800,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LVA",
+    "iso2": "lv",
+    "iso3": "LVA",
+    "numericCode": "428",
+    "name": "Latvia",
+    "officialName": "Republic of Latvia",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "latvia",
+      "republic of latvia",
+      "latvijas republika"
+    ],
+    "flagUrl": "/flags/lv.svg",
+    "centroid": [
+      25,
+      57
+    ],
+    "bbox": [
+      21.0152,
+      55.6673,
+      28.2009,
+      58.063
+    ],
+    "areaKm2": 64559,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LBN",
+    "iso2": "lb",
+    "iso3": "LBN",
+    "numericCode": "422",
+    "name": "Lebanon",
+    "officialName": "Lebanese Republic",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "lebanon",
+      "lebanese republic",
+      "al jumhuriyah al libnaniyah"
+    ],
+    "flagUrl": "/flags/lb.svg",
+    "centroid": [
+      35.8333,
+      33.8333
+    ],
+    "bbox": [
+      35.1094,
+      33.075,
+      36.5854,
+      34.679
+    ],
+    "areaKm2": 10452,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LSO",
+    "iso2": "ls",
+    "iso3": "LSO",
+    "numericCode": "426",
+    "name": "Lesotho",
+    "officialName": "Kingdom of Lesotho",
+    "region": "Africa",
+    "subregion": "Southern Africa",
+    "acceptedNames": [
+      "lesotho",
+      "kingdom of lesotho",
+      "muso oa lesotho"
+    ],
+    "flagUrl": "/flags/ls.svg",
+    "centroid": [
+      28.5,
+      -29.5
+    ],
+    "bbox": [
+      27.0525,
+      -30.6416,
+      29.3925,
+      -28.5809
+    ],
+    "areaKm2": 30355,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LBR",
+    "iso2": "lr",
+    "iso3": "LBR",
+    "numericCode": "430",
+    "name": "Liberia",
+    "officialName": "Republic of Liberia",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "liberia",
+      "republic of liberia"
+    ],
+    "flagUrl": "/flags/lr.svg",
+    "centroid": [
+      -9.5,
+      6.5
+    ],
+    "bbox": [
+      -11.5075,
+      4.3511,
+      -7.3999,
+      8.5383
+    ],
+    "areaKm2": 111369,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LBY",
+    "iso2": "ly",
+    "iso3": "LBY",
+    "numericCode": "434",
+    "name": "Libya",
+    "officialName": "State of Libya",
+    "region": "Africa",
+    "subregion": "Northern Africa",
+    "acceptedNames": [
+      "libya",
+      "state of libya",
+      "dawlat libya"
+    ],
+    "flagUrl": "/flags/ly.svg",
+    "centroid": [
+      17,
+      25
+    ],
+    "bbox": [
+      9.3115,
+      19.4959,
+      25.1517,
+      33.1826
+    ],
+    "areaKm2": 1759540,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LIE",
+    "iso2": "li",
+    "iso3": "LIE",
+    "numericCode": "438",
+    "name": "Liechtenstein",
+    "officialName": "Principality of Liechtenstein",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "liechtenstein",
+      "principality of liechtenstein",
+      "furstentum liechtenstein"
+    ],
+    "flagUrl": "/flags/li.svg",
+    "centroid": [
+      9.5333,
+      47.2667
+    ],
+    "bbox": [
+      9.4807,
+      47.0567,
+      9.6103,
+      47.2703
+    ],
+    "areaKm2": 160,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LTU",
+    "iso2": "lt",
+    "iso3": "LTU",
+    "numericCode": "440",
+    "name": "Lithuania",
+    "officialName": "Republic of Lithuania",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "lithuania",
+      "republic of lithuania",
+      "lietuvos respublika"
+    ],
+    "flagUrl": "/flags/lt.svg",
+    "centroid": [
+      24,
+      56
+    ],
+    "bbox": [
+      20.9,
+      53.8931,
+      26.7753,
+      56.4103
+    ],
+    "areaKm2": 65300,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LUX",
+    "iso2": "lu",
+    "iso3": "LUX",
+    "numericCode": "442",
+    "name": "Luxembourg",
+    "officialName": "Grand Duchy of Luxembourg",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "luxembourg",
+      "grand duchy of luxembourg",
+      "grand duche de luxembourg",
+      "gro herzogtum luxemburg",
+      "groussherzogtum letzebuerg"
+    ],
+    "flagUrl": "/flags/lu.svg",
+    "centroid": [
+      6.1667,
+      49.75
+    ],
+    "bbox": [
+      5.7259,
+      49.4455,
+      6.4927,
+      50.1677
+    ],
+    "areaKm2": 2586,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MDG",
+    "iso2": "mg",
+    "iso3": "MDG",
+    "numericCode": "450",
+    "name": "Madagascar",
+    "officialName": "Republic of Madagascar",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "madagascar",
+      "republic of madagascar",
+      "repoblikan i madagasikara",
+      "republique de madagascar"
+    ],
+    "flagUrl": "/flags/mg.svg",
+    "centroid": [
+      47,
+      -20
+    ],
+    "bbox": [
+      43.2562,
+      -25.5707,
+      50.4815,
+      -12.0802
+    ],
+    "areaKm2": 587041,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MWI",
+    "iso2": "mw",
+    "iso3": "MWI",
+    "numericCode": "454",
+    "name": "Malawi",
+    "officialName": "Republic of Malawi",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "malawi",
+      "republic of malawi"
+    ],
+    "flagUrl": "/flags/mw.svg",
+    "centroid": [
+      34,
+      -13.5
+    ],
+    "bbox": [
+      32.6721,
+      -17.1303,
+      35.8942,
+      -9.3946
+    ],
+    "areaKm2": 118484,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MYS",
+    "iso2": "my",
+    "iso3": "MYS",
+    "numericCode": "458",
+    "name": "Malaysia",
+    "officialName": "Malaysia",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "malaysia"
+    ],
+    "flagUrl": "/flags/my.svg",
+    "centroid": [
+      112.5,
+      2.5
+    ],
+    "bbox": [
+      100.1188,
+      0.8617,
+      119.2674,
+      6.9898
+    ],
+    "areaKm2": 330803,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MDV",
+    "iso2": "mv",
+    "iso3": "MDV",
+    "numericCode": "462",
+    "name": "Maldives",
+    "officialName": "Republic of the Maldives",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "maldives",
+      "republic of the maldives",
+      "maldive islands",
+      "dhivehi raajjeyge jumhooriyya"
+    ],
+    "flagUrl": "/flags/mv.svg",
+    "centroid": [
+      73,
+      3.25
+    ],
+    "bbox": [
+      73.3813,
+      3.2296,
+      73.5289,
+      4.2469
+    ],
+    "areaKm2": 300,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MLI",
+    "iso2": "ml",
+    "iso3": "MLI",
+    "numericCode": "466",
+    "name": "Mali",
+    "officialName": "Republic of Mali",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "mali",
+      "republic of mali",
+      "republique du mali"
+    ],
+    "flagUrl": "/flags/ml.svg",
+    "centroid": [
+      -4,
+      17
+    ],
+    "bbox": [
+      -12.2815,
+      10.1441,
+      4.2354,
+      24.9956
+    ],
+    "areaKm2": 1240192,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MLT",
+    "iso2": "mt",
+    "iso3": "MLT",
+    "numericCode": "470",
+    "name": "Malta",
+    "officialName": "Republic of Malta",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "malta",
+      "republic of malta",
+      "repubblika ta malta"
+    ],
+    "flagUrl": "/flags/mt.svg",
+    "centroid": [
+      14.5833,
+      35.8333
+    ],
+    "bbox": [
+      14.1787,
+      35.8196,
+      14.5675,
+      36.0765
+    ],
+    "areaKm2": 316,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MHL",
+    "iso2": "mh",
+    "iso3": "MHL",
+    "numericCode": "584",
+    "name": "Marshall Islands",
+    "officialName": "Republic of the Marshall Islands",
+    "region": "Oceania",
+    "subregion": "Micronesia",
+    "acceptedNames": [
+      "marshall islands",
+      "republic of the marshall islands",
+      "aolepan aorokin majel"
+    ],
+    "flagUrl": "/flags/mh.svg",
+    "centroid": [
+      168,
+      9
+    ],
+    "bbox": [
+      166.8455,
+      5.8006,
+      171.7559,
+      11.1683
+    ],
+    "areaKm2": 181,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MRT",
+    "iso2": "mr",
+    "iso3": "MRT",
+    "numericCode": "478",
+    "name": "Mauritania",
+    "officialName": "Islamic Republic of Mauritania",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "mauritania",
+      "islamic republic of mauritania",
+      "al jumhuriyyah al islamiyyah al muritaniyyah"
+    ],
+    "flagUrl": "/flags/mr.svg",
+    "centroid": [
+      -12,
+      20
+    ],
+    "bbox": [
+      -17.0624,
+      14.7445,
+      -4.8222,
+      27.2854
+    ],
+    "areaKm2": 1030700,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MUS",
+    "iso2": "mu",
+    "iso3": "MUS",
+    "numericCode": "480",
+    "name": "Mauritius",
+    "officialName": "Republic of Mauritius",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "mauritius",
+      "republic of mauritius",
+      "republique de maurice"
+    ],
+    "flagUrl": "/flags/mu.svg",
+    "centroid": [
+      57.55,
+      -20.2833
+    ],
+    "bbox": [
+      57.318,
+      -20.5137,
+      57.7932,
+      -19.9895
+    ],
+    "areaKm2": 2040,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MEX",
+    "iso2": "mx",
+    "iso3": "MEX",
+    "numericCode": "484",
+    "name": "Mexico",
+    "officialName": "United Mexican States",
+    "region": "Americas",
+    "subregion": "North America",
+    "acceptedNames": [
+      "mexico",
+      "united mexican states",
+      "mexicanos",
+      "estados unidos mexicanos"
+    ],
+    "flagUrl": "/flags/mx.svg",
+    "centroid": [
+      -102,
+      23
+    ],
+    "bbox": [
+      -117.129,
+      14.5449,
+      -86.7735,
+      32.7156
+    ],
+    "areaKm2": 1964375,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "FSM",
+    "iso2": "fm",
+    "iso3": "FSM",
+    "numericCode": "583",
+    "name": "Micronesia",
+    "officialName": "Federated States of Micronesia",
+    "region": "Oceania",
+    "subregion": "Micronesia",
+    "acceptedNames": [
+      "micronesia",
+      "federated states of micronesia",
+      "micronesia federated states of"
+    ],
+    "flagUrl": "/flags/fm.svg",
+    "centroid": [
+      158.25,
+      6.9167
+    ],
+    "bbox": [
+      138.0632,
+      5.2781,
+      162.9934,
+      9.5938
+    ],
+    "areaKm2": 702,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MDA",
+    "iso2": "md",
+    "iso3": "MDA",
+    "numericCode": "498",
+    "name": "Moldova",
+    "officialName": "Republic of Moldova",
+    "region": "Europe",
+    "subregion": "Eastern Europe",
+    "acceptedNames": [
+      "moldova",
+      "republic of moldova",
+      "moldova republic of",
+      "republica moldova"
+    ],
+    "flagUrl": "/flags/md.svg",
+    "centroid": [
+      29,
+      47
+    ],
+    "bbox": [
+      26.6205,
+      45.4509,
+      30.1305,
+      48.4785
+    ],
+    "areaKm2": 33846,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MCO",
+    "iso2": "mc",
+    "iso3": "MCO",
+    "numericCode": "492",
+    "name": "Monaco",
+    "officialName": "Principality of Monaco",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "monaco",
+      "principality of monaco",
+      "principaute de monaco"
+    ],
+    "flagUrl": "/flags/mc.svg",
+    "centroid": [
+      7.4,
+      43.7333
+    ],
+    "bbox": [
+      7.3783,
+      43.7323,
+      7.4395,
+      43.7705
+    ],
+    "areaKm2": 2,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MNG",
+    "iso2": "mn",
+    "iso3": "MNG",
+    "numericCode": "496",
+    "name": "Mongolia",
+    "officialName": "Mongolia",
+    "region": "Asia",
+    "subregion": "Eastern Asia",
+    "acceptedNames": [
+      "mongolia"
+    ],
+    "flagUrl": "/flags/mn.svg",
+    "centroid": [
+      105,
+      46
+    ],
+    "bbox": [
+      87.7419,
+      41.5953,
+      119.8974,
+      52.1172
+    ],
+    "areaKm2": 1564110,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MNE",
+    "iso2": "me",
+    "iso3": "MNE",
+    "numericCode": "499",
+    "name": "Montenegro",
+    "officialName": "Montenegro",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "montenegro",
+      "crna gora"
+    ],
+    "flagUrl": "/flags/me.svg",
+    "centroid": [
+      19.3,
+      42.5
+    ],
+    "bbox": [
+      18.4376,
+      41.8696,
+      20.3492,
+      43.5431
+    ],
+    "areaKm2": 13812,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MAR",
+    "iso2": "ma",
+    "iso3": "MAR",
+    "numericCode": "504",
+    "name": "Morocco",
+    "officialName": "Kingdom of Morocco",
+    "region": "Africa",
+    "subregion": "Northern Africa",
+    "acceptedNames": [
+      "morocco",
+      "kingdom of morocco",
+      "al mamlakah al magribiyah"
+    ],
+    "flagUrl": "/flags/ma.svg",
+    "centroid": [
+      -5,
+      32
+    ],
+    "bbox": [
+      -17.0048,
+      21.4212,
+      -1.0638,
+      35.9307
+    ],
+    "areaKm2": 446550,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MOZ",
+    "iso2": "mz",
+    "iso3": "MOZ",
+    "numericCode": "508",
+    "name": "Mozambique",
+    "officialName": "Republic of Mozambique",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "mozambique",
+      "republic of mozambique",
+      "republica de mocambique"
+    ],
+    "flagUrl": "/flags/mz.svg",
+    "centroid": [
+      35,
+      -18.25
+    ],
+    "bbox": [
+      30.2205,
+      -26.8623,
+      40.8442,
+      -10.464
+    ],
+    "areaKm2": 801590,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MMR",
+    "iso2": "mm",
+    "iso3": "MMR",
+    "numericCode": "104",
+    "name": "Myanmar",
+    "officialName": "Republic of the Union of Myanmar",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "myanmar",
+      "republic of the union of myanmar",
+      "burma",
+      "pyidaunzu thanmada myama nainngandaw"
+    ],
+    "flagUrl": "/flags/mm.svg",
+    "centroid": [
+      98,
+      22
+    ],
+    "bbox": [
+      92.1807,
+      10.0347,
+      101.1484,
+      28.5162
+    ],
+    "areaKm2": 676578,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NAM",
+    "iso2": "na",
+    "iso3": "NAM",
+    "numericCode": "516",
+    "name": "Namibia",
+    "officialName": "Republic of Namibia",
+    "region": "Africa",
+    "subregion": "Southern Africa",
+    "acceptedNames": [
+      "namibia",
+      "republic of namibia",
+      "namibie"
+    ],
+    "flagUrl": "/flags/na.svg",
+    "centroid": [
+      17,
+      -22
+    ],
+    "bbox": [
+      11.7199,
+      -28.9386,
+      25.2597,
+      -16.9671
+    ],
+    "areaKm2": 825615,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NRU",
+    "iso2": "nr",
+    "iso3": "NRU",
+    "numericCode": "520",
+    "name": "Nauru",
+    "officialName": "Republic of Nauru",
+    "region": "Oceania",
+    "subregion": "Micronesia",
+    "acceptedNames": [
+      "nauru",
+      "republic of nauru",
+      "naoero",
+      "pleasant island",
+      "ripublik naoero"
+    ],
+    "flagUrl": "/flags/nr.svg",
+    "centroid": [
+      166.9167,
+      -0.5333
+    ],
+    "bbox": [
+      166.9067,
+      -0.5514,
+      166.9571,
+      -0.4889
+    ],
+    "areaKm2": 21,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NPL",
+    "iso2": "np",
+    "iso3": "NPL",
+    "numericCode": "524",
+    "name": "Nepal",
+    "officialName": "Federal Democratic Republic of Nepal",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "nepal",
+      "federal democratic republic of nepal",
+      "loktantrik ganatantra nepal"
+    ],
+    "flagUrl": "/flags/np.svg",
+    "centroid": [
+      84,
+      28
+    ],
+    "bbox": [
+      80.0522,
+      26.3601,
+      88.1631,
+      30.3876
+    ],
+    "areaKm2": 147181,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NLD",
+    "iso2": "nl",
+    "iso3": "NLD",
+    "numericCode": "528",
+    "name": "Netherlands",
+    "officialName": "Kingdom of the Netherlands",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "netherlands",
+      "kingdom of the netherlands",
+      "holland",
+      "nederland",
+      "the netherlands"
+    ],
+    "flagUrl": "/flags/nl.svg",
+    "centroid": [
+      5.75,
+      52.5
+    ],
+    "bbox": [
+      3.3498,
+      50.751,
+      7.1983,
+      53.4435
+    ],
+    "areaKm2": 41850,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NZL",
+    "iso2": "nz",
+    "iso3": "NZL",
+    "numericCode": "554",
+    "name": "New Zealand",
+    "officialName": "New Zealand",
+    "region": "Oceania",
+    "subregion": "Australia and New Zealand",
+    "acceptedNames": [
+      "new zealand",
+      "aotearoa"
+    ],
+    "flagUrl": "/flags/nz.svg",
+    "centroid": [
+      174,
+      -41
+    ],
+    "bbox": [
+      165.8879,
+      -50.8469,
+      183.8232,
+      -34.4295
+    ],
+    "areaKm2": 270467,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NIC",
+    "iso2": "ni",
+    "iso3": "NIC",
+    "numericCode": "558",
+    "name": "Nicaragua",
+    "officialName": "Republic of Nicaragua",
+    "region": "Americas",
+    "subregion": "Central America",
+    "acceptedNames": [
+      "nicaragua",
+      "republic of nicaragua",
+      "republica de nicaragua"
+    ],
+    "flagUrl": "/flags/ni.svg",
+    "centroid": [
+      -85,
+      13
+    ],
+    "bbox": [
+      -87.6699,
+      10.7361,
+      -83.159,
+      15.0084
+    ],
+    "areaKm2": 130373,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NER",
+    "iso2": "ne",
+    "iso3": "NER",
+    "numericCode": "562",
+    "name": "Niger",
+    "officialName": "Republic of Niger",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "niger",
+      "republic of niger",
+      "nijar"
+    ],
+    "flagUrl": "/flags/ne.svg",
+    "centroid": [
+      8,
+      16
+    ],
+    "bbox": [
+      0.1638,
+      11.6961,
+      15.9644,
+      23.5183
+    ],
+    "areaKm2": 1267000,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NGA",
+    "iso2": "ng",
+    "iso3": "NGA",
+    "numericCode": "566",
+    "name": "Nigeria",
+    "officialName": "Federal Republic of Nigeria",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "nigeria",
+      "federal republic of nigeria",
+      "nijeriya",
+      "naijiria"
+    ],
+    "flagUrl": "/flags/ng.svg",
+    "centroid": [
+      8,
+      10
+    ],
+    "bbox": [
+      2.6874,
+      4.2781,
+      14.6287,
+      13.873
+    ],
+    "areaKm2": 923768,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PRK",
+    "iso2": "kp",
+    "iso3": "PRK",
+    "numericCode": "408",
+    "name": "North Korea",
+    "officialName": "Democratic People's Republic of Korea",
+    "region": "Asia",
+    "subregion": "Eastern Asia",
+    "acceptedNames": [
+      "north korea",
+      "democratic people s republic of korea",
+      "dprk",
+      "choson minjujuui inmin konghwaguk",
+      "korea democratic people s republic of",
+      "democratic peoples republic of korea"
+    ],
+    "flagUrl": "/flags/kp.svg",
+    "centroid": [
+      127,
+      40
+    ],
+    "bbox": [
+      124.347,
+      37.7188,
+      130.6867,
+      42.998
+    ],
+    "areaKm2": 120538,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "MKD",
+    "iso2": "mk",
+    "iso3": "MKD",
+    "numericCode": "807",
+    "name": "North Macedonia",
+    "officialName": "Republic of North Macedonia",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "north macedonia",
+      "republic of north macedonia",
+      "the former yugoslav republic of macedonia",
+      "macedonia the former yugoslav republic of",
+      "macedonia"
+    ],
+    "flagUrl": "/flags/mk.svg",
+    "centroid": [
+      22,
+      41.8333
+    ],
+    "bbox": [
+      20.45,
+      40.8505,
+      23.006,
+      42.3574
+    ],
+    "areaKm2": 25713,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "NOR",
+    "iso2": "no",
+    "iso3": "NOR",
+    "numericCode": "578",
+    "name": "Norway",
+    "officialName": "Kingdom of Norway",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "norway",
+      "kingdom of norway",
+      "norge",
+      "noreg",
+      "kongeriket norge",
+      "kongeriket noreg"
+    ],
+    "flagUrl": "/flags/no.svg",
+    "centroid": [
+      10,
+      62
+    ],
+    "bbox": [
+      4.9086,
+      58.0213,
+      30.9621,
+      80.4783
+    ],
+    "areaKm2": 323802,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "OMN",
+    "iso2": "om",
+    "iso3": "OMN",
+    "numericCode": "512",
+    "name": "Oman",
+    "officialName": "Sultanate of Oman",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "oman",
+      "sultanate of oman",
+      "saltanat uman"
+    ],
+    "flagUrl": "/flags/om.svg",
+    "centroid": [
+      57,
+      21
+    ],
+    "bbox": [
+      51.9791,
+      16.6489,
+      59.838,
+      26.3566
+    ],
+    "areaKm2": 309500,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PAK",
+    "iso2": "pk",
+    "iso3": "PAK",
+    "numericCode": "586",
+    "name": "Pakistan",
+    "officialName": "Islamic Republic of Pakistan",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "pakistan",
+      "islamic republic of pakistan",
+      "islami jumhuriya eh pakistan"
+    ],
+    "flagUrl": "/flags/pk.svg",
+    "centroid": [
+      70,
+      30
+    ],
+    "bbox": [
+      60.8424,
+      23.7526,
+      77.0498,
+      37.0365
+    ],
+    "areaKm2": 881912,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PLW",
+    "iso2": "pw",
+    "iso3": "PLW",
+    "numericCode": "585",
+    "name": "Palau",
+    "officialName": "Republic of Palau",
+    "region": "Oceania",
+    "subregion": "Micronesia",
+    "acceptedNames": [
+      "palau",
+      "republic of palau",
+      "beluu er a belau"
+    ],
+    "flagUrl": "/flags/pw.svg",
+    "centroid": [
+      134.5,
+      7.5
+    ],
+    "bbox": [
+      131.1367,
+      3.0213,
+      134.6611,
+      7.712
+    ],
+    "areaKm2": 459,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PAN",
+    "iso2": "pa",
+    "iso3": "PAN",
+    "numericCode": "591",
+    "name": "Panama",
+    "officialName": "Republic of Panama",
+    "region": "Americas",
+    "subregion": "Central America",
+    "acceptedNames": [
+      "panama",
+      "republic of panama",
+      "republica de panama"
+    ],
+    "flagUrl": "/flags/pa.svg",
+    "centroid": [
+      -80,
+      9
+    ],
+    "bbox": [
+      -83.0258,
+      7.2207,
+      -77.1974,
+      9.5973
+    ],
+    "areaKm2": 75417,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PNG",
+    "iso2": "pg",
+    "iso3": "PNG",
+    "numericCode": "598",
+    "name": "Papua New Guinea",
+    "officialName": "Independent State of Papua New Guinea",
+    "region": "Oceania",
+    "subregion": "Melanesia",
+    "acceptedNames": [
+      "papua new guinea",
+      "independent state of papua new guinea",
+      "independen stet bilong papua niugini"
+    ],
+    "flagUrl": "/flags/pg.svg",
+    "centroid": [
+      147,
+      -6
+    ],
+    "bbox": [
+      140.864,
+      -11.6306,
+      155.959,
+      -1.9489
+    ],
+    "areaKm2": 462840,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PRY",
+    "iso2": "py",
+    "iso3": "PRY",
+    "numericCode": "600",
+    "name": "Paraguay",
+    "officialName": "Republic of Paraguay",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "paraguay",
+      "republic of paraguay",
+      "republica del paraguay",
+      "teta paraguai"
+    ],
+    "flagUrl": "/flags/py.svg",
+    "centroid": [
+      -58,
+      -23
+    ],
+    "bbox": [
+      -62.6496,
+      -27.5532,
+      -54.2435,
+      -19.2864
+    ],
+    "areaKm2": 406752,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PER",
+    "iso2": "pe",
+    "iso3": "PER",
+    "numericCode": "604",
+    "name": "Peru",
+    "officialName": "Republic of Peru",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "peru",
+      "republic of peru",
+      "republica del peru"
+    ],
+    "flagUrl": "/flags/pe.svg",
+    "centroid": [
+      -76,
+      -10
+    ],
+    "bbox": [
+      -81.3374,
+      -18.3455,
+      -68.6869,
+      -0.041
+    ],
+    "areaKm2": 1285216,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PHL",
+    "iso2": "ph",
+    "iso3": "PHL",
+    "numericCode": "608",
+    "name": "Philippines",
+    "officialName": "Republic of the Philippines",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "philippines",
+      "republic of the philippines",
+      "republika ng pilipinas"
+    ],
+    "flagUrl": "/flags/ph.svg",
+    "centroid": [
+      122,
+      13
+    ],
+    "bbox": [
+      117.219,
+      5.0593,
+      126.5935,
+      18.6158
+    ],
+    "areaKm2": 342353,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "POL",
+    "iso2": "pl",
+    "iso3": "POL",
+    "numericCode": "616",
+    "name": "Poland",
+    "officialName": "Republic of Poland",
+    "region": "Europe",
+    "subregion": "Central Europe",
+    "acceptedNames": [
+      "poland",
+      "republic of poland",
+      "rzeczpospolita polska"
+    ],
+    "flagUrl": "/flags/pl.svg",
+    "centroid": [
+      20,
+      52
+    ],
+    "bbox": [
+      14.1283,
+      49.0202,
+      24.104,
+      54.8375
+    ],
+    "areaKm2": 312679,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "PRT",
+    "iso2": "pt",
+    "iso3": "PRT",
+    "numericCode": "620",
+    "name": "Portugal",
+    "officialName": "Portuguese Republic",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "portugal",
+      "portuguese republic",
+      "portuguesa",
+      "republica portuguesa"
+    ],
+    "flagUrl": "/flags/pt.svg",
+    "centroid": [
+      -8,
+      39.5
+    ],
+    "bbox": [
+      -28.5501,
+      32.6479,
+      -6.2119,
+      42.1369
+    ],
+    "areaKm2": 92090,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "QAT",
+    "iso2": "qa",
+    "iso3": "QAT",
+    "numericCode": "634",
+    "name": "Qatar",
+    "officialName": "State of Qatar",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "qatar",
+      "state of qatar",
+      "dawlat qatar"
+    ],
+    "flagUrl": "/flags/qa.svg",
+    "centroid": [
+      51.25,
+      25.5
+    ],
+    "bbox": [
+      50.7551,
+      24.5651,
+      51.6083,
+      26.1535
+    ],
+    "areaKm2": 11586,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "COG",
+    "iso2": "cg",
+    "iso3": "COG",
+    "numericCode": "178",
+    "name": "Republic of the Congo",
+    "officialName": "Republic of the Congo",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "republic of the congo",
+      "congo",
+      "congo brazzaville"
+    ],
+    "flagUrl": "/flags/cg.svg",
+    "centroid": [
+      15,
+      -1
+    ],
+    "bbox": [
+      11.1295,
+      -5.0043,
+      18.6212,
+      3.6879
+    ],
+    "areaKm2": 342000,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ROU",
+    "iso2": "ro",
+    "iso3": "ROU",
+    "numericCode": "642",
+    "name": "Romania",
+    "officialName": "Romania",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "romania",
+      "rumania",
+      "roumania"
+    ],
+    "flagUrl": "/flags/ro.svg",
+    "centroid": [
+      25,
+      46
+    ],
+    "bbox": [
+      20.2412,
+      43.6715,
+      29.7057,
+      48.2633
+    ],
+    "areaKm2": 238391,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "RUS",
+    "iso2": "ru",
+    "iso3": "RUS",
+    "numericCode": "643",
+    "name": "Russia",
+    "officialName": "Russian Federation",
+    "region": "Europe",
+    "subregion": "Eastern Europe",
+    "acceptedNames": [
+      "russia",
+      "russian federation"
+    ],
+    "flagUrl": "/flags/ru.svg",
+    "centroid": [
+      100,
+      60
+    ],
+    "bbox": [
+      27.3513,
+      41.1995,
+      190.2709,
+      77.7302
+    ],
+    "areaKm2": 17098242,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "RWA",
+    "iso2": "rw",
+    "iso3": "RWA",
+    "numericCode": "646",
+    "name": "Rwanda",
+    "officialName": "Republic of Rwanda",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "rwanda",
+      "republic of rwanda",
+      "repubulika y u rwanda",
+      "republique du rwanda"
+    ],
+    "flagUrl": "/flags/rw.svg",
+    "centroid": [
+      30,
+      -2
+    ],
+    "bbox": [
+      28.8561,
+      -2.8082,
+      30.8757,
+      -1.0635
+    ],
+    "areaKm2": 26338,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KNA",
+    "iso2": "kn",
+    "iso3": "KNA",
+    "numericCode": "659",
+    "name": "Saint Kitts and Nevis",
+    "officialName": "Federation of Saint Christopher and Nevis",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "saint kitts and nevis",
+      "federation of saint christopher and nevis",
+      "st kitts and nevis"
+    ],
+    "flagUrl": "/flags/kn.svg",
+    "centroid": [
+      -62.75,
+      17.3333
+    ],
+    "bbox": [
+      -62.8404,
+      17.1003,
+      -62.5308,
+      17.4023
+    ],
+    "areaKm2": 261,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LCA",
+    "iso2": "lc",
+    "iso3": "LCA",
+    "numericCode": "662",
+    "name": "Saint Lucia",
+    "officialName": "Saint Lucia",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "saint lucia",
+      "st lucia"
+    ],
+    "flagUrl": "/flags/lc.svg",
+    "centroid": [
+      -60.9667,
+      13.8833
+    ],
+    "bbox": [
+      -61.0728,
+      13.7168,
+      -60.8856,
+      14.0935
+    ],
+    "areaKm2": 616,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "VCT",
+    "iso2": "vc",
+    "iso3": "VCT",
+    "numericCode": "670",
+    "name": "Saint Vincent and the Grenadines",
+    "officialName": "Saint Vincent and the Grenadines",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "saint vincent and the grenadines",
+      "st vincent and the grenadines"
+    ],
+    "flagUrl": "/flags/vc.svg",
+    "centroid": [
+      -61.2,
+      13.25
+    ],
+    "bbox": [
+      -61.3536,
+      12.6943,
+      -61.1232,
+      13.3592
+    ],
+    "areaKm2": 389,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "WSM",
+    "iso2": "ws",
+    "iso3": "WSM",
+    "numericCode": "882",
+    "name": "Samoa",
+    "officialName": "Independent State of Samoa",
+    "region": "Oceania",
+    "subregion": "Polynesia",
+    "acceptedNames": [
+      "samoa",
+      "independent state of samoa",
+      "malo sa oloto tuto atasi o samoa"
+    ],
+    "flagUrl": "/flags/ws.svg",
+    "centroid": [
+      -172.3333,
+      -13.5833
+    ],
+    "bbox": [
+      -172.7783,
+      -14.0471,
+      -171.4499,
+      -13.4656
+    ],
+    "areaKm2": 2842,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SMR",
+    "iso2": "sm",
+    "iso3": "SMR",
+    "numericCode": "674",
+    "name": "San Marino",
+    "officialName": "Most Serene Republic of San Marino",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "san marino",
+      "most serene republic of san marino",
+      "republic of san marino",
+      "repubblica di san marino"
+    ],
+    "flagUrl": "/flags/sm.svg",
+    "centroid": [
+      12.4167,
+      43.7667
+    ],
+    "bbox": [
+      12.3967,
+      43.8937,
+      12.5155,
+      43.9892
+    ],
+    "areaKm2": 61,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "STP",
+    "iso2": "st",
+    "iso3": "STP",
+    "numericCode": "678",
+    "name": "Sao Tome and Principe",
+    "officialName": "Democratic Republic of São Tomé and Príncipe",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "sao tome and principe",
+      "democratic republic of sao tome and principe",
+      "republica democratica de sao tome e principe"
+    ],
+    "flagUrl": "/flags/st.svg",
+    "centroid": [
+      7,
+      1
+    ],
+    "bbox": [
+      6.4675,
+      0.0475,
+      7.4539,
+      1.6984
+    ],
+    "areaKm2": 964,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SAU",
+    "iso2": "sa",
+    "iso3": "SAU",
+    "numericCode": "682",
+    "name": "Saudi Arabia",
+    "officialName": "Kingdom of Saudi Arabia",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "saudi arabia",
+      "kingdom of saudi arabia",
+      "saudi",
+      "al mamlakah al arabiyyah as su udiyyah"
+    ],
+    "flagUrl": "/flags/sa.svg",
+    "centroid": [
+      45,
+      25
+    ],
+    "bbox": [
+      34.6161,
+      16.3711,
+      55.6404,
+      32.1254
+    ],
+    "areaKm2": 2149690,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SEN",
+    "iso2": "sn",
+    "iso3": "SEN",
+    "numericCode": "686",
+    "name": "Senegal",
+    "officialName": "Republic of Senegal",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "senegal",
+      "republic of senegal",
+      "republique du senegal"
+    ],
+    "flagUrl": "/flags/sn.svg",
+    "centroid": [
+      -14,
+      14
+    ],
+    "bbox": [
+      -17.534,
+      12.328,
+      -11.3815,
+      16.6784
+    ],
+    "areaKm2": 196722,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SRB",
+    "iso2": "rs",
+    "iso3": "SRB",
+    "numericCode": "688",
+    "name": "Serbia",
+    "officialName": "Republic of Serbia",
+    "region": "Europe",
+    "subregion": "Southeast Europe",
+    "acceptedNames": [
+      "serbia",
+      "republic of serbia",
+      "srbija",
+      "republika srbija"
+    ],
+    "flagUrl": "/flags/rs.svg",
+    "centroid": [
+      21,
+      44
+    ],
+    "bbox": [
+      18.8408,
+      42.2428,
+      22.9772,
+      46.1696
+    ],
+    "areaKm2": 88361,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SYC",
+    "iso2": "sc",
+    "iso3": "SYC",
+    "numericCode": "690",
+    "name": "Seychelles",
+    "officialName": "Republic of Seychelles",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "seychelles",
+      "republic of seychelles",
+      "repiblik sesel",
+      "republique des seychelles"
+    ],
+    "flagUrl": "/flags/sc.svg",
+    "centroid": [
+      55.6667,
+      -4.5833
+    ],
+    "bbox": [
+      55.3848,
+      -4.7855,
+      55.5432,
+      -4.5581
+    ],
+    "areaKm2": 452,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SLE",
+    "iso2": "sl",
+    "iso3": "SLE",
+    "numericCode": "694",
+    "name": "Sierra Leone",
+    "officialName": "Republic of Sierra Leone",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "sierra leone",
+      "republic of sierra leone"
+    ],
+    "flagUrl": "/flags/sl.svg",
+    "centroid": [
+      -11.5,
+      8.5
+    ],
+    "bbox": [
+      -13.2931,
+      6.9064,
+      -10.2835,
+      9.9965
+    ],
+    "areaKm2": 71740,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SGP",
+    "iso2": "sg",
+    "iso3": "SGP",
+    "numericCode": "702",
+    "name": "Singapore",
+    "officialName": "Republic of Singapore",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "singapore",
+      "republic of singapore",
+      "singapura",
+      "republik singapura"
+    ],
+    "flagUrl": "/flags/sg.svg",
+    "centroid": [
+      103.8,
+      1.3667
+    ],
+    "bbox": [
+      103.6504,
+      1.2662,
+      103.996,
+      1.4467
+    ],
+    "areaKm2": 710,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SVK",
+    "iso2": "sk",
+    "iso3": "SVK",
+    "numericCode": "703",
+    "name": "Slovakia",
+    "officialName": "Slovak Republic",
+    "region": "Europe",
+    "subregion": "Central Europe",
+    "acceptedNames": [
+      "slovakia",
+      "slovak republic",
+      "slovenska republika"
+    ],
+    "flagUrl": "/flags/sk.svg",
+    "centroid": [
+      19.5,
+      48.6667
+    ],
+    "bbox": [
+      16.8644,
+      47.7633,
+      22.538,
+      49.5982
+    ],
+    "areaKm2": 49037,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SVN",
+    "iso2": "si",
+    "iso3": "SVN",
+    "numericCode": "705",
+    "name": "Slovenia",
+    "officialName": "Republic of Slovenia",
+    "region": "Europe",
+    "subregion": "Central Europe",
+    "acceptedNames": [
+      "slovenia",
+      "republic of slovenia",
+      "republika slovenija"
+    ],
+    "flagUrl": "/flags/si.svg",
+    "centroid": [
+      14.8167,
+      46.1167
+    ],
+    "bbox": [
+      13.3795,
+      45.4284,
+      16.5152,
+      46.864
+    ],
+    "areaKm2": 20273,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SLB",
+    "iso2": "sb",
+    "iso3": "SLB",
+    "numericCode": "090",
+    "name": "Solomon Islands",
+    "officialName": "Solomon Islands",
+    "region": "Oceania",
+    "subregion": "Melanesia",
+    "acceptedNames": [
+      "solomon islands"
+    ],
+    "flagUrl": "/flags/sb.svg",
+    "centroid": [
+      159,
+      -8
+    ],
+    "bbox": [
+      155.6782,
+      -11.832,
+      166.9283,
+      -6.6083
+    ],
+    "areaKm2": 28896,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SOM",
+    "iso2": "so",
+    "iso3": "SOM",
+    "numericCode": "706",
+    "name": "Somalia",
+    "officialName": "Federal Republic of Somalia",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "somalia",
+      "federal republic of somalia",
+      "as sumal",
+      "jamhuuriyadda federaalka soomaaliya",
+      "jumhuriyyat as sumal al fideraliyya"
+    ],
+    "flagUrl": "/flags/so.svg",
+    "centroid": [
+      49,
+      10
+    ],
+    "bbox": [
+      40.963,
+      -1.6954,
+      51.3887,
+      11.9843
+    ],
+    "areaKm2": 637657,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ZAF",
+    "iso2": "za",
+    "iso3": "ZAF",
+    "numericCode": "710",
+    "name": "South Africa",
+    "officialName": "Republic of South Africa",
+    "region": "Africa",
+    "subregion": "Southern Africa",
+    "acceptedNames": [
+      "south africa",
+      "republic of south africa",
+      "rsa",
+      "suid afrika"
+    ],
+    "flagUrl": "/flags/za.svg",
+    "centroid": [
+      24,
+      -29
+    ],
+    "bbox": [
+      16.4468,
+      -34.7854,
+      32.8845,
+      -22.1456
+    ],
+    "areaKm2": 1221037,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "KOR",
+    "iso2": "kr",
+    "iso3": "KOR",
+    "numericCode": "410",
+    "name": "South Korea",
+    "officialName": "Republic of Korea",
+    "region": "Asia",
+    "subregion": "Eastern Asia",
+    "acceptedNames": [
+      "south korea",
+      "republic of korea",
+      "korea republic of"
+    ],
+    "flagUrl": "/flags/kr.svg",
+    "centroid": [
+      127.5,
+      37
+    ],
+    "bbox": [
+      126.0067,
+      33.2017,
+      129.5743,
+      38.6232
+    ],
+    "areaKm2": 100210,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SSD",
+    "iso2": "ss",
+    "iso3": "SSD",
+    "numericCode": "728",
+    "name": "South Sudan",
+    "officialName": "Republic of South Sudan",
+    "region": "Africa",
+    "subregion": "Middle Africa",
+    "acceptedNames": [
+      "south sudan",
+      "republic of south sudan"
+    ],
+    "flagUrl": "/flags/ss.svg",
+    "centroid": [
+      30,
+      7
+    ],
+    "bbox": [
+      24.1472,
+      3.49,
+      35.2678,
+      12.2238
+    ],
+    "areaKm2": 619745,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ESP",
+    "iso2": "es",
+    "iso3": "ESP",
+    "numericCode": "724",
+    "name": "Spain",
+    "officialName": "Kingdom of Spain",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "spain",
+      "kingdom of spain",
+      "reino de espana"
+    ],
+    "flagUrl": "/flags/es.svg",
+    "centroid": [
+      -4,
+      40
+    ],
+    "bbox": [
+      -16.904,
+      28.0076,
+      3.4614,
+      43.7653
+    ],
+    "areaKm2": 505992,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "LKA",
+    "iso2": "lk",
+    "iso3": "LKA",
+    "numericCode": "144",
+    "name": "Sri Lanka",
+    "officialName": "Democratic Socialist Republic of Sri Lanka",
+    "region": "Asia",
+    "subregion": "Southern Asia",
+    "acceptedNames": [
+      "sri lanka",
+      "democratic socialist republic of sri lanka",
+      "ilankai"
+    ],
+    "flagUrl": "/flags/lk.svg",
+    "centroid": [
+      81,
+      7
+    ],
+    "bbox": [
+      79.7066,
+      5.9499,
+      81.8774,
+      9.8125
+    ],
+    "areaKm2": 65610,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SDN",
+    "iso2": "sd",
+    "iso3": "SDN",
+    "numericCode": "729",
+    "name": "Sudan",
+    "officialName": "Republic of the Sudan",
+    "region": "Africa",
+    "subregion": "Northern Africa",
+    "acceptedNames": [
+      "sudan",
+      "republic of the sudan",
+      "jumhuriyat as sudan"
+    ],
+    "flagUrl": "/flags/sd.svg",
+    "centroid": [
+      30,
+      15
+    ],
+    "bbox": [
+      21.8252,
+      8.665,
+      38.6086,
+      22.2024
+    ],
+    "areaKm2": 1886068,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SUR",
+    "iso2": "sr",
+    "iso3": "SUR",
+    "numericCode": "740",
+    "name": "Suriname",
+    "officialName": "Republic of Suriname",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "suriname",
+      "republic of suriname",
+      "sarnam",
+      "sranangron",
+      "republiek suriname"
+    ],
+    "flagUrl": "/flags/sr.svg",
+    "centroid": [
+      -56,
+      4
+    ],
+    "bbox": [
+      -58.056,
+      1.8425,
+      -53.9915,
+      5.9933
+    ],
+    "areaKm2": 163820,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SWE",
+    "iso2": "se",
+    "iso3": "SWE",
+    "numericCode": "752",
+    "name": "Sweden",
+    "officialName": "Kingdom of Sweden",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "sweden",
+      "kingdom of sweden",
+      "konungariket sverige"
+    ],
+    "flagUrl": "/flags/se.svg",
+    "centroid": [
+      15,
+      62
+    ],
+    "bbox": [
+      11.1475,
+      55.3462,
+      24.1544,
+      69.0363
+    ],
+    "areaKm2": 450295,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "CHE",
+    "iso2": "ch",
+    "iso3": "CHE",
+    "numericCode": "756",
+    "name": "Switzerland",
+    "officialName": "Swiss Confederation",
+    "region": "Europe",
+    "subregion": "Western Europe",
+    "acceptedNames": [
+      "switzerland",
+      "swiss confederation",
+      "schweiz",
+      "suisse",
+      "svizzera",
+      "svizra"
+    ],
+    "flagUrl": "/flags/ch.svg",
+    "centroid": [
+      8,
+      47
+    ],
+    "bbox": [
+      5.9707,
+      45.8294,
+      10.4563,
+      47.7754
+    ],
+    "areaKm2": 41284,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "SYR",
+    "iso2": "sy",
+    "iso3": "SYR",
+    "numericCode": "760",
+    "name": "Syria",
+    "officialName": "Syrian Arab Republic",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "syria",
+      "syrian arab republic",
+      "al jumhuriyah al arabiyah as suriyah"
+    ],
+    "flagUrl": "/flags/sy.svg",
+    "centroid": [
+      38,
+      35
+    ],
+    "bbox": [
+      35.7646,
+      32.3181,
+      42.3598,
+      37.2969
+    ],
+    "areaKm2": 185180,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TJK",
+    "iso2": "tj",
+    "iso3": "TJK",
+    "numericCode": "762",
+    "name": "Tajikistan",
+    "officialName": "Republic of Tajikistan",
+    "region": "Asia",
+    "subregion": "Central Asia",
+    "acceptedNames": [
+      "tajikistan",
+      "republic of tajikistan",
+      "tocikiston",
+      "cumhuriyi tocikiston"
+    ],
+    "flagUrl": "/flags/tj.svg",
+    "centroid": [
+      71,
+      39
+    ],
+    "bbox": [
+      67.3513,
+      36.6841,
+      75.1202,
+      41.0345
+    ],
+    "areaKm2": 143100,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TZA",
+    "iso2": "tz",
+    "iso3": "TZA",
+    "numericCode": "834",
+    "name": "Tanzania",
+    "officialName": "United Republic of Tanzania",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "tanzania",
+      "united republic of tanzania",
+      "tanzania united republic of",
+      "jamhuri ya muungano wa tanzania"
+    ],
+    "flagUrl": "/flags/tz.svg",
+    "centroid": [
+      35,
+      -6
+    ],
+    "bbox": [
+      29.3241,
+      -11.7157,
+      40.4626,
+      -0.9941
+    ],
+    "areaKm2": 945087,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "THA",
+    "iso2": "th",
+    "iso3": "THA",
+    "numericCode": "764",
+    "name": "Thailand",
+    "officialName": "Kingdom of Thailand",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "thailand",
+      "kingdom of thailand",
+      "prathet",
+      "thai",
+      "ratcha anachak thai"
+    ],
+    "flagUrl": "/flags/th.svg",
+    "centroid": [
+      100,
+      15
+    ],
+    "bbox": [
+      97.3756,
+      5.6374,
+      105.6413,
+      20.4247
+    ],
+    "areaKm2": 513120,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TLS",
+    "iso2": "tl",
+    "iso3": "TLS",
+    "numericCode": "626",
+    "name": "Timor-Leste",
+    "officialName": "Democratic Republic of Timor-Leste",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "timor leste",
+      "democratic republic of timor leste",
+      "east timor",
+      "timor",
+      "republica democratica de timor leste",
+      "republika demokratika timor leste",
+      "timor lorosa e",
+      "timor lorosae"
+    ],
+    "flagUrl": "/flags/tl.svg",
+    "centroid": [
+      125.9167,
+      -8.8333
+    ],
+    "bbox": [
+      124.0374,
+      -9.5127,
+      127.2955,
+      -8.1395
+    ],
+    "areaKm2": 14874,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TGO",
+    "iso2": "tg",
+    "iso3": "TGO",
+    "numericCode": "768",
+    "name": "Togo",
+    "officialName": "Togolese Republic",
+    "region": "Africa",
+    "subregion": "Western Africa",
+    "acceptedNames": [
+      "togo",
+      "togolese republic",
+      "togolese",
+      "republique togolaise"
+    ],
+    "flagUrl": "/flags/tg.svg",
+    "centroid": [
+      1.1667,
+      8
+    ],
+    "bbox": [
+      -0.0918,
+      6.0888,
+      1.7766,
+      11.1163
+    ],
+    "areaKm2": 56785,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TON",
+    "iso2": "to",
+    "iso3": "TON",
+    "numericCode": "776",
+    "name": "Tonga",
+    "officialName": "Kingdom of Tonga",
+    "region": "Oceania",
+    "subregion": "Polynesia",
+    "acceptedNames": [
+      "tonga",
+      "kingdom of tonga"
+    ],
+    "flagUrl": "/flags/to.svg",
+    "centroid": [
+      -175,
+      -20
+    ],
+    "bbox": [
+      -175.3632,
+      -21.4512,
+      -173.9231,
+      -18.5659
+    ],
+    "areaKm2": 747,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TTO",
+    "iso2": "tt",
+    "iso3": "TTO",
+    "numericCode": "780",
+    "name": "Trinidad and Tobago",
+    "officialName": "Republic of Trinidad and Tobago",
+    "region": "Americas",
+    "subregion": "Caribbean",
+    "acceptedNames": [
+      "trinidad and tobago",
+      "republic of trinidad and tobago"
+    ],
+    "flagUrl": "/flags/tt.svg",
+    "centroid": [
+      -61,
+      11
+    ],
+    "bbox": [
+      -61.9044,
+      10.0642,
+      -60.5256,
+      11.3246
+    ],
+    "areaKm2": 5130,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TUN",
+    "iso2": "tn",
+    "iso3": "TUN",
+    "numericCode": "788",
+    "name": "Tunisia",
+    "officialName": "Tunisian Republic",
+    "region": "Africa",
+    "subregion": "Northern Africa",
+    "acceptedNames": [
+      "tunisia",
+      "tunisian republic",
+      "republic of tunisia",
+      "al jumhuriyyah at tunisiyyah"
+    ],
+    "flagUrl": "/flags/tn.svg",
+    "centroid": [
+      9,
+      34
+    ],
+    "bbox": [
+      7.4971,
+      30.2297,
+      11.5363,
+      37.3403
+    ],
+    "areaKm2": 163610,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TUR",
+    "iso2": "tr",
+    "iso3": "TUR",
+    "numericCode": "792",
+    "name": "Turkiye",
+    "officialName": "Republic of Türkiye",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "turkiye",
+      "republic of turkiye",
+      "republic of turkey",
+      "turkiye cumhuriyeti",
+      "turkey"
+    ],
+    "flagUrl": "/flags/tr.svg",
+    "centroid": [
+      35,
+      39
+    ],
+    "bbox": [
+      26.0373,
+      35.8317,
+      44.8186,
+      42.0935
+    ],
+    "areaKm2": 783562,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TKM",
+    "iso2": "tm",
+    "iso3": "TKM",
+    "numericCode": "795",
+    "name": "Turkmenistan",
+    "officialName": "Turkmenistan",
+    "region": "Asia",
+    "subregion": "Central Asia",
+    "acceptedNames": [
+      "turkmenistan"
+    ],
+    "flagUrl": "/flags/tm.svg",
+    "centroid": [
+      60,
+      40
+    ],
+    "bbox": [
+      52.4939,
+      35.1703,
+      66.6277,
+      42.7792
+    ],
+    "areaKm2": 488100,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "TUV",
+    "iso2": "tv",
+    "iso3": "TUV",
+    "numericCode": "798",
+    "name": "Tuvalu",
+    "officialName": "Tuvalu",
+    "region": "Oceania",
+    "subregion": "Polynesia",
+    "acceptedNames": [
+      "tuvalu"
+    ],
+    "flagUrl": "/flags/tv.svg",
+    "centroid": [
+      178,
+      -8
+    ],
+    "bbox": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "areaKm2": 26,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "UGA",
+    "iso2": "ug",
+    "iso3": "UGA",
+    "numericCode": "800",
+    "name": "Uganda",
+    "officialName": "Republic of Uganda",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "uganda",
+      "republic of uganda",
+      "jamhuri ya uganda"
+    ],
+    "flagUrl": "/flags/ug.svg",
+    "centroid": [
+      32,
+      1
+    ],
+    "bbox": [
+      29.5617,
+      -1.4698,
+      34.9797,
+      4.2209
+    ],
+    "areaKm2": 241550,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "UKR",
+    "iso2": "ua",
+    "iso3": "UKR",
+    "numericCode": "804",
+    "name": "Ukraine",
+    "officialName": "Ukraine",
+    "region": "Europe",
+    "subregion": "Eastern Europe",
+    "acceptedNames": [
+      "ukraine",
+      "ukrayina"
+    ],
+    "flagUrl": "/flags/ua.svg",
+    "centroid": [
+      32,
+      49
+    ],
+    "bbox": [
+      22.1312,
+      45.2339,
+      40.1278,
+      52.3533
+    ],
+    "areaKm2": 603500,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ARE",
+    "iso2": "ae",
+    "iso3": "ARE",
+    "numericCode": "784",
+    "name": "United Arab Emirates",
+    "officialName": "United Arab Emirates",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "united arab emirates",
+      "uae",
+      "emirates"
+    ],
+    "flagUrl": "/flags/ae.svg",
+    "centroid": [
+      54,
+      24
+    ],
+    "bbox": [
+      51.5687,
+      22.6208,
+      56.3892,
+      26.0685
+    ],
+    "areaKm2": 83600,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "GBR",
+    "iso2": "gb",
+    "iso3": "GBR",
+    "numericCode": "826",
+    "name": "United Kingdom",
+    "officialName": "United Kingdom of Great Britain and Northern Ireland",
+    "region": "Europe",
+    "subregion": "Northern Europe",
+    "acceptedNames": [
+      "united kingdom",
+      "united kingdom of great britain and northern ireland",
+      "great britain",
+      "uk",
+      "britain"
+    ],
+    "flagUrl": "/flags/gb.svg",
+    "centroid": [
+      -2,
+      54
+    ],
+    "bbox": [
+      -8.1451,
+      50.0218,
+      1.7478,
+      60.6097
+    ],
+    "areaKm2": 242900,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "USA",
+    "iso2": "us",
+    "iso3": "USA",
+    "numericCode": "840",
+    "name": "United States",
+    "officialName": "United States of America",
+    "region": "Americas",
+    "subregion": "North America",
+    "acceptedNames": [
+      "united states",
+      "united states of america",
+      "usa",
+      "us",
+      "america"
+    ],
+    "flagUrl": "/flags/us.svg",
+    "centroid": [
+      -97,
+      38
+    ],
+    "bbox": [
+      -124.7106,
+      25.1327,
+      -66.9877,
+      49.3691
+    ],
+    "areaKm2": 9372610,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "URY",
+    "iso2": "uy",
+    "iso3": "URY",
+    "numericCode": "858",
+    "name": "Uruguay",
+    "officialName": "Oriental Republic of Uruguay",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "uruguay",
+      "oriental republic of uruguay",
+      "republica oriental del uruguay"
+    ],
+    "flagUrl": "/flags/uy.svg",
+    "centroid": [
+      -56,
+      -33
+    ],
+    "bbox": [
+      -58.4376,
+      -34.933,
+      -53.1239,
+      -30.1017
+    ],
+    "areaKm2": 181034,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "UZB",
+    "iso2": "uz",
+    "iso3": "UZB",
+    "numericCode": "860",
+    "name": "Uzbekistan",
+    "officialName": "Republic of Uzbekistan",
+    "region": "Asia",
+    "subregion": "Central Asia",
+    "acceptedNames": [
+      "uzbekistan",
+      "republic of uzbekistan",
+      "o zbekiston respublikasi"
+    ],
+    "flagUrl": "/flags/uz.svg",
+    "centroid": [
+      64,
+      41
+    ],
+    "bbox": [
+      55.9752,
+      37.1719,
+      73.1365,
+      45.5551
+    ],
+    "areaKm2": 447400,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "VUT",
+    "iso2": "vu",
+    "iso3": "VUT",
+    "numericCode": "548",
+    "name": "Vanuatu",
+    "officialName": "Republic of Vanuatu",
+    "region": "Oceania",
+    "subregion": "Melanesia",
+    "acceptedNames": [
+      "vanuatu",
+      "republic of vanuatu",
+      "ripablik blong vanuatu",
+      "republique de vanuatu"
+    ],
+    "flagUrl": "/flags/vu.svg",
+    "centroid": [
+      167,
+      -16
+    ],
+    "bbox": [
+      166.5251,
+      -20.2412,
+      169.8947,
+      -13.7103
+    ],
+    "areaKm2": 12189,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "VAT",
+    "iso2": "va",
+    "iso3": "VAT",
+    "numericCode": "336",
+    "name": "Vatican City",
+    "officialName": "Vatican City State",
+    "region": "Europe",
+    "subregion": "Southern Europe",
+    "acceptedNames": [
+      "vatican city",
+      "vatican city state",
+      "holy see vatican city state",
+      "vatican",
+      "stato della citta del vaticano",
+      "holy see"
+    ],
+    "flagUrl": "/flags/va.svg",
+    "centroid": [
+      12.45,
+      41.9
+    ],
+    "bbox": [
+      12.4291,
+      41.8973,
+      12.4399,
+      41.906
+    ],
+    "areaKm2": 0,
+    "eligibleFlagRoulette": false,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": false,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "VEN",
+    "iso2": "ve",
+    "iso3": "VEN",
+    "numericCode": "862",
+    "name": "Venezuela",
+    "officialName": "Bolivarian Republic of Venezuela",
+    "region": "Americas",
+    "subregion": "South America",
+    "acceptedNames": [
+      "venezuela",
+      "bolivarian republic of venezuela",
+      "venezuela bolivarian republic of",
+      "republica bolivariana de venezuela"
+    ],
+    "flagUrl": "/flags/ve.svg",
+    "centroid": [
+      -66,
+      8
+    ],
+    "bbox": [
+      -73.3669,
+      0.6881,
+      -59.8272,
+      12.1787
+    ],
+    "areaKm2": 916445,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "VNM",
+    "iso2": "vn",
+    "iso3": "VNM",
+    "numericCode": "704",
+    "name": "Vietnam",
+    "officialName": "Socialist Republic of Vietnam",
+    "region": "Asia",
+    "subregion": "South-Eastern Asia",
+    "acceptedNames": [
+      "vietnam",
+      "socialist republic of vietnam",
+      "cong hoa xa hoi chu nghia viet nam",
+      "viet nam"
+    ],
+    "flagUrl": "/flags/vn.svg",
+    "centroid": [
+      107.8333,
+      16.1667
+    ],
+    "bbox": [
+      102.1276,
+      8.5834,
+      109.4465,
+      23.3447
+    ],
+    "areaKm2": 331212,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "YEM",
+    "iso2": "ye",
+    "iso3": "YEM",
+    "numericCode": "887",
+    "name": "Yemen",
+    "officialName": "Republic of Yemen",
+    "region": "Asia",
+    "subregion": "Western Asia",
+    "acceptedNames": [
+      "yemen",
+      "republic of yemen",
+      "yemeni republic",
+      "al jumhuriyyah al yamaniyyah"
+    ],
+    "flagUrl": "/flags/ye.svg",
+    "centroid": [
+      48,
+      15
+    ],
+    "bbox": [
+      42.6586,
+      12.3193,
+      54.5099,
+      18.996
+    ],
+    "areaKm2": 527968,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ZMB",
+    "iso2": "zm",
+    "iso3": "ZMB",
+    "numericCode": "894",
+    "name": "Zambia",
+    "officialName": "Republic of Zambia",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "zambia",
+      "republic of zambia"
+    ],
+    "flagUrl": "/flags/zm.svg",
+    "centroid": [
+      30,
+      -15
+    ],
+    "bbox": [
+      21.98,
+      -18.0417,
+      33.6621,
+      -8.1933
+    ],
+    "areaKm2": 752612,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  },
+  {
+    "id": "ZWE",
+    "iso2": "zw",
+    "iso3": "ZWE",
+    "numericCode": "716",
+    "name": "Zimbabwe",
+    "officialName": "Republic of Zimbabwe",
+    "region": "Africa",
+    "subregion": "Eastern Africa",
+    "acceptedNames": [
+      "zimbabwe",
+      "republic of zimbabwe"
+    ],
+    "flagUrl": "/flags/zw.svg",
+    "centroid": [
+      30,
+      -20
+    ],
+    "bbox": [
+      25.2237,
+      -22.4025,
+      33.0069,
+      -15.6425
+    ],
+    "areaKm2": 390757,
+    "eligibleFlagRoulette": true,
+    "eligibleCountryHangman": true,
+    "eligibleBorderBattle": true,
+    "sovereigntyStatus": "sovereign"
+  }
+]

@@ -1,0 +1,286 @@
+'use client';
+
+import { Crosshair, Minus, Plus, RotateCcw } from 'lucide-react';
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { useEffect, useRef, useState } from 'react';
+
+interface WorldMapPickerProps {
+  selectedIso3: string | null;
+  onSelectCountry: (country: { iso3: string; name: string }) => void;
+  disabled?: boolean;
+  revealCorrectIso3?: string | null;
+  revealCentroid?: [number, number] | null;
+}
+
+export function WorldMapPicker({
+  selectedIso3,
+  onSelectCountry,
+  disabled = false,
+  revealCorrectIso3 = null,
+  revealCentroid = null,
+}: WorldMapPickerProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const disabledRef = useRef(disabled);
+  const onSelectRef = useRef(onSelectCountry);
+
+  const [hoveredName, setHoveredName] = useState<string | null>(null);
+  const [selectedName, setSelectedName] = useState<string | null>(null);
+  const [territoryNotice, setTerritoryNotice] = useState<string | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+
+  disabledRef.current = disabled;
+  onSelectRef.current = onSelectCountry;
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: {
+        version: 8,
+        name: 'CountryClashDark',
+        sources: {
+          countries: {
+            type: 'geojson',
+            data: '/geo/countries.geojson',
+            generateId: true,
+          },
+        },
+        layers: [
+          {
+            id: 'ocean-bg',
+            type: 'background',
+            paint: {
+              'background-color': '#070E1A',
+            },
+          },
+          {
+            id: 'countries-fill',
+            type: 'fill',
+            source: 'countries',
+            paint: {
+              'fill-color': [
+                'case',
+                ['boolean', ['get', 'sovereign'], false],
+                '#1B2A44',
+                '#111B2D',
+              ],
+              'fill-opacity': 0.92,
+            },
+          },
+          {
+            id: 'countries-hover',
+            type: 'fill',
+            source: 'countries',
+            filter: ['==', ['get', 'iso3'], '__NONE__'],
+            paint: {
+              'fill-color': '#2B4C7E',
+              'fill-opacity': 0.85,
+            },
+          },
+          {
+            id: 'countries-selected',
+            type: 'fill',
+            source: 'countries',
+            filter: ['==', ['get', 'iso3'], '__NONE__'],
+            paint: {
+              'fill-color': '#3B82F6',
+              'fill-opacity': 0.85,
+            },
+          },
+          {
+            id: 'countries-correct-reveal',
+            type: 'fill',
+            source: 'countries',
+            filter: ['==', ['get', 'iso3'], '__NONE__'],
+            paint: {
+              'fill-color': '#10B981',
+              'fill-opacity': 0.85,
+            },
+          },
+          {
+            id: 'countries-borders',
+            type: 'line',
+            source: 'countries',
+            paint: {
+              'line-color': '#33486B',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 4, 1.3],
+            },
+          },
+          {
+            id: 'countries-selected-border',
+            type: 'line',
+            source: 'countries',
+            filter: ['==', ['get', 'iso3'], '__NONE__'],
+            paint: {
+              'line-color': '#93C5FD',
+              'line-width': 2.2,
+            },
+          },
+        ],
+      },
+      center: [12, 20],
+      zoom: 1.35,
+      minZoom: 0.9,
+      maxZoom: 7,
+      attributionControl: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchZoomRotate: true,
+    });
+
+    map.touchZoomRotate.disableRotation();
+
+    map.on('load', () => {
+      setMapReady(true);
+    });
+
+    map.on('mousemove', 'countries-fill', (e) => {
+      const feat = e.features?.[0];
+      if (!feat) return;
+      const props = feat.properties as {
+        iso3?: string;
+        name?: string;
+        sovereign?: boolean | string;
+      };
+      const isSovereign = props.sovereign === true || props.sovereign === 'true';
+      map.getCanvas().style.cursor = isSovereign && !disabledRef.current ? 'pointer' : 'default';
+      if (isSovereign && props.iso3) {
+        map.setFilter('countries-hover', ['==', ['get', 'iso3'], props.iso3]);
+        setHoveredName(props.name ?? null);
+      } else {
+        map.setFilter('countries-hover', ['==', ['get', 'iso3'], '__NONE__']);
+        setHoveredName(props.name ? `${props.name} (Territory)` : null);
+      }
+    });
+
+    map.on('mouseleave', 'countries-fill', () => {
+      map.getCanvas().style.cursor = '';
+      map.setFilter('countries-hover', ['==', ['get', 'iso3'], '__NONE__']);
+      setHoveredName(null);
+    });
+
+    map.on('click', 'countries-fill', (e) => {
+      if (disabledRef.current) return;
+      const feat = e.features?.[0];
+      if (!feat) return;
+      const props = feat.properties as {
+        iso3?: string;
+        name?: string;
+        sovereign?: boolean | string;
+      };
+      const isSovereign = props.sovereign === true || props.sovereign === 'true';
+      if (!isSovereign || !props.iso3 || !props.name) {
+        setTerritoryNotice(
+          `${props.name || 'This area'} is a non-sovereign territory and not in the sovereign country pool.`
+        );
+        return;
+      }
+      setTerritoryNotice(null);
+      setSelectedName(props.name);
+      onSelectRef.current({ iso3: props.iso3, name: props.name });
+    });
+
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const filterVal = selectedIso3 ?? '__NONE__';
+    if (!selectedIso3) setSelectedName(null);
+    map.setFilter('countries-selected', ['==', ['get', 'iso3'], filterVal]);
+    map.setFilter('countries-selected-border', ['==', ['get', 'iso3'], filterVal]);
+  }, [selectedIso3, mapReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const revealVal = revealCorrectIso3 ?? '__NONE__';
+    map.setFilter('countries-correct-reveal', ['==', ['get', 'iso3'], revealVal]);
+    if (revealCorrectIso3 && revealCentroid) {
+      map.flyTo({
+        center: revealCentroid,
+        zoom: Math.max(map.getZoom(), 2.8),
+        duration: 600,
+      });
+    }
+  }, [revealCorrectIso3, revealCentroid, mapReady]);
+
+  const handleResetView = () => {
+    mapRef.current?.flyTo({ center: [12, 20], zoom: 1.35, duration: 400 });
+  };
+
+  return (
+    <div className="relative w-full h-[360px] sm:h-[440px] lg:h-[500px] rounded-xl border border-[#25334F] bg-[#070E1A] overflow-hidden">
+      <div ref={containerRef} className="w-full h-full" />
+
+      {/* Map status bar top-left */}
+      <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2">
+        {selectedName ? (
+          <div className="rounded-md border border-blue-400/50 bg-[#0B111E]/90 px-2.5 py-1 text-xs font-medium text-blue-200 shadow">
+            Selected: <span className="font-semibold text-white">{selectedName}</span>
+          </div>
+        ) : (
+          <div className="rounded-md border border-[#25334F] bg-[#0B111E]/85 px-2.5 py-1 text-xs text-slate-300">
+            Click or tap a country on the map
+          </div>
+        )}
+        {hoveredName && (
+          <div className="hidden sm:block rounded-md border border-[#25334F] bg-[#0B111E]/85 px-2.5 py-1 text-xs text-slate-200">
+            {hoveredName}
+          </div>
+        )}
+      </div>
+
+      {territoryNotice && (
+        <div className="absolute bottom-3 left-3 right-14 sm:right-auto rounded-md border border-amber-500/40 bg-[#182238]/95 px-3 py-1.5 text-xs text-amber-200">
+          {territoryNotice}
+        </div>
+      )}
+
+      {/* Zoom & Reset Controls */}
+      <div className="absolute bottom-3 right-3 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => mapRef.current?.zoomIn({ duration: 200 })}
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#25334F] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
+          aria-label="Zoom in"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => mapRef.current?.zoomOut({ duration: 200 })}
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#25334F] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
+          aria-label="Zoom out"
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleResetView}
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#25334F] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
+          aria-label="Reset map view"
+          title="Reset view"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      {!mapReady && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#070E1A]/80 text-sm text-slate-400">
+          <Crosshair className="mr-2 h-4 w-4 animate-spin text-blue-400" />
+          Loading interactive world map...
+        </div>
+      )}
+    </div>
+  );
+}

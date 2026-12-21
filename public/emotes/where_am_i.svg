@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+
+  <defs>
+    <radialGradient id="globiOcean" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </radialGradient>
+    <clipPath id="globiClip">
+      <circle cx="60" cy="66" r="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Little Explorer Boots -->
+  <ellipse cx="47" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+  <ellipse cx="73" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+
+  <!-- Globe Body -->
+  <circle cx="60" cy="66" r="30" fill="url(#globiOcean)" stroke="#0F172A" stroke-width="3"/>
+
+  <!-- Stylized Rounded Continents -->
+  <g clip-path="url(#globiClip)" fill="#22C55E" stroke="#15803D" stroke-width="1">
+    <path d="M35 50 C42 46, 51 49, 49 57 C47 64, 54 68, 50 75 C46 80, 38 77, 36 69 C33 61, 30 54, 35 50 Z"/>
+    <path d="M68 44 C76 42, 86 48, 84 56 C82 62, 76 61, 73 66 C70 72, 78 78, 73 84 C68 88, 62 82, 64 73 C66 64, 62 47, 68 44 Z"/>
+    <path d="M51 86 C56 83, 64 85, 65 92 C60 95, 52 94, 51 86 Z"/>
+  </g>
+
+  <!-- Glossy Highlight -->
+  <path d="M39 51 A24 24 0 0 1 58 40" fill="none" stroke="#DBEAFE" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Signature Explorer Pith Hat -->
+  <g transform="rotate(14 60 36)">
+    <path d="M39 38 C40 24, 80 24, 81 38 Z" fill="#EAB308" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M39 36 Q60 39 81 36" fill="none" stroke="#B45309" stroke-width="3.2"/>
+    <ellipse cx="60" cy="39" rx="27" ry="5.5" fill="#EAB308" stroke="#0F172A" stroke-width="2.6"/>
+  </g>
+
+  
+  <!-- Left & Right Small Arms -->
+  <path d="M31 68 C22 69, 20 75, 24 78" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="24" cy="78" r="4.2" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+  <path d="M89 68 C98 69, 100 75, 96 78" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="96" cy="78" r="4.2" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+  
+
+  
+  
+        <!-- Spiral dizzy eyes -->
+        <circle cx="50" cy="61" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+        <path d="M50 61 m0 -3 a3 3 0 1 1 -2.8 4 a4.5 4.5 0 1 1 5.6 -1" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="70" cy="61" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+        <path d="M70 61 m0 -3 a3 3 0 1 1 -2.8 4 a4.5 4.5 0 1 1 5.6 -1" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M52 77 Q60 72 68 77" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Orbiting golden stars -->
+        <g class="globi-orbit-stars">
+          <polygon points="24,26 26,31 31,31 27,34 28,39 24,36 20,39 21,34 17,31 22,31" fill="#FACC15" stroke="#0F172A" stroke-width="1.4"/>
+          <polygon points="94,24 96,29 101,29 97,32 98,37 94,34 90,37 91,32 87,29 92,29" fill="#FACC15" stroke="#0F172A" stroke-width="1.4"/>
+          <circle cx="60" cy="14" r="3" fill="#FDE047" stroke="#0F172A" stroke-width="1.3"/>
+        </g>
+        
+</svg>
