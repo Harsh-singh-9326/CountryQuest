@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import { DEFAULT_EQUIPPED_EMOTES } from '../../src/shared/emotes.js';
 import { getEloTier } from '../../src/shared/elo.js';
 import type {
@@ -53,7 +53,7 @@ export function getUtcPeriodKeys(now = new Date()): {
 }
 
 export class SqliteAdapter implements DatabaseRepository {
-  private db!: DatabaseSync;
+  private db!: DatabaseSyncType;
   private readonly dbPath: string;
 
   constructor(dbPath: string) {
@@ -61,6 +61,7 @@ export class SqliteAdapter implements DatabaseRepository {
   }
 
   async init(): Promise<void> {
+    const { DatabaseSync } = await import('node:sqlite');
     fs.mkdirSync(path.dirname(this.dbPath), { recursive: true });
     this.db = new DatabaseSync(this.dbPath);
     this.db.exec('PRAGMA journal_mode = WAL;');

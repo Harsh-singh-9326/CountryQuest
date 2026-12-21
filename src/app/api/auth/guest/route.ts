@@ -57,57 +57,66 @@ export async function POST(request: Request) {
       ? avatarUrl
       : AVATAR_OPTIONS[crypto.randomInt(0, AVATAR_OPTIONS.length)];
 
-  // Resolve country flag: explicit override if provided, otherwise IP / header / timezone detection
-  const explicit = countryIso2 ? findCountryByIso2(countryIso2) : undefined;
-  const resolvedCountry = explicit
-    ? {
-        iso2: explicit.iso2,
-        iso3: explicit.iso3,
-        countryName: explicit.name,
-        flagUrl: explicit.flagUrl,
-      }
-    : await detectCountryFromRequest({
-        headers: request.headers,
-        clientIp: ip,
-        timezoneHint: timezone,
-      });
+  try {
+    // Resolve country flag: explicit override if provided, otherwise IP / header / timezone detection
+    const explicit = countryIso2 ? findCountryByIso2(countryIso2) : undefined;
+    const resolvedCountry = explicit
+      ? {
+          iso2: explicit.iso2,
+          iso3: explicit.iso3,
+          countryName: explicit.name,
+          flagUrl: explicit.flagUrl,
+        }
+      : await detectCountryFromRequest({
+          headers: request.headers,
+          clientIp: ip,
+          timezoneHint: timezone,
+        });
 
-  // Normalize display name into a clean unique username (DB constraint: 3-20 chars)
-  const sanitizedBase = displayName
-    .replace(/\s+/g, '_')
-    .replace(/[^a-zA-Z0-9_]/g, '')
-    .slice(0, 14);
-  const base = sanitizedBase.length >= 2 ? sanitizedBase : 'Player';
-  const db = await getDb();
+    // Normalize display name into a clean unique username (DB constraint: 3-20 chars)
+    const sanitizedBase = displayName
+      .replace(/\s+/g, '_')
+      .replace(/[^a-zA-Z0-9_]/g, '')
+      .slice(0, 14);
+    const base = sanitizedBase.length >= 2 ? sanitizedBase : 'Player';
+    const db = await getDb();
 
-  let finalUsername = base.length >= 3 ? base : `${base}_${crypto.randomInt(10, 99)}`;
-  for (let i = 0; i < 6; i++) {
-    const existing = await db.getPlayerProfile({ username: finalUsername });
-    if (!existing) break;
-    finalUsername = `${base.slice(0, 14)}_${crypto.randomInt(100, 9999)}`;
+    let finalUsername = base.length >= 3 ? base : `${base}_${crypto.randomInt(10, 99)}`;
+    for (let i = 0; i < 6; i++) {
+      const existing = await db.getPlayerProfile({ username: finalUsername });
+      if (!existing) break;
+      finalUsername = `${base.slice(0, 14)}_${crypto.randomInt(100, 9999)}`;
+    }
+
+    const id = crypto.randomUUID();
+    const created = await db.createGuestUser({
+      id,
+      username: finalUsername,
+      avatarUrl: safeAvatar,
+      countryIso2: resolvedCountry.iso2,
+      countryIso3: resolvedCountry.iso3,
+      countryName: resolvedCountry.countryName,
+      flagUrl: resolvedCountry.flagUrl,
+    });
+
+    const sessionUser = { id: created.id, username: created.username, email: created.email };
+    const socketToken = signSessionToken(sessionUser, 60 * 60 * 24);
+    const summary = await db.getPlayerSummary(created.id);
+
+    logger.info('auth.guest_started', {
+      userId: created.id,
+      username: created.username,
+      countryIso2: resolvedCountry.iso2,
+    });
+
+    const res = NextResponse.json({ user: summary, socketToken }, { status: 201 });
+    return attachSessionCookie(res, sessionUser);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unable to start guest session';
+    logger.error('auth.guest_error', { error: msg });
+    return NextResponse.json(
+      { error: `Unable to start session: ${msg}` },
+      { status: 500 }
+    );
   }
-
-  const id = crypto.randomUUID();
-  const created = await db.createGuestUser({
-    id,
-    username: finalUsername,
-    avatarUrl: safeAvatar,
-    countryIso2: resolvedCountry.iso2,
-    countryIso3: resolvedCountry.iso3,
-    countryName: resolvedCountry.countryName,
-    flagUrl: resolvedCountry.flagUrl,
-  });
-
-  const sessionUser = { id: created.id, username: created.username, email: created.email };
-  const socketToken = signSessionToken(sessionUser, 60 * 60 * 24);
-  const summary = await db.getPlayerSummary(created.id);
-
-  logger.info('auth.guest_started', {
-    userId: created.id,
-    username: created.username,
-    countryIso2: resolvedCountry.iso2,
-  });
-
-  const res = NextResponse.json({ user: summary, socketToken }, { status: 201 });
-  return attachSessionCookie(res, sessionUser);
 }
