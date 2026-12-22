@@ -6,6 +6,17 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-22 · Agy · Gameplay pacing, auto-AI online fallback, Mode Spin, Hangman clues, Emotes & Share on X
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| Play Online & matchmaking | Fixed local matchmaking elapsed timer (`src/app/matchmaking/page.tsx`); added automatic disguised AI opponent fallback after 7s in queue (`server/index.ts`, `server/game/match-manager.ts`, `server/db/`) so solo Play Online players get instant 1v1 duels with real Elo updates and zero `AI · ` label; added `Resume Match` / `Forfeit` options on `/play` and `/matchmaking`. |
+| Mode Spin, auto-ready & round pacing | Removed manual `Ready Up` step via auto-ready in `src/components/providers/SocketProvider.tsx` and replaced the lobby with an animated Mode Spin Wheel (`ModeSpinIntro` in `src/components/game/MatchArena.tsx`); reduced `ROUND_INTERMISSION_MS` to `1.1s` (`750ms` early finish) and added a `5s` Hurry-Up Cap (`FIRST_SUBMIT_REMAINING_CAP_MS`) on first player lock/solve plus AI round acceleration (`server/bots/bot-response-engine.ts`). |
+| Hangman, Play vs AI & modals | Added proportional starter letters by country length in `src/shared/country-matching.ts` and `src/app/api/daily/route.ts`; simplified `src/app/play-ai/page.tsx` to assign & display a random opponent with Reroll; replaced all native browser `confirm()` popups with custom `<dialog className="pop">` modals in `MatchArena.tsx` and `Navbar.tsx`. |
+| Emotes, Share on X & live player counts | Expanded unlocked emotes from 16 to 24 with 8 new country-themed/attitude SVGs (`src/shared/emotes.ts`, `src/components/emotes/globi-svg-builder.ts`, `public/emotes/`); added 1-click quick emote bar & large `.emote-bubble` popups in `MatchHud.tsx`; updated `src/shared/share.ts` (`[WIN]/[LOSS]/[DRAW]`, opponent country, rank `#`, Elo, URL-safe `<= 280` limit) and added `Share Rank on X` in `LeaderboardView.tsx` with high-contrast `ShareOnXButton.tsx`; added `GET /api/stats` and `LivePlayersBadge.tsx` (`>= 5` Online, `>= 11` Total Players). |
+
+---
+
 ## 2026-12-22 · Agy · No-signup enforcement, host services, browser/Docker E2E & docs reconciliation
 
 | Area | Changes in this checkpoint |

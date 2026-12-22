@@ -48,12 +48,14 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
     myScore: me.totalScore,
     opponentScore: opponent.totalScore,
     opponentName: opponent.username,
+    opponentCountry: opponent.countryName,
     isAiMatch: result.isAiMatch,
     isDraw: result.isDraw,
     didWin: isWinner,
     accuracyPercent: me.accuracyPercent,
     ratingAfter: me.ratingAfter,
     ratingDelta: me.ratingDelta,
+    leaderboardRank: me.leaderboardPosition,
   });
 
   return (

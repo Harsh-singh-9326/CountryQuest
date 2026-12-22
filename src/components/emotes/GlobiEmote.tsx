@@ -21,6 +21,8 @@ const ANIM_CLASS_MAP: Record<string, string> = {
   'globi-salute': 'globi-anim-salute',
   'globi-explode': 'globi-anim-explode',
   'globi-wave': 'globi-anim-wave',
+  'globi-pop-blaster': 'globi-anim-shock',
+  'globi-bob': 'globi-anim-blush',
 };
 
 interface GlobiEmoteProps {

@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { Lock, ShieldAlert } from 'lucide-react';
-import type { ActiveMatchSnapshot, PlayerSummary } from '@/shared/types';
-import { GAME_MODE_META } from '@/shared/constants';
+import { useState, useEffect, useRef } from 'react';
+import { Flag, Keyboard, Lock, Map as MapIcon, ShieldAlert, Sparkles } from 'lucide-react';
+import type { ActiveMatchSnapshot, GameMode, PlayerSummary } from '@/shared/types';
+import { GAME_MODES, GAME_MODE_META } from '@/shared/constants';
 import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
 import { useSocket } from '../providers/SocketProvider';
@@ -14,7 +14,79 @@ import { HangmanBoard } from './HangmanBoard';
 import { CountrySilhouette } from './CountrySilhouette';
 import { WorldMapPicker } from './LazyMap';
 
-function Lobby({
+const MODE_ICONS: Record<GameMode, typeof Flag> = {
+  FLAG_ROULETTE: Flag,
+  COUNTRY_HANGMAN: Keyboard,
+  BORDER_BATTLE: MapIcon,
+};
+
+function ConfirmExitDialog({
+  open,
+  title,
+  body,
+  confirmLabel,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  title: string;
+  body: string;
+  confirmLabel: string;
+  onCancel: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (open) ref.current?.showModal();
+    else ref.current?.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      className="pop"
+      aria-label={title}
+      onCancel={onCancel}
+      onClick={(e) => {
+        if (e.target === ref.current) onCancel();
+      }}
+    >
+      <section className="space-y-4 p-6 text-center">
+        <h2>{title}</h2>
+        <p className="text-sm text-slate-200">{body}</p>
+        <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+          <button
+            type="button"
+            className="mini"
+            disabled={busy}
+            onClick={onCancel}
+          >
+            Keep Playing
+          </button>
+          <button
+            type="button"
+            className="mini bg-rose-700"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await onConfirm();
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? 'Leaving…' : confirmLabel}
+          </button>
+        </div>
+      </section>
+    </dialog>
+  );
+}
+
+function ModeSpinIntro({
   match,
   me,
   other,
@@ -24,27 +96,59 @@ function Lobby({
   other: PlayerSummary;
 }) {
   const { leaveMatch, sendReady, connectionStatus } = useSocket();
-  const [now, setNow] = useState(Date.now),
-    [error, setError] = useState('');
+  const [spinIdx, setSpinIdx] = useState(0);
+  const [landed, setLanded] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [error, setError] = useState('');
+
+  // Auto-ready immediately when arriving in the match (player already clicked Play/Start)
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 200);
+    if (connectionStatus === 'connected' && !me.ready) {
+      void sendReady(match.matchId, true);
+    }
+  }, [connectionStatus, match.matchId, me.ready, sendReady]);
+
+  // Mode roulette spin animation locking onto match.mode
+  useEffect(() => {
+    const targetIdx = Math.max(0, GAME_MODES.indexOf(match.mode));
+    if (document.documentElement.classList.contains('still')) {
+      setSpinIdx(targetIdx);
+      setLanded(true);
+      return;
+    }
+
+    let step = 0;
+    const totalSteps = 12 + targetIdx;
+    setLanded(false);
+    const timer = setInterval(() => {
+      step += 1;
+      setSpinIdx(step % GAME_MODES.length);
+      playCue('tap');
+      if (step >= totalSteps) {
+        clearInterval(timer);
+        setSpinIdx(targetIdx);
+        setLanded(true);
+        playCue('start');
+      }
+    }, 105);
+
     return () => clearInterval(timer);
-  }, []);
-  const seconds = Math.max(
-    0,
-    Math.ceil(((match.countdownEndsAt || match.readyDeadlineAt || now) - now) / 1000),
-  );
+  }, [match.matchId, match.mode]);
+
   useEffect(() => {
     if (match.mode === 'FLAG_ROULETTE') {
       void import('./WorldMapPicker');
       void fetch('/geo/countries.geojson', { cache: 'force-cache' }).catch(() => {});
     }
   }, [match.mode]);
+
+  const highlightedMode = landed ? match.mode : GAME_MODES[spinIdx];
   const mode = GAME_MODE_META[match.mode];
+
   function badge(p: PlayerSummary) {
     return (
-      <div className="min-w-0 space-y-2">
-        <img src={p.avatarUrl} alt="" className="w-16 sm:w-24 mx-auto rounded-xl" />
+      <div className="min-w-0 space-y-1.5">
+        <img src={p.avatarUrl} alt="" className="w-16 sm:w-20 mx-auto rounded-xl" />
         <div className="truncate text-lg font-extrabold">
           {p.flagUrl && (
             <img
@@ -57,55 +161,86 @@ function Lobby({
           )}
           {p.username}
         </div>
-        <p className="capitalize text-sm text-slate-300">
+        <p className="capitalize text-xs sm:text-sm text-slate-300">
           {p.isAi ? p.aiDifficulty + ' AI' : p.rating + ' Elo · ' + p.tier}
         </p>
-        <strong className={p.ready ? 'text-emerald-300' : 'text-amber-300'}>
-          {!p.connected ? 'Offline' : p.ready ? 'Ready' : 'Waiting'}
-        </strong>
       </div>
     );
   }
+
   return (
-    <section className="lobby mx-auto mt-6 sm:mt-12 w-[94%] max-w-2xl rounded-2xl bg-[#11192B] p-4 sm:p-8 space-y-5 text-center">
-      <p className="text-amber-300">
-        {match.isAiMatch ? 'AI practice' : 'Ranked duel'} · 5 rounds · 20s
+    <section className="lobby mx-auto mt-6 sm:mt-10 w-[94%] max-w-2xl rounded-2xl bg-[#11192B] p-4 sm:p-8 space-y-5 text-center">
+      <p className="text-amber-300 text-xs sm:text-sm font-bold uppercase tracking-wider">
+        {match.isAiMatch ? 'AI Practice' : '1v1 Online Duel'} · 5 Rounds · 20s Each
       </p>
-      <h1>{mode.label}</h1>
-      <p>{mode.rules}</p>
+
       <div className="versus">
         {badge(me)}
-        <b>{match.countdownEndsAt ? seconds : 'VS'}</b>
+        <b>VS</b>
         {badge(other)}
       </div>
-      {match.countdownEndsAt ? (
-        <p role="status">Get ready…</p>
-      ) : (
-        <>
-          <button
-            className="arcade swords w-64 max-w-full mx-auto"
-            disabled={connectionStatus !== 'connected'}
-            onClick={async () => {
-              const res = await sendReady(match.matchId, !me.ready);
-              if (!res.ok) setError(res.error || 'Try again');
-            }}
-          >
-            {me.ready ? 'Cancel Ready' : 'Ready Up'} · {seconds}
-          </button>
-          <button
-            className="p-2 underline"
-            onClick={async () => {
-              if (confirm('Leave this lobby?')) {
-                const res = await leaveMatch(match.matchId);
-                if (!res.ok) setError(res.error || 'Try again');
-              }
-            }}
-          >
-            Leave lobby
-          </button>
-        </>
-      )}
+
+      <div className="space-y-3 rounded-xl border border-[#424b87] bg-[#121742] p-4">
+        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+          <Sparkles className="h-4 w-4" />
+          {landed ? 'Mode Locked In!' : 'Spinning Challenge Mode...'}
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {GAME_MODES.map((m) => {
+            const Icon = MODE_ICONS[m];
+            const active = highlightedMode === m;
+            const locked = landed && match.mode === m;
+            return (
+              <div
+                key={m}
+                className={`rounded-xl border p-2.5 sm:p-3 transition-all flex flex-col items-center gap-1.5 ${
+                  locked
+                    ? 'border-emerald-400 bg-emerald-500/20 ring-2 ring-emerald-400/50 scale-[1.03]'
+                    : active
+                      ? 'border-amber-300 bg-indigo-700/50 scale-[1.02]'
+                      : 'border-[#2d356b] bg-[#0e1233] opacity-55'
+                }`}
+              >
+                <Icon className="h-6 w-6 text-white" />
+                <span className="text-xs sm:text-sm font-extrabold text-white leading-tight">
+                  {GAME_MODE_META[m].label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {landed && (
+          <div className="pt-1">
+            <h1 className="text-2xl sm:text-3xl font-bold text-white">{mode.label}</h1>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1">{mode.rules}</p>
+          </div>
+        )}
+      </div>
+
+      <p role="status" className="text-sm font-bold text-emerald-300">
+        {match.countdownEndsAt ? 'Starting Round 1...' : 'Connecting players...'}
+      </p>
+
+      <button type="button" className="p-2 text-xs underline text-slate-400" onClick={() => setConfirmOpen(true)}>
+        Cancel & Leave
+      </button>
+
       {error && <p role="alert">{error}</p>}
+
+      <ConfirmExitDialog
+        open={confirmOpen}
+        title="Leave Match?"
+        body="Leave before Round 1 begins? You will return to the main arena."
+        confirmLabel="Yes, Leave"
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={async () => {
+          const res = await leaveMatch(match.matchId);
+          setConfirmOpen(false);
+          if (!res.ok) setError(res.error || 'Try again');
+        }}
+      />
     </section>
   );
 }
@@ -170,7 +305,7 @@ export function MatchArena({ matchId }: { matchId: string }) {
       </div>
     );
   if (['MATCHED', 'READY', 'COUNTDOWN'].includes(match.state))
-    return <Lobby match={match} me={me} other={other} />;
+    return <ModeSpinIntro match={match} me={me} other={other} />;
   return <Battle key={matchId} snap={match} me={me} opponent={other} />;
 }
 
@@ -192,6 +327,7 @@ function Battle({
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [forfeitOpen, setForfeitOpen] = useState(false);
   const { matchId, round } = snap;
   const lastCompleted = snap.state === 'ROUND_COMPLETED' ? snap.completedRounds.at(-1) : undefined;
   const result = lastCompleted?.playerResults[me.id];
@@ -243,11 +379,18 @@ function Battle({
         match={snap}
         me={me}
         other={opponent}
-        onLeave={async () => {
-          if (confirm('Forfeit this match? This counts as a loss.')) {
-            const res = await leaveMatch(matchId);
-            if (!res.ok) setSubmitError(res.error || 'Try again');
-          }
+        onLeave={() => setForfeitOpen(true)}
+      />
+      <ConfirmExitDialog
+        open={forfeitOpen}
+        title="Forfeit Match?"
+        body="If you leave now, your opponent wins the match."
+        confirmLabel="Yes, Forfeit"
+        onCancel={() => setForfeitOpen(false)}
+        onConfirm={async () => {
+          const res = await leaveMatch(matchId);
+          setForfeitOpen(false);
+          if (!res.ok) setSubmitError(res.error || 'Try again');
         }}
       />
       <div className="feedback" role="status">
@@ -262,7 +405,9 @@ function Battle({
             <span>Rival +{lastCompleted.playerResults[opponent.id].pointsAwarded}</span>
           </>
         ) : mySubmitted ? (
-          'Answer locked · Waiting for opponent'
+          'Answer locked · Advancing...'
+        ) : snap.submittedPlayerIds.length > 0 ? (
+          'Rival locked in! 5s left to answer!'
         ) : round?.mode === 'BORDER_BATTLE' ? (
           'Pick the matching flag · Tap or press 1–4'
         ) : round?.mode === 'FLAG_ROULETTE' ? (

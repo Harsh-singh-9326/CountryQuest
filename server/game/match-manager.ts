@@ -3,6 +3,8 @@ import type { Server } from 'socket.io';
 import type Redis from 'ioredis';
 import {
   COUNTDOWN_DURATION_MS,
+  EARLY_ROUND_INTERMISSION_MS,
+  FIRST_SUBMIT_REMAINING_CAP_MS,
   GAME_MODES,
   MATCH_ROUNDS_COUNT,
   READY_TIMEOUT_MS,
@@ -95,8 +97,21 @@ export class MatchManager {
     return this.reserve([player1Id, player2Id], () => this.openRankedMatch(player1Id, player2Id));
   }
 
-  async createAiMatch(params: { humanPlayerId: string; bot: BotIdentity; mode: GameMode }) {
+  async createAiMatch(params: {
+    humanPlayerId: string;
+    bot: BotIdentity;
+    mode: GameMode;
+    disguisedOnlineMatch?: boolean;
+  }) {
     return this.reserve([params.humanPlayerId], () => this.openAiMatch(params));
+  }
+
+  async createDisguisedOnlineMatch(params: {
+    humanPlayerId: string;
+    bot: BotIdentity;
+    mode: GameMode;
+  }) {
+    return this.createAiMatch({ ...params, disguisedOnlineMatch: true });
   }
 
   async leave(playerId: string, matchId: string) {
@@ -248,8 +263,9 @@ export class MatchManager {
     humanPlayerId: string;
     bot: BotIdentity;
     mode: GameMode;
+    disguisedOnlineMatch?: boolean;
   }): Promise<ActiveMatch> {
-    const { humanPlayerId, bot, mode } = params;
+    const { humanPlayerId, bot, mode, disguisedOnlineMatch = false } = params;
     if (this.getActiveMatchIdForPlayer(humanPlayerId)) {
       throw new Error('You are already in an active match');
     }
@@ -262,7 +278,9 @@ export class MatchManager {
 
     const matchId = crypto.randomUUID();
     const botPlayerId = `${bot.id}:${matchId.slice(0, 8)}`;
-    const botRating = BOT_DISPLAY_RATING[bot.difficulty];
+    const botRating = disguisedOnlineMatch
+      ? Math.max(850, human.rating + crypto.randomInt(-55, 56))
+      : BOT_DISPLAY_RATING[bot.difficulty];
 
     const botSummary: PlayerSummary = {
       id: botPlayerId,
@@ -275,15 +293,15 @@ export class MatchManager {
       draws: 0,
       ready: false,
       connected: true,
-      isAi: true,
-      aiDifficulty: bot.difficulty,
-      aiPersonality: bot.personality,
+      isAi: !disguisedOnlineMatch,
+      aiDifficulty: disguisedOnlineMatch ? undefined : bot.difficulty,
+      aiPersonality: disguisedOnlineMatch ? undefined : bot.personality,
       countryIso2: bot.countryIso2,
       countryName: bot.countryName,
       flagUrl: bot.flagUrl,
     };
 
-    const match = newMatch(matchId, mode, human, botSummary, bot);
+    const match = newMatch(matchId, mode, human, botSummary, bot, disguisedOnlineMatch);
     this.transitionState(match, 'MATCHED');
     this.matches.set(matchId, match);
     this.playerActiveMatch.set(human.id, matchId);
@@ -303,17 +321,17 @@ export class MatchManager {
       matchId,
       mode,
       state: match.state,
-      isAiMatch: true,
+      isAiMatch: match.isAiMatch,
       players: match.players,
       readyDeadlineAt,
     });
 
-    // Bot readies up naturally through the exact same handlePlayerReady path
+    // Bot readies up rapidly through the exact same handlePlayerReady path
     match.botReadyTimer = setTimeout(() => {
       void this.handlePlayerReady(botPlayerId, matchId, true);
-    }, 600);
+    }, 150);
 
-    logger.info('ai_match.created', {
+    logger.info(disguisedOnlineMatch ? 'online_match_fallback.created' : 'ai_match.created', {
       matchId,
       mode,
       humanPlayerId: human.id,
@@ -350,7 +368,7 @@ export class MatchManager {
     this.playerActiveMatch.delete(match.players[0].id);
     this.playerActiveMatch.delete(match.players[1].id);
 
-    if (!match.isAiMatch) {
+    if (!match.botIdentity) {
       const db = await getDb();
       await db.updateMatchState(match.matchId, 'CANCELLED', {
         completedAt: new Date().toISOString(),
@@ -395,7 +413,7 @@ export class MatchManager {
 
     if (match.state === 'MATCHED' && match.readySet.size >= 1) {
       this.transitionState(match, 'READY');
-      if (!match.isAiMatch) {
+      if (!match.botIdentity) {
         const db = await getDb();
         await db.updateMatchState(matchId, 'READY');
       }
@@ -409,7 +427,7 @@ export class MatchManager {
       this.transitionState(match, 'COUNTDOWN');
       match.countdownEndsAt = Date.now() + COUNTDOWN_DURATION_MS;
 
-      if (!match.isAiMatch) {
+      if (!match.botIdentity) {
         const db = await getDb();
         await db.updateMatchState(matchId, 'COUNTDOWN');
       }
@@ -445,7 +463,7 @@ export class MatchManager {
     this.transitionState(match, 'ACTIVE');
     match.countdownEndsAt = null;
     match.startedAtIso = new Date().toISOString();
-    if (!match.isAiMatch) {
+    if (!match.botIdentity) {
       const db = await getDb();
       await db.updateMatchState(matchId, 'ACTIVE', {
         startedAt: match.startedAtIso,
@@ -469,7 +487,7 @@ export class MatchManager {
 
     if (match.state === 'ROUND_COMPLETED') {
       this.transitionState(match, 'ACTIVE');
-      if (!match.isAiMatch) {
+      if (!match.botIdentity) {
         const db = await getDb();
         await db.updateMatchState(match.matchId, 'ACTIVE');
       }
@@ -489,7 +507,7 @@ export class MatchManager {
     if (match.mode === 'COUNTRY_HANGMAN') {
       for (const p of match.players) {
         round.hangmanStates.set(p.id, {
-          board: createInitialHangmanBoard(round.country.name),
+          board: createInitialHangmanBoard(round.country.name, round.roundId),
           completedAtMs: null,
           completionSeq: 0,
           completionBonus: 0,
@@ -499,7 +517,7 @@ export class MatchManager {
       }
     }
 
-    if (!match.isAiMatch) {
+    if (!match.botIdentity) {
       const db = await getDb();
       await db.createMatchRound({
         id: round.roundId,
@@ -516,7 +534,7 @@ export class MatchManager {
 
     // Emit tailored payload per player (Hangman boards are independent per player!)
     for (const p of match.players) {
-      if (p.isAi) continue;
+      if (match.botIdentity && p.id === match.players[1].id) continue;
       const payload = this.buildClientRoundPayload(match, round, p.id);
       this.io.to(this.userRoom(p.id)).emit('round:start', {
         matchId: match.matchId,
@@ -533,8 +551,8 @@ export class MatchManager {
     );
 
     // Schedule backend AI bot decisions through the exact same authoritative engine
-    if (match.isAiMatch && match.botIdentity) {
-      const botPlayer = match.players.find((p) => p.isAi)!;
+    if (match.botIdentity) {
+      const botPlayer = match.players[1];
       this.botEngine.scheduleRoundActions({
         matchId: match.matchId,
         roundId: round.roundId,
@@ -705,16 +723,23 @@ export class MatchManager {
       locked: true,
     });
 
+    if (round.submissions.size === 1) {
+      this.applyHurryUpCap(match, round, now);
+    }
+
     // Notify both of submission progress without leaking opponent answer or score yet
     this.io.to(this.matchRoom(matchId)).emit('score:update', {
       matchId,
       roundId,
       scores: { ...match.scores },
       submittedPlayerIds: Array.from(round.submissions.keys()),
+      roundEndsAt: round.endsAtMs,
     });
 
     if (round.submissions.size === 2) {
       await this.completeRound(match, round);
+    } else if (match.botIdentity && playerId === match.players[0].id) {
+      this.botEngine.accelerateRound(matchId);
     }
 
     return { ok: true };
@@ -771,10 +796,22 @@ export class MatchManager {
       pointsAwarded: totalAddedNow,
     });
 
-    this.emitHangmanScoreUpdate(match, round);
-
     if (this.areBothHangmanBoardsCompleted(match, round)) {
+      this.emitHangmanScoreUpdate(match, round);
       await this.completeRound(match, round);
+    } else {
+      if (outcome.completedWord) {
+        const completedCount = Array.from(round.hangmanStates.values()).filter(
+          (s) => s.completedAtMs !== null,
+        ).length;
+        if (completedCount === 1) {
+          this.applyHurryUpCap(match, round, now);
+        }
+        if (match.botIdentity && playerId === match.players[0].id) {
+          this.botEngine.accelerateRound(matchId);
+        }
+      }
+      this.emitHangmanScoreUpdate(match, round);
     }
 
     return { ok: true, board: hState.board };
@@ -843,13 +880,36 @@ export class MatchManager {
       pointsAwarded: bonus,
     });
 
-    this.emitHangmanScoreUpdate(match, round);
-
     if (this.areBothHangmanBoardsCompleted(match, round)) {
+      this.emitHangmanScoreUpdate(match, round);
       await this.completeRound(match, round);
+    } else {
+      const completedCount = Array.from(round.hangmanStates.values()).filter(
+        (s) => s.completedAtMs !== null,
+      ).length;
+      if (completedCount === 1) {
+        this.applyHurryUpCap(match, round, now);
+      }
+      this.emitHangmanScoreUpdate(match, round);
+      if (match.botIdentity && playerId === match.players[0].id) {
+        this.botEngine.accelerateRound(matchId);
+      }
     }
 
     return { ok: true, board: hState.board, correct: true };
+  }
+
+  private applyHurryUpCap(match: ActiveMatch, round: InternalRound, now: number): void {
+    if (round.completed || isTerminalMatchState(match.state)) return;
+    if (round.endsAtMs - now <= FIRST_SUBMIT_REMAINING_CAP_MS) return;
+
+    round.endsAtMs = now + FIRST_SUBMIT_REMAINING_CAP_MS;
+    if (round.roundTimer) {
+      clearTimeout(round.roundTimer);
+    }
+    round.roundTimer = setTimeout(() => {
+      void this.completeRound(match, round);
+    }, FIRST_SUBMIT_REMAINING_CAP_MS);
   }
 
   private applyHangmanCompletion(
@@ -868,7 +928,8 @@ export class MatchManager {
     hState.completionSeq = match.submissionSeqCounter;
 
     const isFirst = alreadyCompletedCount === 0;
-    const remainingTimeMs = Math.max(0, round.endsAtMs - now);
+    const originalEndsAt = round.startedAtMs + ROUND_DURATION_MS;
+    const remainingTimeMs = Math.max(0, Math.min(ROUND_DURATION_MS, originalEndsAt - now));
     const breakdown = calculateHangmanCompletionBonus({
       isFirstToComplete: isFirst,
       remainingTimeMs,
@@ -906,6 +967,7 @@ export class MatchManager {
       scores: { ...match.scores },
       submittedPlayerIds: completedIds,
       completedPlayerIds: completedIds,
+      roundEndsAt: round.endsAtMs,
     });
   }
 
@@ -920,7 +982,7 @@ export class MatchManager {
 
     const db = await getDb();
     const completedAtIso = new Date().toISOString();
-    if (!match.isAiMatch) {
+    if (!match.botIdentity) {
       await db.completeMatchRound(round.roundId, completedAtIso);
     }
 
@@ -954,7 +1016,7 @@ export class MatchManager {
         };
         playerResults[p.id] = result;
 
-        if (!match.isAiMatch) {
+        if (!match.botIdentity) {
           await db.savePlayerAnswer({
             id: crypto.randomUUID(),
             matchId: match.matchId,
@@ -1010,7 +1072,7 @@ export class MatchManager {
         };
         playerResults[p.id] = result;
 
-        if (!match.isAiMatch) {
+        if (!match.botIdentity) {
           await db.savePlayerAnswer({
             id: crypto.randomUUID(),
             matchId: match.matchId,
@@ -1031,7 +1093,12 @@ export class MatchManager {
 
     if (isTerminalMatchState(match.state)) return;
     const isLastRound = match.currentRoundIndex >= MATCH_ROUNDS_COUNT - 1;
-    const nextRoundStartsAt = Date.now() + ROUND_INTERMISSION_MS;
+    const bothCompletedEarly =
+      match.mode === 'COUNTRY_HANGMAN'
+        ? this.areBothHangmanBoardsCompleted(match, round)
+        : round.submissions.size === 2;
+    const intermissionMs = bothCompletedEarly ? EARLY_ROUND_INTERMISSION_MS : ROUND_INTERMISSION_MS;
+    const nextRoundStartsAt = Date.now() + intermissionMs;
     const correctChoice = round.choices?.find((c) => c.isCorrect);
 
     const roundEndPayload: RoundEndPayload = {
@@ -1056,17 +1123,17 @@ export class MatchManager {
 
     if (match.state === 'ACTIVE') {
       this.transitionState(match, 'ROUND_COMPLETED');
-      if (!match.isAiMatch) {
+      if (!match.botIdentity) {
         await db.updateMatchState(match.matchId, 'ROUND_COMPLETED');
       }
     }
 
     this.io.to(this.matchRoom(match.matchId)).emit('round:end', roundEndPayload);
 
-    // Event-driven AI emote reaction (never spam, respects cooldown, retains isAi: true)
-    if (match.isAiMatch && match.botIdentity) {
-      const human = match.players.find((p) => !p.isAi)!;
-      const botP = match.players.find((p) => p.isAi)!;
+    // Event-driven AI emote reaction (never spam, respects cooldown)
+    if (match.botIdentity) {
+      const human = match.players[0];
+      const botP = match.players[1];
       const hRes = playerResults[human.id];
       const bRes = playerResults[botP.id];
       const chosenEmote = selectBotEmoteForRoundEvent({
@@ -1080,7 +1147,7 @@ export class MatchManager {
       if (chosenEmote) {
         setTimeout(() => {
           void this.handleEmoteSend(botP.id, match.matchId, chosenEmote);
-        }, 650);
+        }, 350);
       }
     }
 
@@ -1090,7 +1157,7 @@ export class MatchManager {
       } else {
         void this.startNextRound(match);
       }
-    }, ROUND_INTERMISSION_MS);
+    }, intermissionMs);
   }
 
   async finalizeMatch(
@@ -1173,8 +1240,7 @@ export class MatchManager {
     const db = await getDb();
     const completedAtIso = new Date().toISOString();
 
-    if (match.isAiMatch && match.botIdentity) {
-      // AI matches NEVER modify competitive human Elo ratings or ranked leaderboards!
+    if (match.botIdentity) {
       const human = p1;
       const botP = p2;
       const winnerType: 'human' | 'bot' | 'draw' | 'abandoned' =
@@ -1186,45 +1252,73 @@ export class MatchManager {
               ? 'human'
               : 'bot';
 
-      const roundsSaved = match.completedRoundPayloads.map((r) => {
-        const hRes = r.playerResults[human.id];
-        const bRes = r.playerResults[botP.id];
-        return {
-          roundNumber: r.roundNumber,
-          countryName: r.correctCountry.name,
-          countryIso3: r.correctCountry.iso3,
-          flagUrl: r.correctCountry.flagUrl,
-          humanCorrect: Boolean(hRes?.isCorrect),
-          humanPoints: hRes?.pointsAwarded ?? 0,
-          humanResponseTimeMs: hRes?.responseTimeMs ?? null,
-          botCorrect: Boolean(bRes?.isCorrect),
-          botPoints: bRes?.pointsAwarded ?? 0,
-          botResponseTimeMs: bRes?.responseTimeMs ?? null,
-        };
-      });
+      let humanRatingAfter = human.rating;
+      let humanDelta = 0;
+      let botRatingAfter = botP.rating;
+      let botDelta = 0;
 
-      await db.saveAiMatchResult({
-        id: match.matchId,
-        humanPlayerId: human.id,
-        botId: match.botIdentity.id,
-        botUsername: match.botIdentity.username,
-        botAvatarUrl: match.botIdentity.avatarUrl,
-        botCountryIso3: match.botIdentity.countryIso3,
-        botCountryName: match.botIdentity.countryName,
-        botFlagUrl: match.botIdentity.flagUrl,
-        botDifficulty: match.botIdentity.difficulty,
-        botPersonality: match.botIdentity.personality,
-        mode: match.mode,
-        state: finalState,
-        humanScore: s1.totalScore,
-        botScore: s2.totalScore,
-        winnerType,
-        humanAccuracy: s1.accuracyPercent,
-        botAccuracy: s2.accuracyPercent,
-        rounds: roundsSaved,
-        startedAt: match.startedAtIso,
-        completedAt: completedAtIso,
-      });
+      if (match.disguisedOnlineMatch) {
+        const outcomeForHuman: 1 | 0.5 | 0 = isDraw ? 0.5 : winnerId === human.id ? 1 : 0;
+        const elo = calculateEloUpdate({
+          ratingA: human.rating,
+          ratingB: botP.rating,
+          outcomeForA: outcomeForHuman,
+        });
+        humanRatingAfter = elo.playerARatingAfter;
+        humanDelta = elo.playerADelta;
+        botRatingAfter = elo.playerBRatingAfter;
+        botDelta = elo.playerBDelta;
+
+        await db.applyDisguisedOnlineMatchStats({
+          humanPlayerId: human.id,
+          mode: match.mode,
+          humanScore: s1.totalScore,
+          didWin: winnerId === human.id,
+          isDraw,
+          ratingAfter: humanRatingAfter,
+          ratingDelta: humanDelta,
+        });
+      } else {
+        const roundsSaved = match.completedRoundPayloads.map((r) => {
+          const hRes = r.playerResults[human.id];
+          const bRes = r.playerResults[botP.id];
+          return {
+            roundNumber: r.roundNumber,
+            countryName: r.correctCountry.name,
+            countryIso3: r.correctCountry.iso3,
+            flagUrl: r.correctCountry.flagUrl,
+            humanCorrect: Boolean(hRes?.isCorrect),
+            humanPoints: hRes?.pointsAwarded ?? 0,
+            humanResponseTimeMs: hRes?.responseTimeMs ?? null,
+            botCorrect: Boolean(bRes?.isCorrect),
+            botPoints: bRes?.pointsAwarded ?? 0,
+            botResponseTimeMs: bRes?.responseTimeMs ?? null,
+          };
+        });
+
+        await db.saveAiMatchResult({
+          id: match.matchId,
+          humanPlayerId: human.id,
+          botId: match.botIdentity.id,
+          botUsername: match.botIdentity.username,
+          botAvatarUrl: match.botIdentity.avatarUrl,
+          botCountryIso3: match.botIdentity.countryIso3,
+          botCountryName: match.botIdentity.countryName,
+          botFlagUrl: match.botIdentity.flagUrl,
+          botDifficulty: match.botIdentity.difficulty,
+          botPersonality: match.botIdentity.personality,
+          mode: match.mode,
+          state: finalState,
+          humanScore: s1.totalScore,
+          botScore: s2.totalScore,
+          winnerType,
+          humanAccuracy: s1.accuracyPercent,
+          botAccuracy: s2.accuracyPercent,
+          rounds: roundsSaved,
+          startedAt: match.startedAtIso,
+          completedAt: completedAtIso,
+        });
+      }
 
       const rank1 = await db.getPlayerGlobalRank(human.id);
       const playersFinal: Record<string, MatchPlayerFinalStats> = {
@@ -1238,9 +1332,9 @@ export class MatchManager {
           avgResponseTimeMs: s1.avgResponseTimeMs,
           cumulativeCorrectTimeMs: s1.cumulativeCorrectTimeMs,
           ratingBefore: human.rating,
-          ratingAfter: human.rating,
-          ratingDelta: 0,
-          tierAfter: human.tier,
+          ratingAfter: humanRatingAfter,
+          ratingDelta: humanDelta,
+          tierAfter: getEloTier(humanRatingAfter),
           leaderboardPosition: rank1,
           isAi: false,
           flagUrl: human.flagUrl,
@@ -1256,11 +1350,11 @@ export class MatchManager {
           avgResponseTimeMs: s2.avgResponseTimeMs,
           cumulativeCorrectTimeMs: s2.cumulativeCorrectTimeMs,
           ratingBefore: botP.rating,
-          ratingAfter: botP.rating,
-          ratingDelta: 0,
-          tierAfter: botP.tier,
+          ratingAfter: botRatingAfter,
+          ratingDelta: botDelta,
+          tierAfter: getEloTier(botRatingAfter),
           leaderboardPosition: null,
-          isAi: true,
+          isAi: !match.disguisedOnlineMatch,
           flagUrl: botP.flagUrl,
           countryName: botP.countryName,
         },
@@ -1270,7 +1364,7 @@ export class MatchManager {
         matchId: match.matchId,
         mode: match.mode,
         state: finalState,
-        isAiMatch: true,
+        isAiMatch: match.isAiMatch,
         isDraw,
         winnerId,
         loserId,
@@ -1282,12 +1376,15 @@ export class MatchManager {
 
       match.finalResult = payload;
       this.io.to(this.matchRoom(match.matchId)).emit('match:end', payload);
-      logger.info('ai_match.finalized', {
-        matchId: match.matchId,
-        winnerType,
-        humanScore: s1.totalScore,
-        botScore: s2.totalScore,
-      });
+      logger.info(
+        match.disguisedOnlineMatch ? 'online_match_fallback.finalized' : 'ai_match.finalized',
+        {
+          matchId: match.matchId,
+          winnerType,
+          humanScore: s1.totalScore,
+          botScore: s2.totalScore,
+        },
+      );
       return;
     }
 
@@ -1573,7 +1670,7 @@ export class MatchManager {
 
     match.rematchAccepts.add(playerId);
 
-    if (match.isAiMatch && match.botIdentity) {
+    if (match.botIdentity) {
       if (this.getActiveMatchIdForPlayer(playerId)) {
         return { ok: false, error: 'You are already in another match' };
       }
@@ -1581,6 +1678,7 @@ export class MatchManager {
         humanPlayerId: playerId,
         bot: match.botIdentity,
         mode: match.mode,
+        disguisedOnlineMatch: match.disguisedOnlineMatch,
       });
       match.nextMatchId = nextMatch.matchId;
 
@@ -1657,7 +1755,7 @@ export class MatchManager {
       matchId,
       senderId: sender.id,
       senderUsername: sender.username,
-      isAi: Boolean(sender.isAi),
+      isAi: Boolean(sender.isAi) && !match.disguisedOnlineMatch,
       emoteId: emote.id,
       sentAt: now,
     });

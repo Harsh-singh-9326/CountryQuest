@@ -21,11 +21,14 @@ export function Navbar() {
   const [panel, setPanel] = useState<'Settings' | 'Player' | 'How to play' | 'QuickPlay' | null>(
     null,
   );
+  const [confirmSwitch, setConfirmSwitch] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     setPanel(null);
+    setConfirmSwitch(false);
   }, [path]);
   useEffect(() => {
+    setConfirmSwitch(false);
     if (panel) ref.current?.showModal();
     else ref.current?.close();
   }, [panel]);
@@ -150,21 +153,50 @@ export function Navbar() {
                   </Link>
                 ))}
               </nav>
-              <button
-                className="text-rose-300"
-                onClick={async () => {
-                  if (
-                    user.isGuest &&
-                    !confirm('Switching players ends access to this guest profile. Continue?')
-                  )
-                    return;
-                  await logout();
-                  setPanel(null);
-                  router.push('/');
-                }}
-              >
-                Switch player
-              </button>
+              {user.isGuest && confirmSwitch ? (
+                <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-3 space-y-2 text-sm">
+                  <p className="text-rose-200">
+                    Switching players ends access to this guest profile. Continue?
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="mini"
+                      onClick={() => setConfirmSwitch(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="mini bg-rose-700"
+                      onClick={async () => {
+                        await logout();
+                        setConfirmSwitch(false);
+                        setPanel(null);
+                        router.push('/');
+                      }}
+                    >
+                      Yes, Switch
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="text-rose-300"
+                  onClick={async () => {
+                    if (user.isGuest) {
+                      setConfirmSwitch(true);
+                      return;
+                    }
+                    await logout();
+                    setPanel(null);
+                    router.push('/');
+                  }}
+                >
+                  Switch player
+                </button>
+              )}
             </>
           )}
           {panel === 'Settings' && (

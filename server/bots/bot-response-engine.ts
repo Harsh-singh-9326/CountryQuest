@@ -19,6 +19,11 @@ export interface BotMatchActionSink {
 
 export class BotResponseEngine {
   private activeTimers = new Map<string, Set<ReturnType<typeof setTimeout>>>();
+  private acceleratedMatches = new Set<string>();
+  private pendingActions = new Map<
+    string,
+    { timer: ReturnType<typeof setTimeout>; fireAtMs: number; callback: () => void }
+  >();
 
   private trackTimer(matchId: string, timer: ReturnType<typeof setTimeout>): void {
     let set = this.activeTimers.get(matchId);
@@ -30,6 +35,8 @@ export class BotResponseEngine {
   }
 
   clearMatchTimers(matchId: string): void {
+    this.acceleratedMatches.delete(matchId);
+    this.pendingActions.delete(matchId);
     const set = this.activeTimers.get(matchId);
     if (!set) return;
     for (const t of set) {
@@ -37,6 +44,23 @@ export class BotResponseEngine {
     }
     set.clear();
     this.activeTimers.delete(matchId);
+  }
+
+  /**
+   * When the human player locks their answer first, cap remaining bot wait so
+   * players never sit idle for 10+ seconds waiting on a round to finish.
+   */
+  accelerateRound(matchId: string): void {
+    this.acceleratedMatches.add(matchId);
+    const pending = this.pendingActions.get(matchId);
+    if (!pending) return;
+    const remainingMs = pending.fireAtMs - Date.now();
+    if (remainingMs <= 1400) return;
+    clearTimeout(pending.timer);
+    this.pendingActions.delete(matchId);
+    const shortDelay = 650 + Math.floor(Math.random() * 650);
+    const timer = setTimeout(pending.callback, shortDelay);
+    this.trackTimer(matchId, timer);
   }
 
   scheduleRoundActions(params: {
@@ -60,10 +84,13 @@ export class BotResponseEngine {
       });
       if (decision.shouldTimeout || !decision.selectedIso3) return;
       const delay = Math.min(decision.delayMs, maxRemaining);
-      const timer = setTimeout(() => {
+      const callback = () => {
+        this.pendingActions.delete(matchId);
         if (!sink.isRoundActive()) return;
         void sink.submitStandardAnswer(decision.selectedIso3!);
-      }, delay);
+      };
+      const timer = setTimeout(callback, delay);
+      this.pendingActions.set(matchId, { timer, fireAtMs: Date.now() + delay, callback });
       this.trackTimer(matchId, timer);
       return;
     }
@@ -77,10 +104,13 @@ export class BotResponseEngine {
       });
       if (decision.shouldTimeout || !decision.selectedChoiceId) return;
       const delay = Math.min(decision.delayMs, maxRemaining);
-      const timer = setTimeout(() => {
+      const callback = () => {
+        this.pendingActions.delete(matchId);
         if (!sink.isRoundActive()) return;
         void sink.submitStandardAnswer(decision.selectedChoiceId!);
-      }, delay);
+      };
+      const timer = setTimeout(callback, delay);
+      this.pendingActions.set(matchId, { timer, fireAtMs: Date.now() + delay, callback });
       this.trackTimer(matchId, timer);
       return;
     }
@@ -101,7 +131,9 @@ export class BotResponseEngine {
     const rawStep =
       diff.hangmanStepMinMs +
       Math.random() * (diff.hangmanStepMaxMs - diff.hangmanStepMinMs);
-    const stepDelay = Math.max(650, Math.round(rawStep * pers.speedMultiplier));
+    const stepDelay = this.acceleratedMatches.has(matchId)
+      ? 350 + Math.floor(Math.random() * 300)
+      : Math.max(650, Math.round(rawStep * pers.speedMultiplier));
 
     if (Date.now() + stepDelay >= roundEndsAtMs - 300) {
       return;

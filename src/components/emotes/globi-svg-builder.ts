@@ -374,6 +374,149 @@ export function getGlobiEmoteInnerSvg(emoteId: string): string {
         `
       );
 
+    case 'liberty_blaster':
+      return (
+        buildGlobiBodySvg({ hatTilt: -8, hideNormalEyes: true, hideNormalArms: true }) +
+        `
+        <!-- Star-spangled dark shades + fearless grin -->
+        <rect x="40" y="54" width="17" height="11" rx="3" fill="#1E3A8A" stroke="#0F172A" stroke-width="2"/>
+        <rect x="63" y="54" width="17" height="11" rx="3" fill="#B91C1C" stroke="#0F172A" stroke-width="2"/>
+        <line x1="57" y1="59" x2="63" y2="59" stroke="#FACC15" stroke-width="2.5"/>
+        <polygon points="48,56 49.5,59 52.5,59 50,61 51,64 48,62 45,64 46,61 43.5,59 46.5,59" fill="#FFFFFF"/>
+        <path d="M50 74 Q60 83 72 72" fill="none" stroke="#0F172A" stroke-width="2.7" stroke-linecap="round"/>
+        <!-- Left fist + Right arcade star-blaster -->
+        <path d="M31 68 C22 70, 21 77, 26 80" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="26" cy="80" r="4" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.1"/>
+        <path d="M87 68 L97 65" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+        <g class="globi-prop">
+          <rect x="93" y="55" width="19" height="9" rx="2.5" fill="#DC2626" stroke="#0F172A" stroke-width="2"/>
+          <rect x="93" y="62" width="7" height="11" rx="2" fill="#1D4ED8" stroke="#0F172A" stroke-width="2"/>
+          <polygon points="116,52 117.5,56 121,56 118,58.5 119,62 116,60 113,62 114,58.5 111,56 114.5,56" fill="#FACC15" stroke="#0F172A" stroke-width="1.2"/>
+        </g>
+        `
+      );
+
+    case 'maple_chill':
+      return (
+        buildGlobiBodySvg({ hatTilt: -4, hideNormalArms: true }) +
+        `
+        <!-- Cozy red/white winter toque band + calm half-smile -->
+        <path d="M36 41 Q60 46 84 41 L82 32 Q60 27 38 32 Z" fill="#EF4444" stroke="#0F172A" stroke-width="2.3"/>
+        <rect x="37" y="38" width="46" height="6" rx="3" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="60" cy="24" r="6" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+        <circle cx="50" cy="61" r="2.8" fill="#0F172A"/>
+        <circle cx="70" cy="61" r="2.8" fill="#0F172A"/>
+        <path d="M52 75 Q60 79 68 75" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Holding warm mug -->
+        <path d="M88 68 L96 74" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+        <g class="globi-prop">
+          <rect x="92" y="70" width="15" height="15" rx="3" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+          <path d="M107 73 C112 73, 112 82, 107 82" fill="none" stroke="#0F172A" stroke-width="2"/>
+          <path d="M97 62 Q99 66 96 68 M102 61 Q104 65 101 68" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        `
+      );
+
+    case 'tea_time_sip':
+      return (
+        buildGlobiBodySvg({ hatTilt: 0, hideNormalArms: true }) +
+        `
+        <!-- Top hat & monocle + raised pinky teacup -->
+        <rect x="44" y="13" width="32" height="22" rx="3" fill="#1E293B" stroke="#0F172A" stroke-width="2.3"/>
+        <rect x="44" y="29" width="32" height="5" fill="#F59E0B" stroke="#0F172A" stroke-width="1.6"/>
+        <ellipse cx="60" cy="36" rx="26" ry="4.5" fill="#1E293B" stroke="#0F172A" stroke-width="2.2"/>
+        <circle cx="50" cy="61" r="2.8" fill="#0F172A"/>
+        <circle cx="70" cy="61" r="2.8" fill="#0F172A"/>
+        <circle cx="70" cy="61" r="7.5" fill="none" stroke="#FACC15" stroke-width="2.2"/>
+        <line x1="77" y1="65" x2="77" y2="81" stroke="#FACC15" stroke-width="1.6"/>
+        <path d="M52 76 Q60 73 67 76" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M31 68 L24 76" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+        <g class="globi-prop">
+          <path d="M88 70 L106 70 L103 82 C101 86, 93 86, 91 82 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+          <ellipse cx="97" cy="85" rx="11" ry="2.8" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.8"/>
+        </g>
+        `
+      );
+
+    case 'samurai_focus':
+      return (
+        buildGlobiBodySvg({ hatTilt: -3, hideNormalEyes: true }) +
+        `
+        <!-- Crimson headband + glowing intense eyes -->
+        <path d="M33 48 Q60 44 87 48 L86 55 Q60 51 34 55 Z" fill="#EF4444" stroke="#0F172A" stroke-width="2"/>
+        <path d="M86 51 L101 44 M86 53 L103 55" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="41,58 56,61 43,66" fill="#FEF08A" stroke="#0F172A" stroke-width="2"/>
+        <polygon points="79,58 64,61 77,66" fill="#FEF08A" stroke="#0F172A" stroke-width="2"/>
+        <path d="M51 77 L69 77" fill="none" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M22 30 L28 40 M98 30 L92 40" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round"/>
+        `
+      );
+
+    case 'samba_party':
+      return (
+        buildGlobiBodySvg({ hatTilt: -8, hideNormalEyes: true }) +
+        `
+        <!-- Festive emerald/gold plumage + party shades + big grin -->
+        <g class="globi-prop">
+          <path d="M60 28 C50 8, 36 10, 40 28" fill="#10B981" stroke="#0F172A" stroke-width="2"/>
+          <path d="M60 28 C58 5, 65 5, 64 28" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+          <path d="M60 28 C70 8, 84 10, 80 28" fill="#3B82F6" stroke="#0F172A" stroke-width="2"/>
+        </g>
+        <polygon points="39,55 57,57 54,66 41,65" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+        <polygon points="81,55 63,57 66,66 79,65" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+        <line x1="57" y1="59" x2="63" y2="59" stroke="#0F172A" stroke-width="2.2"/>
+        <path d="M48 73 Q60 86 72 73 Z" fill="#7F1D1D" stroke="#0F172A" stroke-width="2.2"/>
+        `
+      );
+
+    case 'viking_roar':
+      return (
+        buildGlobiBodySvg({ hatTilt: 0, hideNormalEyes: true, hideNormalArms: true }) +
+        `
+        <!-- Steel helmet with curved horns + fierce roar -->
+        <path d="M35 42 C36 22, 84 22, 85 42 Z" fill="#94A3B8" stroke="#0F172A" stroke-width="2.5"/>
+        <path d="M36 35 C22 29, 19 16, 26 11 C27 20, 32 24, 39 27 Z" fill="#FEF3C7" stroke="#0F172A" stroke-width="2.2"/>
+        <path d="M84 35 C98 29, 101 16, 94 11 C93 20, 88 24, 81 27 Z" fill="#FEF3C7" stroke="#0F172A" stroke-width="2.2"/>
+        <path d="M43 56 L55 61 L43 64" fill="none" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M77 56 L65 61 L77 64" fill="none" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round"/>
+        <ellipse cx="60" cy="77" rx="9" ry="7.5" fill="#7F1D1D" stroke="#0F172A" stroke-width="2.4"/>
+        <path d="M31 63 L21 50 M89 63 L99 50" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="20" cy="48" r="4.5" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+        <circle cx="100" cy="48" r="4.5" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+        `
+      );
+
+    case 'pyramid_mystic':
+      return (
+        buildGlobiBodySvg({ hatTilt: 0, hideNormalEyes: true }) +
+        `
+        <!-- Golden crown headdress + glowing cyan eyes -->
+        <polygon points="36,41 44,18 60,29 76,18 84,41" fill="#FACC15" stroke="#0F172A" stroke-width="2.3" stroke-linejoin="round"/>
+        <circle cx="60" cy="31" r="4" fill="#38BDF8" stroke="#0F172A" stroke-width="1.8"/>
+        <ellipse cx="50" cy="61" rx="6" ry="4.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/>
+        <ellipse cx="70" cy="61" rx="6" ry="4.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/>
+        <path d="M51 75 Q60 79 69 75" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+        `
+      );
+
+    case 'spartan_clutch':
+      return (
+        buildGlobiBodySvg({ hatTilt: 0, hideNormalArms: true }) +
+        `
+        <!-- Crimson crest helmet + golden shield + lightning -->
+        <path d="M40 24 C45 7, 75 7, 80 24 Z" fill="#DC2626" stroke="#0F172A" stroke-width="2.2"/>
+        <path d="M35 42 C36 22, 84 22, 85 42 Z" fill="#F59E0B" stroke="#0F172A" stroke-width="2.4"/>
+        <circle cx="50" cy="61" r="3" fill="#0F172A"/>
+        <circle cx="70" cy="61" r="3" fill="#0F172A"/>
+        <path d="M50 75 Q60 80 70 74" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"/>
+        <g class="globi-prop">
+          <circle cx="24" cy="72" r="12" fill="#FACC15" stroke="#0F172A" stroke-width="2.3"/>
+          <circle cx="24" cy="72" r="5" fill="#DC2626" stroke="#0F172A" stroke-width="1.6"/>
+          <polygon points="99,45 92,62 99,62 94,77 109,57 102,57" fill="#38BDF8" stroke="#0F172A" stroke-width="1.8"/>
+        </g>
+        `
+      );
+
     case 'good_game':
     default:
       return (

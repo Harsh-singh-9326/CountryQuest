@@ -52,6 +52,7 @@ export interface ActiveMatch {
   mode: GameMode;
   state: MatchState;
   isAiMatch: boolean;
+  disguisedOnlineMatch: boolean;
   botIdentity: BotIdentity | null;
   startedAtIso: string | null;
   players: [PlayerSummary, PlayerSummary];
@@ -82,6 +83,7 @@ export function newMatch(
   p1: PlayerSummary,
   p2: PlayerSummary,
   bot: BotIdentity | null = null,
+  disguisedOnlineMatch = false,
 ): ActiveMatch {
   const selectedCountries = pickChallengeCountries(mode, MATCH_ROUNDS_COUNT);
   const rounds: InternalRound[] = selectedCountries.map((country, idx) => ({
@@ -101,7 +103,8 @@ export function newMatch(
     matchId,
     mode,
     state: 'WAITING',
-    isAiMatch: Boolean(bot),
+    isAiMatch: Boolean(bot) && !disguisedOnlineMatch,
+    disguisedOnlineMatch,
     botIdentity: bot,
     startedAtIso: null,
     players: [

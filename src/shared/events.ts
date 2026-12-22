@@ -138,6 +138,7 @@ export interface ScoreUpdateEvent {
   scores: Record<string, number>;
   submittedPlayerIds: string[];
   completedPlayerIds?: string[];
+  roundEndsAt?: number;
 }
 
 export interface PlayerDisconnectEvent {

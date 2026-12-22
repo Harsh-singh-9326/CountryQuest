@@ -1189,4 +1189,80 @@ export class PostgresAdapter implements DatabaseRepository {
       highestScore: row.highest_score,
     };
   }
+
+  async getPlayerCount(): Promise<number> {
+    const res = await this.pool.query('SELECT COUNT(*)::int AS cnt FROM public.profiles');
+    return res.rows[0]?.cnt ?? 0;
+  }
+
+  async applyDisguisedOnlineMatchStats(input: {
+    humanPlayerId: string;
+    mode: GameMode;
+    humanScore: number;
+    didWin: boolean;
+    isDraw: boolean;
+    ratingAfter: number;
+    ratingDelta: number;
+  }): Promise<void> {
+    const { weekKey, monthKey } = getUtcPeriodKeys();
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const rRes = await client.query(
+        'SELECT rating FROM public.player_ratings WHERE player_id = $1 FOR UPDATE',
+        [input.humanPlayerId],
+      );
+      const rBefore = rRes.rows[0]?.rating;
+      if (typeof rBefore === 'number') {
+        await client.query(
+          `UPDATE public.player_ratings
+           SET rating = $1,
+               weekly_score = CASE WHEN weekly_period_key = $2 THEN weekly_score + $3 ELSE $3 END,
+               monthly_score = CASE WHEN monthly_period_key = $4 THEN monthly_score + $3 ELSE $3 END,
+               weekly_period_key = $2,
+               monthly_period_key = $4,
+               updated_at = NOW()
+           WHERE player_id = $5`,
+          [input.ratingAfter, weekKey, input.humanScore, monthKey, input.humanPlayerId],
+        );
+
+        await client.query(
+          'INSERT INTO public.rating_history (player_id, match_id, rating_before, rating_after, delta) VALUES ($1, NULL, $2, $3, $4)',
+          [input.humanPlayerId, rBefore, input.ratingAfter, input.ratingDelta],
+        );
+
+        await client.query(
+          `UPDATE public.player_stats
+           SET total_matches = total_matches + 1,
+               wins = wins + $1,
+               losses = losses + $2,
+               draws = draws + $3,
+               highest_score = GREATEST(highest_score, $4),
+               current_win_streak = CASE WHEN $1 = 1 THEN current_win_streak + 1 ELSE 0 END,
+               best_win_streak = GREATEST(best_win_streak, CASE WHEN $1 = 1 THEN current_win_streak + 1 ELSE best_win_streak END),
+               flag_roulette_matches = flag_roulette_matches + $5,
+               country_hangman_matches = country_hangman_matches + $6,
+               border_battle_matches = border_battle_matches + $7,
+               updated_at = NOW()
+           WHERE player_id = $8`,
+          [
+            !input.isDraw && input.didWin ? 1 : 0,
+            !input.isDraw && !input.didWin ? 1 : 0,
+            input.isDraw ? 1 : 0,
+            input.humanScore,
+            input.mode === 'FLAG_ROULETTE' ? 1 : 0,
+            input.mode === 'COUNTRY_HANGMAN' ? 1 : 0,
+            input.mode === 'BORDER_BATTLE' ? 1 : 0,
+            input.humanPlayerId,
+          ],
+        );
+      }
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
 }

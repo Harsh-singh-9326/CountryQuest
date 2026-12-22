@@ -16,7 +16,7 @@ function Clock({ match }: { match: ActiveMatchSnapshot }) {
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(timer);
-  }, [live]);
+  }, [live, round?.roundId]);
   const ms = live && round ? Math.max(0, round.endsAt - now) : 0;
   const seconds = Math.ceil(ms / 1000);
   useEffect(() => {
@@ -53,16 +53,38 @@ function Emotes({ matchId }: { matchId: string }) {
     const timer = setTimeout(() => setCool(cool - 1), 1000);
     return () => clearTimeout(timer);
   }, [cool]);
+
+  async function fire(id: string) {
+    setOpen(false);
+    const res = await sendEmote(matchId, id);
+    setCool(res.ok ? 3 : Math.ceil((res.retryAfterMs || 0) / 1000));
+  }
+
   return (
-    <div className="relative">
+    <div className="relative flex items-center gap-1.5">
+      <div className="hidden sm:flex items-center gap-1">
+        {equippedEmotes.slice(0, 4).map((id) => (
+          <button
+            key={id}
+            type="button"
+            title={getEmoteById(id)?.name}
+            disabled={cool > 0}
+            onClick={() => void fire(id)}
+            className="rounded-lg border border-[#41467e] bg-[#121742] p-0.5 hover:border-amber-300 transition-transform active:scale-95"
+          >
+            <GlobiEmote emoteId={id} size={28} animate={false} />
+          </button>
+        ))}
+      </div>
       <button
-        className="flex items-center gap-1"
+        type="button"
+        className="flex items-center gap-1 rounded-lg bg-[#272f75] px-2.5 py-1 font-bold text-amber-300 hover:bg-[#343e96]"
         aria-expanded={open}
         aria-label="Open emote picker"
         onClick={() => setOpen(!open)}
       >
-        <Smile />
-        {cool || 'Emotes'}
+        <Smile size={18} />
+        {cool ? `${cool}s` : 'Emotes'}
       </button>
       {open && (
         <div className="reactions">
@@ -70,19 +92,21 @@ function Emotes({ matchId }: { matchId: string }) {
             {equippedEmotes.map((id) => (
               <button
                 key={id}
+                type="button"
                 title={getEmoteById(id)?.name}
                 disabled={cool > 0}
-                onClick={async () => {
-                  setOpen(false);
-                  const res = await sendEmote(matchId, id);
-                  setCool(res.ok ? 3 : Math.ceil((res.retryAfterMs || 0) / 1000));
-                }}
+                onClick={() => void fire(id)}
+                className="flex flex-col items-center rounded-lg p-1 hover:bg-white/10"
               >
-                <GlobiEmote emoteId={id} size={52} />
+                <GlobiEmote emoteId={id} size={56} />
               </button>
             ))}
           </div>
-          <button onClick={() => setMuteEmotes(!muteEmotes)}>
+          <button
+            type="button"
+            className="mt-2 w-full rounded bg-[#121742] py-1 text-xs text-slate-300"
+            onClick={() => setMuteEmotes(!muteEmotes)}
+          >
             {muteEmotes ? 'Unmute' : 'Mute'} opponent emotes
           </button>
         </div>
@@ -90,6 +114,7 @@ function Emotes({ matchId }: { matchId: string }) {
     </div>
   );
 }
+
 export function MatchHud({
   match,
   me,
@@ -102,16 +127,13 @@ export function MatchHud({
   onLeave: () => void;
 }) {
   const { activeEmotesByPlayer } = useSocket();
-  function score(p: PlayerSummary) {
+  function score(p: PlayerSummary, alignRight: boolean) {
     const emote = activeEmotesByPlayer[p.id];
+    const emoteDef = emote ? getEmoteById(emote.emoteId) : null;
     return (
-      <div className="player">
+      <div className="player relative">
         <div className="portrait">
-          {emote ? (
-            <GlobiEmote emoteId={emote.emoteId} size={52} />
-          ) : (
-            <img src={p.avatarUrl} alt="" />
-          )}
+          <img src={p.avatarUrl} alt="" />
         </div>
         <div className="min-w-0">
           <div className="truncate">
@@ -124,6 +146,16 @@ export function MatchHud({
             <Lock className="inline ml-2 text-emerald-300" size={16} aria-label="Locked" />
           )}
         </div>
+        {emote && (
+          <div
+            className={`emote-bubble ${alignRight ? 'right-0' : 'left-0'}`}
+            role="status"
+            aria-label={`${p.username} reacted ${emoteDef?.name ?? emote.emoteId}`}
+          >
+            <GlobiEmote emoteId={emote.emoteId} size={84} />
+            <span>{emoteDef?.name ?? emote.emoteId}</span>
+          </div>
+        )}
       </div>
     );
   }
@@ -132,15 +164,17 @@ export function MatchHud({
       <div className="toolbar">
         <Emotes matchId={match.matchId} />
         <strong>{GAME_MODE_META[match.mode].label}</strong>
-        <button onClick={onLeave}>Forfeit</button>
+        <button type="button" onClick={onLeave} className="text-rose-300 font-bold hover:text-rose-200">
+          Forfeit
+        </button>
       </div>
       <div className="scores">
-        {score(me)}
+        {score(me, false)}
         <Clock match={match} />
-        {score(other)}
+        {score(other, true)}
       </div>
       {match.opponentDisconnected && (
-        <p className="text-center text-amber-200">
+        <p className="text-center text-amber-200 pb-2 text-xs sm:text-sm font-bold">
           Opponent disconnected · 15s to reconnect · Clock continues
         </p>
       )}

@@ -11,7 +11,7 @@ import {
   type ServerBorderChoice,
 } from '../../../../server/geo/country-store.js';
 import {
-  buildHangmanPattern,
+  createInitialHangmanBoard,
   isCountryNameMatch,
 } from '../../../../src/shared/country-matching.js';
 import { calculateSpeedBonus } from '../../../../src/shared/scoring.js';
@@ -84,11 +84,15 @@ export async function GET(request: Request) {
       flagUrl: challengeFlag(country.flagUrl),
     };
   } else if (challenge.mode === 'COUNTRY_HANGMAN') {
-    const { pattern, wordLengths } = buildHangmanPattern(country.name);
+    const board = createInitialHangmanBoard(country.name, dateKey);
+    const wordLengths = country.name
+      .split(' ')
+      .map((w) => w.replace(/[^A-Za-z]/g, '').length)
+      .filter((len) => len > 0);
     challengePayload = {
       mode: 'COUNTRY_HANGMAN',
       region: country.subregion || country.region,
-      pattern: pattern.map((ch, i) => (i === 0 ? country.name[0] : ch)),
+      pattern: board.maskedCharacters,
       wordLengths,
     };
   } else {

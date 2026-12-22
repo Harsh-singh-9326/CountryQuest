@@ -13,16 +13,20 @@ export function buildMatchShareText(params: {
   myScore: number;
   opponentScore: number;
   opponentName: string;
+  opponentCountry?: string;
   isAiMatch?: boolean;
   isDraw: boolean;
   didWin: boolean;
   accuracyPercent: number;
   ratingAfter?: number;
   ratingDelta?: number;
+  leaderboardRank?: number | null;
 }): string {
   const modeName = GAME_MODE_META[params.mode].label;
-  const outcome = params.isDraw ? 'Drew' : params.didWin ? 'Won' : 'Battled';
-  const vsTag = params.isAiMatch ? `${params.opponentName} (AI)` : params.opponentName;
+  const status = params.isDraw ? 'DRAW' : params.didWin ? 'WIN' : 'LOSS';
+  const countryTag = params.opponentCountry ? ` (${params.opponentCountry})` : '';
+  const aiTag = params.isAiMatch ? ' [AI]' : '';
+  const rankSnippet = params.leaderboardRank ? ` | Rank #${params.leaderboardRank}` : '';
 
   const eloSnippet =
     !params.isAiMatch && params.ratingAfter !== undefined
@@ -32,8 +36,8 @@ export function buildMatchShareText(params: {
       : '';
 
   const base =
-    `${outcome} ${params.myScore}-${params.opponentScore} vs ${vsTag} in Country Clash (${modeName})! ` +
-    `${params.accuracyPercent}% accuracy${eloSnippet}. #CountryClash`;
+    `[${status}] ${params.myScore}-${params.opponentScore} vs ${params.opponentName}${countryTag}${aiTag} ` +
+    `in Country Clash (${modeName})! ${params.accuracyPercent}% accuracy${rankSnippet}${eloSnippet} #CountryClash`;
 
   return truncateToLimit(base, X_CHAR_LIMIT);
 }
@@ -61,15 +65,19 @@ export function buildProfileShareText(params: {
   wins: number;
   losses: number;
   winPercentage: number;
+  globalRank?: number | null;
 }): string {
+  const rankTag = params.globalRank ? `Rank #${params.globalRank} • ` : '';
   const text =
-    `${params.username} on Country Clash: ${params.rating} Elo (${params.tier}) • ` +
+    `${params.username} on Country Clash: ${rankTag}${params.rating} Elo (${params.tier}) • ` +
     `${params.wins}W-${params.losses}L (${params.winPercentage}% win rate). #CountryClash`;
   return truncateToLimit(text, X_CHAR_LIMIT);
 }
 
 export function buildXIntentUrl(text: string, url?: string): string {
-  const safeText = truncateToLimit(text, X_CHAR_LIMIT);
+  // Reserve 25 chars for X's t.co shortened link when a URL is attached
+  const maxTextLen = url ? X_CHAR_LIMIT - 25 : X_CHAR_LIMIT;
+  const safeText = truncateToLimit(text, maxTextLen);
   const params = new URLSearchParams({ text: safeText });
   if (url) params.set('url', url);
   return `https://twitter.com/intent/tweet?${params.toString()}`;

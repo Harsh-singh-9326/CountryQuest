@@ -49,12 +49,89 @@ export function buildHangmanPattern(countryName: string): {
   return { pattern, wordLengths };
 }
 
-export function createInitialHangmanBoard(countryName: string): HangmanBoardState {
+export function selectProportionalStarterLetters(
+  countryName: string,
+  seed?: string,
+): string[] {
+  const letters = Array.from(countryName)
+    .filter((ch) => /[A-Za-z]/.test(ch))
+    .map((ch) => ch.toUpperCase());
+  const totalLetters = letters.length;
+  const uniqueLetters = Array.from(new Set(letters));
+
+  if (totalLetters <= 2 || uniqueLetters.length <= 1) {
+    return [];
+  }
+
+  let targetCount = 1;
+  if (totalLetters >= 15) {
+    targetCount = Math.min(5, Math.max(3, Math.floor(uniqueLetters.length * 0.28)));
+  } else if (totalLetters >= 10) {
+    targetCount = Math.min(3, Math.max(2, Math.floor(uniqueLetters.length * 0.25)));
+  } else if (totalLetters >= 6) {
+    targetCount = uniqueLetters.length >= 4 ? 2 : 1;
+  }
+
+  // Always leave at least 2 unique letters unrevealed and > 50% of slots hidden
+  targetCount = Math.min(targetCount, Math.max(1, uniqueLetters.length - 2));
+
+  // Deterministic ordering from seed + countryName so both players see identical clues
+  const key = `${seed ?? ''}:${countryName.toUpperCase()}`;
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const rotated = [...uniqueLetters];
+  for (let i = rotated.length - 1; i > 0; i--) {
+    h ^= h << 13;
+    h ^= h >>> 17;
+    h ^= h << 5;
+    const j = (h >>> 0) % (i + 1);
+    [rotated[i], rotated[j]] = [rotated[j], rotated[i]];
+  }
+
+  const chosen: string[] = [];
+  let revealedPositions = 0;
+  for (const ch of rotated) {
+    if (chosen.length >= targetCount) break;
+    const occurrences = letters.filter((x) => x === ch).length;
+    if (totalLetters - (revealedPositions + occurrences) < Math.max(2, Math.ceil(totalLetters * 0.5))) {
+      continue;
+    }
+    chosen.push(ch);
+    revealedPositions += occurrences;
+  }
+
+  if (chosen.length === 0) {
+    // Fallback: reveal the least frequent letter so at least 1 clue is always shown
+    const sortedByFreq = [...uniqueLetters].sort(
+      (a, b) =>
+        letters.filter((x) => x === a).length - letters.filter((x) => x === b).length,
+    );
+    chosen.push(sortedByFreq[0]);
+  }
+
+  return chosen;
+}
+
+export function createInitialHangmanBoard(
+  countryName: string,
+  revealSeed?: string,
+): HangmanBoardState {
   const { pattern } = buildHangmanPattern(countryName);
+  const starterLetters = selectProportionalStarterLetters(countryName, revealSeed);
+  const starterSet = new Set(starterLetters);
+  const chars = Array.from(countryName);
+  const masked = pattern.map((ch, idx) => {
+    const upper = chars[idx]?.toUpperCase();
+    return upper && starterSet.has(upper) ? upper : ch;
+  });
+
   return {
-    maskedCharacters: pattern,
-    guessedLetters: [],
-    correctLetters: [],
+    maskedCharacters: masked,
+    guessedLetters: [...starterLetters],
+    correctLetters: [...starterLetters],
     incorrectLetters: [],
     completed: false,
     solvedByFullName: false,

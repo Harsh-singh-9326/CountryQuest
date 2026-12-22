@@ -3,9 +3,11 @@
 import { Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { buildProfileShareText } from '../../shared/share';
 import type { LeaderboardEntry } from '../../shared/types';
 import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
+import { ShareOnXButton } from '../ui/ShareOnXButton';
 import { TierBadge } from '../ui/TierBadge';
 
 type LeaderboardPeriod = 'global' | 'weekly' | 'monthly' | 'friends';
@@ -55,11 +57,29 @@ export function LeaderboardView({
         </div>
 
         {user && personalRank && (
-          <div className="rounded-xl border border-[#25334F] bg-[#11192B] px-4 py-2.5 text-sm">
-            <span className="text-slate-400">Your Global Rank: </span>
-            <span className="font-mono font-bold text-blue-300">#{personalRank}</span>
-            <span className="mx-2 text-slate-600">•</span>
-            <span className="font-mono text-slate-200">{user.rating} Elo</span>
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#25334F] bg-[#11192B] px-4 py-2.5 text-sm">
+            <div>
+              <span className="text-slate-400">Your Global Rank: </span>
+              <span className="font-mono font-bold text-blue-300">#{personalRank}</span>
+              <span className="mx-2 text-slate-600">•</span>
+              <span className="font-mono text-slate-200">{user.rating} Elo</span>
+            </div>
+            <ShareOnXButton
+              compact
+              label="Share Rank on X"
+              text={buildProfileShareText({
+                username: user.username,
+                rating: user.rating,
+                tier: user.tier,
+                wins: user.wins,
+                losses: user.losses,
+                winPercentage:
+                  user.wins + user.losses + user.draws > 0
+                    ? Math.round((user.wins / (user.wins + user.losses + user.draws)) * 1000) / 10
+                    : 0,
+                globalRank: personalRank,
+              })}
+            />
           </div>
         )}
       </div>

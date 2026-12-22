@@ -230,6 +230,8 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         completedRounds: [],
         finalResult: null,
       });
+      // Players already committed by picking Play Online or Start Battle — auto-ready immediately.
+      socket.emit('match:ready', { matchId: payload.matchId, ready: true }, () => {});
       router.push(`/match/${payload.matchId}`);
     });
 
@@ -312,6 +314,10 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           scores: payload.scores,
           submittedPlayerIds: payload.submittedPlayerIds,
+          round:
+            prev.round && payload.roundEndsAt && prev.round.roundId === payload.roundId
+              ? { ...prev.round, endsAt: payload.roundEndsAt }
+              : prev.round,
         };
       });
     });

@@ -39,14 +39,14 @@ export function ShareOnXButton({
         href={intentUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex items-center gap-2 rounded-lg border border-slate-600/60 bg-black px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-zinc-900 transition-colors ${
+        className={`inline-flex items-center gap-2 rounded-lg border border-sky-300/60 bg-sky-400 px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-950 shadow-md hover:bg-sky-300 transition-colors ${
           compact ? 'px-3 py-1.5 text-xs' : ''
         }`}
         title={`Post to X (${text.length}/${X_CHAR_LIMIT} chars)`}
       >
-        <Share2 className="h-3.5 w-3.5" />
+        <Share2 className="h-4 w-4 shrink-0" />
         <span>{label}</span>
-        <span className="font-mono text-[10px] text-slate-400">
+        <span className="font-mono text-[10px] text-slate-800">
           {text.length}/{X_CHAR_LIMIT}
         </span>
       </a>

@@ -6,11 +6,12 @@ import { useRouter } from 'next/navigation';
 import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useSocket } from '../../components/providers/SocketProvider';
+import { LivePlayersBadge } from '../../components/ui/LivePlayersBadge';
 import { TierBadge } from '../../components/ui/TierBadge';
 
 export default function PlayOnlinePage() {
   const { user, loading } = useAuth();
-  const { connectionStatus, activeMatch } = useSocket();
+  const { connectionStatus, activeMatch, leaveMatch } = useSocket();
   const router = useRouter();
 
   if (loading) {
@@ -26,6 +27,9 @@ export default function PlayOnlinePage() {
           <Swords className="mx-auto h-10 w-10 text-blue-400" />
           <h1 className="text-2xl font-bold text-white">Play Online — 1v1 Arena</h1>
           <p className="text-sm text-slate-400">Face another player in five timed rounds.</p>
+          <div className="pt-1">
+            <LivePlayersBadge />
+          </div>
         </div>
         <QuickPlayCard ctaLabel="Continue" />
       </div>
@@ -38,16 +42,26 @@ export default function PlayOnlinePage() {
         activeMatch.state !== 'MATCH_COMPLETED' &&
         activeMatch.state !== 'ABANDONED' &&
         activeMatch.state !== 'CANCELLED' && (
-          <div className="flex items-center justify-between rounded-xl border border-blue-500/40 bg-blue-950/30 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-blue-500/40 bg-blue-950/30 p-4">
             <div className="text-sm text-blue-200">
-              You have an active match in progress ({activeMatch.state}).
+              You have an active match in progress ({activeMatch.state}). Resume or forfeit it to
+              start a new match.
             </div>
-            <Link
-              href={`/match/${activeMatch.matchId}`}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
-            >
-              Rejoin Match
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                href={`/match/${activeMatch.matchId}`}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+              >
+                Resume Match
+              </Link>
+              <button
+                type="button"
+                onClick={() => void leaveMatch(activeMatch.matchId)}
+                className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600"
+              >
+                Forfeit
+              </button>
+            </div>
           </div>
         )}
 

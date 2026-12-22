@@ -2,10 +2,13 @@ import type { EloTier, GameMode } from './types.js';
 
 export const MATCH_ROUNDS_COUNT = 5;
 export const ROUND_DURATION_MS = 20_000;
-export const ROUND_INTERMISSION_MS = 3_500;
+export const ROUND_INTERMISSION_MS = 1_100;
+export const EARLY_ROUND_INTERMISSION_MS = 750;
 export const READY_TIMEOUT_MS = 30_000;
-export const COUNTDOWN_DURATION_MS = 3_000;
+export const COUNTDOWN_DURATION_MS = 2_200;
+export const FIRST_SUBMIT_REMAINING_CAP_MS = 5_000;
 export const RECONNECT_GRACE_MS = 15_000;
+export const PLAY_ONLINE_BOT_FALLBACK_MS = 7_000;
 
 export const STARTING_ELO_RATING = 1000;
 export const ELO_K_FACTOR = 32;

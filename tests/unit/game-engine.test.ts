@@ -129,28 +129,42 @@ describe('Country Hangman & Name Matching', () => {
     expect(spacePat.wordLengths).toEqual([3, 7]);
   });
 
-  it('awards +10 per unique correct letter, reveals all occurrences, and rejects repeats', () => {
-    let board = createInitialHangmanBoard('Canada');
-    const g1 = applyHangmanLetterGuess('Canada', board, 'a');
-    expect(g1.accepted).toBe(true);
-    expect(g1.isCorrect).toBe(true);
-    expect(g1.newlyRevealedCount).toBe(3);
-    expect(g1.pointsAwarded).toBe(10); // Unique letter, not 30!
-    expect(g1.board.maskedCharacters.join('')).toBe('_A_A_A');
+  it('reveals proportional starter letters by country name length and awards +10 per remaining unique letter', () => {
+    const shortBoard = createInitialHangmanBoard('Peru', 'seed-1');
+    expect(shortBoard.correctLetters).toHaveLength(1);
+    expect(shortBoard.pointsEarned).toBe(0);
+    expect(shortBoard.completed).toBe(false);
 
-    const repeat = applyHangmanLetterGuess('Canada', g1.board, 'A');
+    const longBoard = createInitialHangmanBoard('United Arab Emirates', 'seed-1');
+    expect(longBoard.correctLetters.length).toBeGreaterThanOrEqual(3);
+    expect(longBoard.correctLetters.length).toBeGreaterThan(shortBoard.correctLetters.length);
+    expect(longBoard.maskedCharacters.filter((c) => c === '_').length).toBeGreaterThanOrEqual(9);
+
+    let board = createInitialHangmanBoard('Canada', 'test-seed');
+    expect(board.pointsEarned).toBe(0);
+    expect(board.correctLetters.length).toBeGreaterThanOrEqual(1);
+
+    const repeat = applyHangmanLetterGuess('Canada', board, board.correctLetters[0]);
     expect(repeat.accepted).toBe(false);
 
-    const miss = applyHangmanLetterGuess('Canada', g1.board, 'z');
+    const miss = applyHangmanLetterGuess('Canada', board, 'z');
     expect(miss.accepted).toBe(true);
     expect(miss.isCorrect).toBe(false);
     expect(miss.pointsAwarded).toBe(0);
+    board = miss.board;
 
-    board = applyHangmanLetterGuess('Canada', miss.board, 'c').board;
-    board = applyHangmanLetterGuess('Canada', board, 'n').board;
-    const fin = applyHangmanLetterGuess('Canada', board, 'd');
-    expect(fin.completedWord).toBe(true);
-    expect(fin.board.completed).toBe(true);
+    const remainingLetters = ['C', 'A', 'N', 'D'].filter(
+      (ch) => !board.guessedLetters.includes(ch),
+    );
+    expect(remainingLetters.length).toBeGreaterThan(0);
+    for (const ch of remainingLetters) {
+      const outcome = applyHangmanLetterGuess('Canada', board, ch);
+      expect(outcome.accepted).toBe(true);
+      expect(outcome.isCorrect).toBe(true);
+      expect(outcome.pointsAwarded).toBe(10);
+      board = outcome.board;
+    }
+    expect(board.completed).toBe(true);
   });
 
   it('matches country names with diacritics and accepted aliases', () => {
@@ -180,7 +194,7 @@ describe('Elo Rating & Match State Machine', () => {
     expect(getEloTier(1950)).toBe('Champion');
   });
 
-  it('computes symmetric Elo deltas', () => {
+  it('computes symmetric Elo deltas, upsets, draws, and enforces 100 Elo floor', () => {
     const res = calculateEloUpdate({
       ratingA: 1000,
       ratingB: 1000,
@@ -190,6 +204,29 @@ describe('Elo Rating & Match State Machine', () => {
     expect(res.playerBDelta).toBe(-16);
     expect(res.playerARatingAfter).toBe(1016);
     expect(res.playerBRatingAfter).toBe(984);
+
+    const upset = calculateEloUpdate({
+      ratingA: 900,
+      ratingB: 1300,
+      outcomeForA: 1,
+    });
+    expect(upset.playerADelta).toBeGreaterThan(25);
+    expect(upset.playerBDelta).toBe(-upset.playerADelta);
+
+    const draw = calculateEloUpdate({
+      ratingA: 1200,
+      ratingB: 1000,
+      outcomeForA: 0.5,
+    });
+    expect(draw.playerADelta).toBeLessThan(0);
+    expect(draw.playerBDelta).toBe(-draw.playerADelta);
+
+    const floored = calculateEloUpdate({
+      ratingA: 105,
+      ratingB: 105,
+      outcomeForA: 0,
+    });
+    expect(floored.playerARatingAfter).toBe(100);
   });
 
   it('enforces valid match state transitions', () => {

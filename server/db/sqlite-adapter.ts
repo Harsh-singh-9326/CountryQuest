@@ -1978,4 +1978,90 @@ export class SqliteAdapter implements DatabaseRepository {
       highestScore: row.highest_score,
     };
   }
+
+  async getPlayerCount(): Promise<number> {
+    const row = this.db.prepare('SELECT COUNT(*) AS cnt FROM profiles').get() as { cnt: number };
+    return row?.cnt ?? 0;
+  }
+
+  async applyDisguisedOnlineMatchStats(input: {
+    humanPlayerId: string;
+    mode: GameMode;
+    humanScore: number;
+    didWin: boolean;
+    isDraw: boolean;
+    ratingAfter: number;
+    ratingDelta: number;
+  }): Promise<void> {
+    const now = new Date().toISOString();
+    const { weekKey, monthKey } = getUtcPeriodKeys();
+    this.db.exec('BEGIN IMMEDIATE;');
+    try {
+      const rRow = this.db
+        .prepare(
+          'SELECT rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key FROM player_ratings WHERE player_id = ?',
+        )
+        .get(input.humanPlayerId) as
+        | {
+            rating: number;
+            weekly_score: number;
+            monthly_score: number;
+            weekly_period_key: string;
+            monthly_period_key: string;
+          }
+        | undefined;
+
+      if (rRow) {
+        this.db
+          .prepare(
+            `
+            UPDATE player_ratings
+            SET rating = ?, weekly_score = ?, monthly_score = ?,
+                weekly_period_key = ?, monthly_period_key = ?, updated_at = ?
+            WHERE player_id = ?
+          `,
+          )
+          .run(
+            input.ratingAfter,
+            (rRow.weekly_period_key === weekKey ? rRow.weekly_score : 0) + input.humanScore,
+            (rRow.monthly_period_key === monthKey ? rRow.monthly_score : 0) + input.humanScore,
+            weekKey,
+            monthKey,
+            now,
+            input.humanPlayerId,
+          );
+
+        this.db
+          .prepare(
+            'INSERT INTO rating_history (id, player_id, match_id, rating_before, rating_after, delta, created_at) VALUES (?, ?, NULL, ?, ?, ?, ?)',
+          )
+          .run(
+            crypto.randomUUID(),
+            input.humanPlayerId,
+            rRow.rating,
+            input.ratingAfter,
+            input.ratingDelta,
+            now,
+          );
+
+        const winnerId = input.isDraw
+          ? null
+          : input.didWin
+            ? input.humanPlayerId
+            : '__bot_opponent__';
+        this.updatePlayerStatsInTx(
+          input.humanPlayerId,
+          input.mode,
+          input.humanScore,
+          winnerId,
+          input.isDraw,
+          now,
+        );
+      }
+      this.db.exec('COMMIT;');
+    } catch (err) {
+      this.db.exec('ROLLBACK;');
+      throw err;
+    }
+  }
 }

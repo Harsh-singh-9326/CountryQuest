@@ -1,7 +1,12 @@
+import crypto from 'node:crypto';
 import http from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
-import { MATCHMAKING_TICK_MS } from '../src/shared/constants.js';
+import {
+  GAME_MODES,
+  MATCHMAKING_TICK_MS,
+  PLAY_ONLINE_BOT_FALLBACK_MS,
+} from '../src/shared/constants.js';
 import {
   AnswerSubmitSchema,
   CreateAiMatchSchema,
@@ -22,6 +27,7 @@ import {
   type SessionUser,
 } from './auth/session.js';
 import { BotMatchService } from './bots/bot-match-service.js';
+import { generateRandomBotIdentity } from './bots/bot-identities.js';
 import { getConfig } from './config.js';
 import { getDb } from './db/index.js';
 import { MatchManager } from './game/match-manager.js';
@@ -61,6 +67,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
           service: 'country-clash-game-server',
           db: dbOk ? 'ok' : 'error',
           redis: redisClients ? 'connected' : 'standalone',
+          connectedUsers: io.engine.clientsCount,
           queueSize: queue.size,
           activeMatches: matchManager.getActiveMatchCount(),
           timestamp: new Date().toISOString(),
@@ -393,14 +400,47 @@ export async function createGameServer(): Promise<GameServerRuntime> {
         }
       }
 
-      // Broadcast live queue status to waiting players (never simulating opponents!)
+      // If no real opponent is found within PLAY_ONLINE_BOT_FALLBACK_MS, match with an
+      // automated challenger acting seamlessly as a live online player.
+      for (const entry of queue.getAll()) {
+        if (now - entry.joinedAt < PLAY_ONLINE_BOT_FALLBACK_MS) continue;
+        if (matchManager.getActiveMatchIdForPlayer(entry.playerId)) {
+          queue.remove(entry.playerId);
+          continue;
+        }
+        queue.remove(entry.playerId);
+        const difficulty =
+          entry.rating >= 1450
+            ? 'hard'
+            : entry.rating >= 1150
+              ? 'medium'
+              : entry.rating >= 950
+                ? 'medium'
+                : 'easy';
+        const bot = generateRandomBotIdentity({
+          difficulty,
+          useProceduralName: true,
+          countrySelectionMode: 'random',
+        });
+        const mode = GAME_MODES[crypto.randomInt(0, GAME_MODES.length)];
+        try {
+          await matchManager.createDisguisedOnlineMatch({
+            humanPlayerId: entry.playerId,
+            bot,
+            mode,
+          });
+        } catch (err) {
+          logger.error('matchmaking.online_fallback_failed', {
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+
+      // Broadcast live queue status to remaining waiting players
       for (const entry of queue.getAll()) {
         const waitTimeMs = now - entry.joinedAt;
         const currentRatingRange = MatchmakingQueue.computeAllowedRange(waitTimeMs);
-        const statusText =
-          waitTimeMs >= 20_000
-            ? `Expanding search (±${currentRatingRange} Elo) — waiting for a real player...`
-            : `Searching within ±${currentRatingRange} Elo...`;
+        const statusText = `Searching within ±${currentRatingRange} Elo...`;
 
         io.to(`user:${entry.playerId}`).emit('queue:status', {
           inQueue: true,

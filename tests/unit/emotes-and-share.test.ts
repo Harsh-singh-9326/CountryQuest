@@ -20,9 +20,9 @@ import {
 } from '../../src/shared/share.js';
 
 describe('Globi Original Emotes & Deck Validation', () => {
-  it('provides 16 unlocked launch emotes with valid static fallback SVGs and zero text watermarks', () => {
+  it('provides 24 unlocked launch emotes with valid static fallback SVGs and zero text watermarks', () => {
     const launch = getUnlockedLaunchEmotes();
-    expect(launch).toHaveLength(16);
+    expect(launch).toHaveLength(24);
     expect(new Set(EMOTE_CATALOG.map((e) => e.id)).size).toBe(EMOTE_CATALOG.length);
 
     for (const emote of launch) {
@@ -86,28 +86,36 @@ describe('Share on X Formatter (280-Char Limit)', () => {
       myScore: 680,
       opponentScore: 540,
       opponentName: 'SuperLongChallengerName',
+      opponentCountry: 'Japan',
       isAiMatch: false,
       isDraw: false,
       didWin: true,
       accuracyPercent: 100,
       ratingAfter: 1016,
       ratingDelta: 16,
+      leaderboardRank: 3,
     });
     expect(matchText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
+    expect(matchText).toContain('[WIN]');
+    expect(matchText).toContain('Japan');
+    expect(matchText).toContain('Rank #3');
     expect(matchText).toContain('#CountryClash');
 
     const aiMatchText = buildMatchShareText({
       mode: 'COUNTRY_HANGMAN',
-      myScore: 520,
+      myScore: 420,
       opponentScore: 490,
       opponentName: 'GeoNinja',
+      opponentCountry: 'India',
       isAiMatch: true,
       isDraw: false,
-      didWin: true,
+      didWin: false,
       accuracyPercent: 80,
     });
     expect(aiMatchText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
-    expect(aiMatchText).toContain('(AI)');
+    expect(aiMatchText).toContain('[LOSS]');
+    expect(aiMatchText).toContain('India');
+    expect(aiMatchText).toContain('[AI]');
 
     const dailyText = buildDailyShareText({
       challengeDate: '2026-12-21',

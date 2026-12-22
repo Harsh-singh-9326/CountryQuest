@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+
+  <defs>
+    <radialGradient id="globiOcean" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </radialGradient>
+    <clipPath id="globiClip">
+      <circle cx="60" cy="66" r="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Little Explorer Boots -->
+  <ellipse cx="47" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+  <ellipse cx="73" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+
+  <!-- Globe Body -->
+  <circle cx="60" cy="66" r="30" fill="url(#globiOcean)" stroke="#0F172A" stroke-width="3"/>
+
+  <!-- Stylized Rounded Continents -->
+  <g clip-path="url(#globiClip)" fill="#22C55E" stroke="#15803D" stroke-width="1">
+    <path d="M35 50 C42 46, 51 49, 49 57 C47 64, 54 68, 50 75 C46 80, 38 77, 36 69 C33 61, 30 54, 35 50 Z"/>
+    <path d="M68 44 C76 42, 86 48, 84 56 C82 62, 76 61, 73 66 C70 72, 78 78, 73 84 C68 88, 62 82, 64 73 C66 64, 62 47, 68 44 Z"/>
+    <path d="M51 86 C56 83, 64 85, 65 92 C60 95, 52 94, 51 86 Z"/>
+  </g>
+
+  <!-- Glossy Highlight -->
+  <path d="M39 51 A24 24 0 0 1 58 40" fill="none" stroke="#DBEAFE" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Signature Explorer Pith Hat -->
+  <g transform="rotate(-8 60 36)">
+    <path d="M39 38 C40 24, 80 24, 81 38 Z" fill="#EAB308" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M39 36 Q60 39 81 36" fill="none" stroke="#B45309" stroke-width="3.2"/>
+    <ellipse cx="60" cy="39" rx="27" ry="5.5" fill="#EAB308" stroke="#0F172A" stroke-width="2.6"/>
+  </g>
+
+  
+  <!-- Left & Right Small Arms -->
+  <path d="M31 68 C22 69, 20 75, 24 78" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="24" cy="78" r="4.2" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+  <path d="M89 68 C98 69, 100 75, 96 78" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="96" cy="78" r="4.2" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+  
+
+  
+  
+        <!-- Festive emerald/gold plumage + party shades + big grin -->
+        <g class="globi-prop">
+          <path d="M60 28 C50 8, 36 10, 40 28" fill="#10B981" stroke="#0F172A" stroke-width="2"/>
+          <path d="M60 28 C58 5, 65 5, 64 28" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+          <path d="M60 28 C70 8, 84 10, 80 28" fill="#3B82F6" stroke="#0F172A" stroke-width="2"/>
+        </g>
+        <polygon points="39,55 57,57 54,66 41,65" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+        <polygon points="81,55 63,57 66,66 79,65" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+        <line x1="57" y1="59" x2="63" y2="59" stroke="#0F172A" stroke-width="2.2"/>
+        <path d="M48 73 Q60 86 72 73 Z" fill="#7F1D1D" stroke="#0F172A" stroke-width="2.2"/>
+        
+</svg>

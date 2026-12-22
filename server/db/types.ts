@@ -237,6 +237,16 @@ export interface DatabaseRepository {
     limit?: number;
   }): Promise<LeaderboardEntry[]>;
   getPlayerGlobalRank(playerId: string): Promise<number | null>;
+  getPlayerCount(): Promise<number>;
+  applyDisguisedOnlineMatchStats(input: {
+    humanPlayerId: string;
+    mode: GameMode;
+    humanScore: number;
+    didWin: boolean;
+    isDraw: boolean;
+    ratingAfter: number;
+    ratingDelta: number;
+  }): Promise<void>;
 
   // Friendships
   listFriendships(playerId: string): Promise<FriendshipRecord[]>;
