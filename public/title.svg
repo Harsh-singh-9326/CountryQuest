@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-4 -3 63 29">
+<defs>
+<linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#fffcf4"/><stop offset=".63" stop-color="#daeaff"/><stop offset="1" stop-color="#bed3ff"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff48c"/><stop offset=".17" stop-color="#ffe545"/><stop offset=".59" stop-color="#ffcc26"/><stop offset=".6" stop-color="#ffb315"/><stop offset="1" stop-color="#ff9210"/></linearGradient>
+<path id="c" d="M1 0H6V1H7V3H4.6V2H2.4V7H4.6V6H7V8H6V9H1V8H0V1H1Z"/>
+<g id="country" fill-rule="evenodd"><use xlink:href="#c"/>
+<path d="M9 0H14V1H15V8H14V9H9V8H8V1H9ZM10.5 2V7H12.5V2Z
+M16 0H18.5V7H20.5V0H23V8H22V9H17V8H16Z
+M24 0H26.4V1.5H27.5V3H28.6V0H31V9H28.6V6H27.5V4.5H26.4V9H24Z
+M32 0H39V2.2H36.8V9H34.2V2.2H32Z
+M40 0H46V1H47V5H46V6.5H47V9H44.5V7.5H43.6V6H42.4V9H40ZM42.4 2V4H44.6V2Z
+M48 0H50.5V3.5H52.5V0H55V4.5H54V5.5H52.8V9H50.2V5.5H49V4.5H48Z"/></g>
+<g id="clash" fill-rule="evenodd"><use xlink:href="#c"/>
+<path d="M8 0H10.5V7H14V9H8Z
+M16 0H21V1H22V9H19.6V6H17.4V9H15V1H16ZM17.4 2V4H19.6V2Z
+M24 0H30V2H25.4V3.5H29V4.5H30V8H29V9H23V7H27.6V5.5H24V4.5H23V1H24Z
+M31 0H33.5V3.5H35.5V0H38V9H35.5V5.5H33.5V9H31Z"/></g>
+<path id="shine" d="M0 -2H.5V-.5H2V.5H.5V2H-.5V.5H-2V-.5H-.5V-2Z"/>
+</defs>
+<g stroke="#141542" stroke-width="1.65">
+<use xlink:href="#country" y="1.4"/><use xlink:href="#country"/>
+<use xlink:href="#country" y=".85" stroke="none" fill="#6980ce"/><use xlink:href="#country" stroke="none" fill="url(#snow)"/>
+<g transform="translate(4.7 10.35) scale(1.2)">
+<use xlink:href="#clash" y="1.2"/><use xlink:href="#clash"/>
+<use xlink:href="#clash" y=".8" stroke="none" fill="#d65220"/><use xlink:href="#clash" stroke="none" fill="url(#sun)"/>
+</g></g>
+<g fill="#fff9b3"><use xlink:href="#shine" transform="translate(.5 15) scale(.84)"/><use xlink:href="#shine" transform="translate(54 16)"/><use xlink:href="#shine" transform="translate(57 12) scale(.48)"/><use xlink:href="#shine" transform="translate(-2 19) scale(.4)"/></g>
+</svg>

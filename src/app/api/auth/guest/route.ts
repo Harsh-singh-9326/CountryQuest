@@ -15,20 +15,22 @@ import {
   getClientIp,
 } from '../../../../lib/server-auth.js';
 
-const GuestPlaySchema = z.object({
-  displayName: z
-    .string()
-    .trim()
-    .min(2, 'Name must be at least 2 characters')
-    .max(20, 'Name must be 20 characters or less')
-    .regex(
-      /^[a-zA-Z0-9_\- ]+$/,
-      'Name can only contain letters, numbers, spaces, hyphens, or underscores'
-    ),
-  countryIso2: z.string().trim().length(2).optional(),
-  timezone: z.string().max(64).optional(),
-  avatarUrl: z.string().optional(),
-}).strict();
+const GuestPlaySchema = z
+  .object({
+    displayName: z
+      .string()
+      .trim()
+      .min(2, 'Name must be at least 2 characters')
+      .max(20, 'Name must be 20 characters or less')
+      .regex(
+        /^[a-zA-Z0-9_\- ]+$/,
+        'Name can only contain letters, numbers, spaces, hyphens, or underscores',
+      ),
+    countryIso2: z.string().trim().length(2).optional(),
+    timezone: z.string().max(64).optional(),
+    avatarUrl: z.string().optional(),
+  })
+  .strict();
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
@@ -47,7 +49,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? 'Invalid name' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -114,9 +116,6 @@ export async function POST(request: Request) {
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Unable to start guest session';
     logger.error('auth.guest_error', { error: msg });
-    return NextResponse.json(
-      { error: `Unable to start session: ${msg}` },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Unable to start session' }, { status: 500 });
   }
 }

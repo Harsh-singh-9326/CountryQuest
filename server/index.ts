@@ -1,9 +1,7 @@
 import http from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
-import {
-  MATCHMAKING_TICK_MS,
-} from '../src/shared/constants.js';
+import { MATCHMAKING_TICK_MS } from '../src/shared/constants.js';
 import {
   AnswerSubmitSchema,
   CreateAiMatchSchema,
@@ -66,7 +64,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
           queueSize: queue.size,
           activeMatches: matchManager.getActiveMatchCount(),
           timestamp: new Date().toISOString(),
-        })
+        }),
       );
       return;
     }
@@ -76,23 +74,17 @@ export async function createGameServer(): Promise<GameServerRuntime> {
 
   const explicitCorsConfigured = Boolean(process.env.CORS_ORIGIN?.trim());
 
+  const allowedOrigin = (origin?: string) =>
+    !origin ||
+    cfg.corsOrigins.includes(origin) ||
+    (!explicitCorsConfigured && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) ||
+    (!cfg.isProduction && !explicitCorsConfigured && /^https?:\/\/[^/]+:(3100|3110)$/.test(origin));
   const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
     cors: {
-      origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        if (
-          cfg.corsOrigins.includes('*') ||
-          cfg.corsOrigins.includes(origin) ||
-          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
-          (!explicitCorsConfigured && /^https?:\/\/[^/]+:(3100|3110)$/.test(origin))
-        ) {
-          return callback(null, true);
-        }
-        logger.security('cors_origin_rejected', { origin });
-        return callback(new Error('Origin not allowed'));
-      },
+      origin: (origin, callback) => callback(null, allowedOrigin(origin)),
       credentials: true,
     },
+    allowRequest: (req, callback) => callback(null, allowedOrigin(req.headers.origin)),
     maxHttpBufferSize: cfg.socketMaxHttpBufferSize,
     pingInterval: 10_000,
     pingTimeout: 8_000,
@@ -111,9 +103,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
   io.use(async (socket, next) => {
     try {
       const authToken =
-        typeof socket.handshake.auth?.token === 'string'
-          ? socket.handshake.auth.token
-          : undefined;
+        typeof socket.handshake.auth?.token === 'string' ? socket.handshake.auth.token : undefined;
       const cookies = parseCookieHeader(socket.handshake.headers.cookie);
       const cookieToken = cookies[SESSION_COOKIE_NAME];
       const token = authToken || cookieToken;
@@ -172,6 +162,12 @@ export async function createGameServer(): Promise<GameServerRuntime> {
       return allowed;
     };
 
+    // Socket.IO clients may omit acknowledgements. Ignore malformed callbacks.
+    socket.use((packet, next) => {
+      const callbackIndex = packet[0] === 'queue:leave' ? 1 : 2;
+      if (packet.length > callbackIndex && typeof packet[callbackIndex] !== 'function') return;
+      next();
+    });
     socket.on('queue:join', async (rawPayload, ack) => {
       if (!checkRate('queue', 20)) return ack?.({ ok: false, error: 'Rate limited' });
       const parsed = QueueJoinSchema.safeParse(rawPayload ?? {});
@@ -193,6 +189,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
       }
 
       const summary = await db.getPlayerSummary(user.id);
+      if (!socket.connected) return;
       if (!summary) {
         return ack?.({ ok: false, error: 'Player profile not found' });
       }
@@ -265,6 +262,13 @@ export async function createGameServer(): Promise<GameServerRuntime> {
       }
     });
 
+    socket.on('match:leave', async (raw, ack) => {
+      const parsed = PlayerReconnectSchema.safeParse(raw);
+      if (!parsed.success || !parsed.data.matchId)
+        return ack?.({ ok: false, error: 'Invalid match' });
+      ack?.(await matchManager.leave(user.id, parsed.data.matchId));
+    });
+
     socket.on('match:ready', async (rawPayload, ack) => {
       if (!checkRate('ready', 30)) return ack?.({ ok: false, error: 'Rate limited' });
       const parsed = MatchReadySchema.safeParse(rawPayload);
@@ -274,7 +278,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
       const res = await matchManager.handlePlayerReady(
         user.id,
         parsed.data.matchId,
-        parsed.data.ready
+        parsed.data.ready,
       );
       ack?.(res);
     });
@@ -289,7 +293,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
         user.id,
         parsed.data.matchId,
         parsed.data.roundId,
-        parsed.data.answer
+        parsed.data.answer,
       );
       ack?.(res);
     });
@@ -304,7 +308,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
         user.id,
         parsed.data.matchId,
         parsed.data.roundId,
-        parsed.data.letter
+        parsed.data.letter,
       );
       ack?.(res);
     });
@@ -319,7 +323,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
         user.id,
         parsed.data.matchId,
         parsed.data.roundId,
-        parsed.data.guess
+        parsed.data.guess,
       );
       ack?.(res);
     });
@@ -333,7 +337,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
       const res = await matchManager.handleRematch(
         user.id,
         parsed.data.matchId,
-        parsed.data.accept
+        parsed.data.accept,
       );
       ack?.(res);
     });
@@ -344,10 +348,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
       if (!parsed.success) {
         return ack?.({ ok: false, error: 'Invalid reconnect payload' });
       }
-      const snapshot = await matchManager.handlePlayerReconnect(
-        user.id,
-        parsed.data.matchId
-      );
+      const snapshot = await matchManager.handlePlayerReconnect(user.id, parsed.data.matchId);
       ack?.({ ok: Boolean(snapshot), snapshot });
     });
 
@@ -360,7 +361,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
       const res = await matchManager.handleEmoteSend(
         user.id,
         parsed.data.matchId,
-        parsed.data.emoteId
+        parsed.data.emoteId,
       );
       ack?.(res);
     });
@@ -441,8 +442,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
 
 // Run standalone if invoked directly as main entrypoint
 const isMain =
-  process.argv[1]?.endsWith('server/index.ts') ||
-  process.argv[1]?.endsWith('server/index.js');
+  process.argv[1]?.endsWith('server/index.ts') || process.argv[1]?.endsWith('server/index.js');
 
 if (isMain) {
   const cfg = getConfig();

@@ -133,6 +133,7 @@ export interface FriendshipRecord {
 }
 
 export interface MatchDetailRecord {
+  ratings: Record<string, { before: number; after: number }>;
   matchId: string;
   mode: GameMode;
   state: MatchState;
@@ -200,18 +201,28 @@ export interface DatabaseRepository {
   }): Promise<AuthUserRecord>;
   findLocalUserByEmailOrUsername(identifier: string): Promise<AuthUserRecord | null>;
   getPlayerSummary(playerId: string): Promise<PlayerSummary | null>;
-  getPlayerProfile(identifier: { id?: string; username?: string }): Promise<PlayerProfileData | null>;
+  getPlayerProfile(identifier: {
+    id?: string;
+    username?: string;
+  }): Promise<PlayerProfileData | null>;
   getUserSettings(playerId: string): Promise<UserSettingsRecord | null>;
-  updateUserSettings(playerId: string, settings: UserSettingsInput): Promise<UserSettingsRecord | null>;
+  updateUserSettings(
+    playerId: string,
+    settings: UserSettingsInput,
+  ): Promise<UserSettingsRecord | null>;
   getUserEmoteDeck(playerId: string): Promise<UserEmoteDeckRecord | null>;
   updateUserEmoteDeck(
     playerId: string,
-    input: Partial<UserEmoteDeckRecord>
+    input: Partial<UserEmoteDeckRecord>,
   ): Promise<UserEmoteDeckRecord | null>;
 
   // Matches & Rounds
   createMatch(input: CreateMatchInput): Promise<void>;
-  updateMatchState(matchId: string, state: MatchState, extra?: { startedAt?: string; completedAt?: string; abandonmentReason?: string }): Promise<void>;
+  updateMatchState(
+    matchId: string,
+    state: MatchState,
+    extra?: { startedAt?: string; completedAt?: string; abandonmentReason?: string },
+  ): Promise<void>;
   createMatchRound(input: CreateRoundInput): Promise<void>;
   completeMatchRound(roundId: string, completedAt: string): Promise<void>;
   savePlayerAnswer(input: SaveAnswerInput): Promise<void>;
@@ -229,8 +240,15 @@ export interface DatabaseRepository {
 
   // Friendships
   listFriendships(playerId: string): Promise<FriendshipRecord[]>;
-  sendFriendRequest(requesterId: string, targetUsername: string): Promise<{ ok: boolean; error?: string }>;
-  respondFriendRequest(playerId: string, friendshipId: string, action: 'accept' | 'decline' | 'remove'): Promise<{ ok: boolean; error?: string }>;
+  sendFriendRequest(
+    requesterId: string,
+    targetUsername: string,
+  ): Promise<{ ok: boolean; error?: string }>;
+  respondFriendRequest(
+    playerId: string,
+    friendshipId: string,
+    action: 'accept' | 'decline' | 'remove',
+  ): Promise<{ ok: boolean; error?: string }>;
 
   // Daily Challenges
   getOrCreateDailyChallenge(input: DailyChallengeRecord): Promise<DailyChallengeRecord>;

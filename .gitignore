@@ -9,3 +9,5 @@ data/.session-secret
 coverage
 *.log
 .DS_Store
+*.tsbuildinfo
+data/runtime/

@@ -21,9 +21,12 @@
     "test:security": "vitest run tests/security",
     "test:e2e": "tsx tests/e2e/full-match-e2e.ts",
     "test:load": "tsx tests/load/load-test.ts",
-    "lint": "next lint"
+    "lint": "eslint src server scripts tests",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/jersey-10": "^5.3.1",
     "@socket.io/redis-adapter": "^8.3.0",
     "@supabase/supabase-js": "^2.49.1",
     "ioredis": "^5.4.2",
@@ -35,23 +38,36 @@
     "react-dom": "^19.0.0",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "^15.5.31",
     "@types/node": "^22.13.1",
     "@types/pg": "^8.11.11",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@types/topojson-client": "^3.1.5",
     "autoprefixer": "^10.4.20",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
     "flag-icons": "^7.2.3",
     "postcss": "^8.5.1",
+    "prettier": "^3.10.3",
     "tailwindcss": "^3.4.17",
     "topojson-client": "^3.1.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2",
     "world-atlas": "^2.0.2",
     "world-countries": "^5.1.0"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

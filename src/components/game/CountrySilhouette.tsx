@@ -60,7 +60,7 @@ export function CountrySilhouette({
 
   return (
     <div
-      className={`relative flex items-center justify-center rounded-xl border border-[#25334F] bg-[#080F1C] p-3 ${className}`}
+      className={`relative flex items-center justify-center rounded-xl border border-[#25334F] bg-[#121741] p-3 ${className}`}
     >
       <svg
         viewBox="0 0 400 280"
@@ -71,20 +71,15 @@ export function CountrySilhouette({
         {/* Subtle cartographic coordinate grid */}
         <defs>
           <pattern id="cc-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path
-              d="M 40 0 L 0 0 0 40"
-              fill="none"
-              stroke="#162238"
-              strokeWidth="1"
-            />
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#26326a" strokeWidth="1" />
           </pattern>
         </defs>
         <rect width="400" height="280" fill="url(#cc-grid)" />
         <path
           d={pathData}
-          fill="#2563EB"
+          fill="#23ceaa"
           fillOpacity="0.32"
-          stroke="#60A5FA"
+          stroke="#77fae2"
           strokeWidth="2"
           strokeLinejoin="round"
           fillRule="evenodd"

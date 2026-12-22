@@ -9,11 +9,14 @@ export async function GET(request: Request) {
     periodParam === 'weekly' || periodParam === 'monthly' || periodParam === 'friends'
       ? periodParam
       : 'global';
-  const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit') || 50)));
+  const limit = Math.min(100, Math.max(1, Math.trunc(Number(url.searchParams.get('limit'))) || 50));
 
   const viewer = await getAuthenticatedUser(request);
   if (period === 'friends' && !viewer) {
-    return NextResponse.json({ error: 'Authentication required for friends leaderboard' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Authentication required for friends leaderboard' },
+      { status: 401 },
+    );
   }
 
   const db = await getDb();

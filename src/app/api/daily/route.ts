@@ -6,10 +6,14 @@ import { getDb } from '../../../../server/db/index.js';
 import {
   deterministicDailySeed,
   getCountryByIso3,
+  challengeFlag,
   getSilhouetteByIso3,
   type ServerBorderChoice,
 } from '../../../../server/geo/country-store.js';
-import { buildHangmanPattern, isCountryNameMatch } from '../../../../src/shared/country-matching.js';
+import {
+  buildHangmanPattern,
+  isCountryNameMatch,
+} from '../../../../src/shared/country-matching.js';
 import { calculateSpeedBonus } from '../../../../src/shared/scoring.js';
 import { getAuthenticatedUser } from '../../../lib/server-auth.js';
 
@@ -20,17 +24,14 @@ function getTodayUtcKey(): string {
 function signDailyStartToken(challengeId: string, playerId: string, startedAt: number): string {
   const cfg = getConfig();
   const payload = `${challengeId}:${playerId}:${startedAt}`;
-  const sig = crypto
-    .createHmac('sha256', cfg.sessionSecret)
-    .update(payload)
-    .digest('base64url');
+  const sig = crypto.createHmac('sha256', cfg.sessionSecret).update(payload).digest('base64url');
   return `${startedAt}.${sig}`;
 }
 
 function verifyDailyStartToken(
   challengeId: string,
   playerId: string,
-  token: string
+  token: string,
 ): number | null {
   const parts = token.split('.');
   if (parts.length !== 2) return null;
@@ -43,10 +44,12 @@ function verifyDailyStartToken(
   return startedAt;
 }
 
-const DailySubmitSchema = z.object({
-  answer: z.string().trim().min(1).max(120),
-  startToken: z.string().min(10).max(128),
-}).strict();
+const DailySubmitSchema = z
+  .object({
+    answer: z.string().trim().min(1).max(120),
+    startToken: z.string().min(10).max(128),
+  })
+  .strict();
 
 export async function GET(request: Request) {
   const dateKey = getTodayUtcKey();
@@ -62,22 +65,30 @@ export async function GET(request: Request) {
 
   const country = getCountryByIso3(challenge.countryIso3) ?? seed.country;
   const session = await getAuthenticatedUser(request);
-  const attempt = session
-    ? await db.getDailyAttempt(challenge.id, session.id)
-    : null;
-  const leaderboard = await db.getDailyLeaderboard(challenge.id, 25);
+  const attempt = session ? await db.getDailyAttempt(challenge.id, session.id) : null;
+  const leaderboard = (await db.getDailyLeaderboard(challenge.id, 25)).map(
+    ({ id, username, avatarUrl, score, isCorrect, responseTimeMs }) => ({
+      id,
+      username,
+      avatarUrl,
+      score,
+      isCorrect,
+      responseTimeMs,
+    }),
+  );
 
   let challengePayload: Record<string, unknown>;
   if (challenge.mode === 'FLAG_ROULETTE') {
     challengePayload = {
       mode: 'FLAG_ROULETTE',
-      flagUrl: country.flagUrl,
+      flagUrl: challengeFlag(country.flagUrl),
     };
   } else if (challenge.mode === 'COUNTRY_HANGMAN') {
     const { pattern, wordLengths } = buildHangmanPattern(country.name);
     challengePayload = {
       mode: 'COUNTRY_HANGMAN',
-      pattern,
+      region: country.subregion || country.region,
+      pattern: pattern.map((ch, i) => (i === 0 ? country.name[0] : ch)),
       wordLengths,
     };
   } else {
@@ -96,9 +107,7 @@ export async function GET(request: Request) {
     mode: challenge.mode,
     payload: challengePayload,
     startToken:
-      session && !attempt
-        ? signDailyStartToken(challenge.id, session.id, Date.now())
-        : null,
+      session && !attempt ? signDailyStartToken(challenge.id, session.id, Date.now()) : null,
     attempt,
     revealedCountry: attempt
       ? {
@@ -116,7 +125,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const session = await getAuthenticatedUser(request);
   if (!session) {
-    return NextResponse.json({ error: 'Sign in required to submit Daily Challenge' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Sign in required to submit Daily Challenge' },
+      { status: 401 },
+    );
   }
 
   let body: unknown;
@@ -144,14 +156,13 @@ export async function POST(request: Request) {
 
   const existing = await db.getDailyAttempt(challenge.id, session.id);
   if (existing) {
-    return NextResponse.json({ error: 'You have already completed today\'s challenge' }, { status: 409 });
+    return NextResponse.json(
+      { error: "You have already completed today's challenge" },
+      { status: 409 },
+    );
   }
 
-  const startedAt = verifyDailyStartToken(
-    challenge.id,
-    session.id,
-    parsed.data.startToken
-  );
+  const startedAt = verifyDailyStartToken(challenge.id, session.id, parsed.data.startToken);
   if (!startedAt) {
     return NextResponse.json({ error: 'Invalid or tampered challenge token' }, { status: 400 });
   }
@@ -190,8 +201,23 @@ export async function POST(request: Request) {
     completedAt: new Date().toISOString(),
   };
 
-  await db.saveDailyAttempt(attempt);
-  const leaderboard = await db.getDailyLeaderboard(challenge.id, 25);
+  try {
+    await db.saveDailyAttempt(attempt);
+  } catch (error) {
+    if (await db.getDailyAttempt(challenge.id, session.id))
+      return NextResponse.json({ error: 'Already submitted today' }, { status: 409 });
+    throw error;
+  }
+  const leaderboard = (await db.getDailyLeaderboard(challenge.id, 25)).map(
+    ({ id, username, avatarUrl, score, isCorrect, responseTimeMs }) => ({
+      id,
+      username,
+      avatarUrl,
+      score,
+      isCorrect,
+      responseTimeMs,
+    }),
+  );
 
   return NextResponse.json({
     attempt,

@@ -10,60 +10,78 @@ import type {
   RoundEndPayload,
 } from './types.js';
 
-export const QueueJoinSchema = z.object({
-  preferredRegion: z.string().max(32).optional(),
-}).strict();
+export const QueueJoinSchema = z
+  .object({
+    preferredRegion: z.string().max(32).optional(),
+  })
+  .strict();
 
-export const CreateAiMatchSchema = z.object({
-  botId: z.string().min(1).max(64).optional(),
-  randomizeBot: z.boolean().default(false),
-  difficulty: z.enum(['easy', 'medium', 'hard', 'expert']).default('medium'),
-  countrySelectionMode: z.enum(['auto_weighted', 'random', 'manual']).default('auto_weighted'),
-  preferredCountryIso3: z.string().length(3).optional(),
-  botCountryIso3: z.string().length(3).optional(),
-  mode: z.enum(['RANDOM', 'FLAG_ROULETTE', 'COUNTRY_HANGMAN', 'BORDER_BATTLE']).default('RANDOM'),
-}).strict();
+export const CreateAiMatchSchema = z
+  .object({
+    botId: z.string().min(1).max(64).optional(),
+    randomizeBot: z.boolean().default(false),
+    difficulty: z.enum(['easy', 'medium', 'hard', 'expert']).default('medium'),
+    countrySelectionMode: z.enum(['auto_weighted', 'random', 'manual']).default('auto_weighted'),
+    preferredCountryIso3: z.string().length(3).optional(),
+    botCountryIso3: z.string().length(3).optional(),
+    mode: z.enum(['RANDOM', 'FLAG_ROULETTE', 'COUNTRY_HANGMAN', 'BORDER_BATTLE']).default('RANDOM'),
+  })
+  .strict();
 
-export const MatchReadySchema = z.object({
-  matchId: z.string().uuid(),
-  ready: z.boolean().default(true),
-}).strict();
+export const MatchReadySchema = z
+  .object({
+    matchId: z.string().uuid(),
+    ready: z.boolean().default(true),
+  })
+  .strict();
 
-export const AnswerSubmitSchema = z.object({
-  matchId: z.string().uuid(),
-  roundId: z.string().uuid(),
-  answer: z.string().min(1).max(64),
-}).strict();
+export const AnswerSubmitSchema = z
+  .object({
+    matchId: z.string().uuid(),
+    roundId: z.string().uuid(),
+    answer: z.string().min(1).max(64),
+  })
+  .strict();
 
-export const HangmanGuessSchema = z.object({
-  matchId: z.string().uuid(),
-  roundId: z.string().uuid(),
-  letter: z
-    .string()
-    .trim()
-    .length(1)
-    .regex(/^[A-Za-z]$/, 'Letter must be A-Z'),
-}).strict();
+export const HangmanGuessSchema = z
+  .object({
+    matchId: z.string().uuid(),
+    roundId: z.string().uuid(),
+    letter: z
+      .string()
+      .trim()
+      .length(1)
+      .regex(/^[A-Za-z]$/, 'Letter must be A-Z'),
+  })
+  .strict();
 
-export const HangmanSolveSchema = z.object({
-  matchId: z.string().uuid(),
-  roundId: z.string().uuid(),
-  guess: z.string().trim().min(2).max(100),
-}).strict();
+export const HangmanSolveSchema = z
+  .object({
+    matchId: z.string().uuid(),
+    roundId: z.string().uuid(),
+    guess: z.string().trim().min(2).max(100),
+  })
+  .strict();
 
-export const MatchRematchSchema = z.object({
-  matchId: z.string().uuid(),
-  accept: z.boolean().default(true),
-}).strict();
+export const MatchRematchSchema = z
+  .object({
+    matchId: z.string().uuid(),
+    accept: z.boolean().default(true),
+  })
+  .strict();
 
-export const PlayerReconnectSchema = z.object({
-  matchId: z.string().uuid().optional(),
-}).strict();
+export const PlayerReconnectSchema = z
+  .object({
+    matchId: z.string().uuid().optional(),
+  })
+  .strict();
 
-export const EmoteSendSchema = z.object({
-  matchId: z.string().uuid(),
-  emoteId: z.string().min(1).max(64),
-}).strict();
+export const EmoteSendSchema = z
+  .object({
+    matchId: z.string().uuid(),
+    emoteId: z.string().min(1).max(64),
+  })
+  .strict();
 
 export interface QueueStatusEvent {
   inQueue: boolean;
@@ -168,40 +186,49 @@ export interface EmoteReceivedEvent {
 export interface ClientToServerEvents {
   'queue:join': (
     payload: z.infer<typeof QueueJoinSchema>,
-    ack?: (res: { ok: boolean; error?: string }) => void
+    ack?: (res: { ok: boolean; error?: string }) => void,
   ) => void;
   'queue:leave': (ack?: (res: { ok: boolean }) => void) => void;
   'match:create-ai': (
     payload: z.infer<typeof CreateAiMatchSchema>,
-    ack?: (res: { ok: boolean; matchId?: string; error?: string }) => void
+    ack?: (res: { ok: boolean; matchId?: string; error?: string }) => void,
+  ) => void;
+  'match:leave': (
+    payload: { matchId: string },
+    ack: (res: { ok: boolean; error?: string }) => void,
   ) => void;
   'match:ready': (
     payload: z.infer<typeof MatchReadySchema>,
-    ack?: (res: { ok: boolean; error?: string }) => void
+    ack?: (res: { ok: boolean; error?: string }) => void,
   ) => void;
   'answer:submit': (
     payload: z.infer<typeof AnswerSubmitSchema>,
-    ack?: (res: { ok: boolean; error?: string }) => void
+    ack?: (res: { ok: boolean; error?: string }) => void,
   ) => void;
   'hangman:guess': (
     payload: z.infer<typeof HangmanGuessSchema>,
-    ack?: (res: { ok: boolean; error?: string; board?: HangmanBoardState }) => void
+    ack?: (res: { ok: boolean; error?: string; board?: HangmanBoardState }) => void,
   ) => void;
   'hangman:solve': (
     payload: z.infer<typeof HangmanSolveSchema>,
-    ack?: (res: { ok: boolean; error?: string; board?: HangmanBoardState; correct?: boolean }) => void
+    ack?: (res: {
+      ok: boolean;
+      error?: string;
+      board?: HangmanBoardState;
+      correct?: boolean;
+    }) => void,
   ) => void;
   'match:rematch': (
     payload: z.infer<typeof MatchRematchSchema>,
-    ack?: (res: { ok: boolean; error?: string }) => void
+    ack?: (res: { ok: boolean; error?: string }) => void,
   ) => void;
   'player:reconnect': (
     payload: z.infer<typeof PlayerReconnectSchema>,
-    ack?: (res: { ok: boolean; snapshot?: ActiveMatchSnapshot | null; error?: string }) => void
+    ack?: (res: { ok: boolean; snapshot?: ActiveMatchSnapshot | null; error?: string }) => void,
   ) => void;
   'emote:send': (
     payload: z.infer<typeof EmoteSendSchema>,
-    ack?: (res: { ok: boolean; error?: string; retryAfterMs?: number }) => void
+    ack?: (res: { ok: boolean; error?: string; retryAfterMs?: number }) => void,
   ) => void;
 }
 

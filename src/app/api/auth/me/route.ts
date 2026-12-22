@@ -6,13 +6,19 @@ import { getAuthenticatedUser } from '../../../../lib/server-auth.js';
 export async function GET(request: Request) {
   const session = await getAuthenticatedUser(request);
   if (!session) {
-    return NextResponse.json({ user: null, socketToken: null }, { status: 401 });
+    return NextResponse.json(
+      { user: null, socketToken: null },
+      { status: new URL(request.url).searchParams.has('optional') ? 200 : 401 },
+    );
   }
 
   const db = await getDb();
   const summary = await db.getPlayerSummary(session.id);
   if (!summary) {
-    return NextResponse.json({ user: null, socketToken: null }, { status: 401 });
+    return NextResponse.json(
+      { user: null, socketToken: null },
+      { status: new URL(request.url).searchParams.has('optional') ? 200 : 401 },
+    );
   }
 
   const settings = await db.getUserSettings(session.id);

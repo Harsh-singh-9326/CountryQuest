@@ -42,7 +42,7 @@ export function HangmanBoard({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (locked) return;
+      if (locked || e.repeat || document.querySelector('dialog[open]')) return;
       const activeTag = document.activeElement?.tagName?.toLowerCase();
       if (activeTag === 'input' || activeTag === 'textarea') return;
       if (/^[a-zA-Z]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -95,18 +95,12 @@ export function HangmanBoard({
               Word Solved & Locked
             </span>
           ) : (
-            <span className="text-slate-300">
-              Uncover letters (+10 unique) or solve full name (+50 + speed bonus)
-            </span>
+            <span className="text-slate-300">+10 per correct letter · +50 to solve</span>
           )}
         </div>
         <div className="flex items-center gap-3 text-xs font-mono">
-          <span className="text-emerald-400">
-            Correct: {board.correctLetters.length}
-          </span>
-          <span className="text-rose-400">
-            Missed: {board.incorrectLetters.length}
-          </span>
+          <span className="text-emerald-400">Correct: {board.correctLetters.length}</span>
+          <span className="text-rose-400">Missed: {board.incorrectLetters.length}</span>
           <span className="rounded bg-[#182238] px-2 py-0.5 text-blue-300">
             +{board.pointsEarned} pts
           </span>
@@ -116,19 +110,19 @@ export function HangmanBoard({
       {/* Masked Country Word Tiles */}
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 rounded-xl border border-[#25334F] bg-[#0B111E] px-4 py-7">
         {words.map((word, wIdx) => (
-          <div key={wIdx} className="flex flex-wrap items-center justify-center gap-1.5">
+          <div key={wIdx} className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
             {word.map((ch, cIdx) => {
               const isBlank = ch === '_';
               const isPunctuation = !isBlank && !/^[A-Z]$/.test(ch);
               return (
                 <div
                   key={`${wIdx}-${cIdx}`}
-                  className={`flex h-11 w-9 sm:h-12 sm:w-10 items-center justify-center rounded-lg border font-mono text-lg sm:text-xl font-bold transition-all ${
+                  className={`flex h-9 w-6 sm:h-12 sm:w-10 items-center justify-center rounded-lg border font-mono text-lg sm:text-xl font-bold transition-all ${
                     isBlank
                       ? 'border-[#25334F] bg-[#11192B] text-slate-500'
                       : isPunctuation
-                      ? 'border-transparent bg-transparent text-slate-300 w-5'
-                      : 'border-emerald-500/50 bg-emerald-950/30 text-emerald-300'
+                        ? 'border-transparent bg-transparent text-slate-300 w-5'
+                        : 'border-emerald-500/50 bg-emerald-950/30 text-emerald-300'
                   }`}
                 >
                   {isBlank ? '' : ch}
@@ -142,7 +136,7 @@ export function HangmanBoard({
       {/* Interactive QWERTY Keyboard */}
       <div className="space-y-2">
         {KEYBOARD_ROWS.map((row, rIdx) => (
-          <div key={rIdx} className="flex justify-center gap-1.5">
+          <div key={rIdx} className="flex justify-center gap-1 sm:gap-1.5">
             {row.map((letter) => {
               const isCorrect = board.correctLetters.includes(letter);
               const isIncorrect = board.incorrectLetters.includes(letter);
@@ -153,14 +147,14 @@ export function HangmanBoard({
                   type="button"
                   disabled={locked || used || busy}
                   onClick={() => void handleLetter(letter)}
-                  className={`h-10 min-w-[30px] sm:min-w-[38px] flex-1 max-w-[44px] rounded-md border font-mono text-sm font-semibold transition-colors ${
+                  className={`h-10 min-w-0 sm:min-w-[38px] flex-1 max-w-[44px] rounded-md border font-mono text-sm font-semibold transition-colors ${
                     isCorrect
                       ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-300 cursor-not-allowed'
                       : isIncorrect
-                      ? 'border-rose-500/30 bg-rose-950/30 text-rose-400/50 cursor-not-allowed'
-                      : locked
-                      ? 'border-[#25334F] bg-[#11192B] text-slate-500 cursor-not-allowed'
-                      : 'border-[#25334F] bg-[#182238] text-slate-100 hover:border-blue-500 hover:bg-blue-600/20 active:scale-95'
+                        ? 'border-rose-500/30 bg-rose-950/30 text-rose-400/50 cursor-not-allowed'
+                        : locked
+                          ? 'border-[#25334F] bg-[#11192B] text-slate-500 cursor-not-allowed'
+                          : 'border-[#25334F] bg-[#182238] text-slate-100 hover:border-blue-500 hover:bg-blue-600/20 active:scale-95'
                   }`}
                 >
                   {letter}
@@ -180,15 +174,11 @@ export function HangmanBoard({
             onChange={(e) => setSolveInput(e.target.value)}
             disabled={locked || busy}
             placeholder={
-              board.completed
-                ? 'Board locked — waiting for opponent'
-                : 'Know it already? Type full country name...'
+              board.completed ? 'Board locked — waiting for opponent' : 'Type the country name…'
             }
             className="w-full rounded-lg border border-[#25334F] bg-[#11192B] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none disabled:opacity-50"
           />
-          {board.completed && (
-            <Lock className="absolute right-3 top-3 h-4 w-4 text-emerald-400" />
-          )}
+          {board.completed && <Lock className="absolute right-3 top-3 h-4 w-4 text-emerald-400" />}
         </div>
         <button
           type="submit"
@@ -200,9 +190,7 @@ export function HangmanBoard({
         </button>
       </form>
 
-      {solveStatus && (
-        <p className="text-xs text-amber-300 text-center">{solveStatus}</p>
-      )}
+      {solveStatus && <p className="text-xs text-amber-300 text-center">{solveStatus}</p>}
     </div>
   );
 }

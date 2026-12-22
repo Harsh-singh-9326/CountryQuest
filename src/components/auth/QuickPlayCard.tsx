@@ -13,8 +13,8 @@ interface CountryOption {
 }
 
 export function QuickPlayCard({
-  title = 'Jump Straight Into Battle',
-  subtitle = 'No sign-up required. Enter your name — your country flag is auto-detected.',
+  title = 'Play as a guest',
+  subtitle = 'Choose a name and tap your flag to change it.',
   ctaLabel = 'Enter Arena',
   onSuccess,
 }: {
@@ -38,10 +38,7 @@ export function QuickPlayCard({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const tz =
-      typeof Intl !== 'undefined'
-        ? Intl.DateTimeFormat().resolvedOptions().timeZone
-        : '';
+    const tz = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : '';
     fetch(`/api/geo/detect?tz=${encodeURIComponent(tz)}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((d) => {
@@ -141,6 +138,7 @@ export function QuickPlayCard({
           <input
             type="text"
             required
+            aria-label="Player name"
             minLength={2}
             maxLength={20}
             value={displayName}

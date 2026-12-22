@@ -1,8 +1,13 @@
 export class SlidingWindowRateLimiter {
+  private cleanupAt = 0;
   private buckets = new Map<string, number[]>();
 
   consume(key: string, maxRequests: number, windowMs: number): boolean {
     const now = Date.now();
+    if (now >= this.cleanupAt) {
+      this.cleanup();
+      this.cleanupAt = now + 60_000;
+    }
     const cutoff = now - windowMs;
     const timestamps = (this.buckets.get(key) ?? []).filter((t) => t > cutoff);
     if (timestamps.length >= maxRequests) {

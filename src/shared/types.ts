@@ -11,13 +11,7 @@ export type MatchState =
   | 'ABANDONED'
   | 'CANCELLED';
 
-export type EloTier =
-  | 'Bronze'
-  | 'Silver'
-  | 'Gold'
-  | 'Platinum'
-  | 'Diamond'
-  | 'Champion';
+export type EloTier = 'Bronze' | 'Silver' | 'Gold' | 'Platinum' | 'Diamond' | 'Champion';
 
 export interface CountryRecord {
   id: string;
@@ -182,6 +176,8 @@ export interface MatchEndPayload {
 }
 
 export interface ActiveMatchSnapshot {
+  readyDeadlineAt?: number;
+  ownAnswer?: string;
   matchId: string;
   state: MatchState;
   mode: GameMode;

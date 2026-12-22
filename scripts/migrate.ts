@@ -1,3 +1,4 @@
+import './env.js';
 import { getDb } from '../server/db/index.js';
 import { logger } from '../server/logger.js';
 

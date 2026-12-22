@@ -58,7 +58,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/me', { cache: 'no-store' });
+      const res = await fetch('/api/auth/me?optional', { cache: 'no-store' });
+      if (res.status >= 500) return;
       if (!res.ok) {
         setUser(null);
         setSettings(null);
@@ -70,9 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSettings(data.settings ?? null);
       setSocketToken(data.socketToken ?? null);
     } catch {
-      setUser(null);
-      setSettings(null);
-      setSocketToken(null);
+      // Keep the current session through temporary network outages.
     } finally {
       setLoading(false);
     }
@@ -82,25 +81,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refreshUser();
   }, [refreshUser]);
 
-  const login = useCallback(async (identifier: string, password: string) => {
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password }),
-      });
-      const data = await safeJson(res);
-      if (!res.ok) {
-        return { ok: false, error: data.error || `Login failed (${res.status})` };
+  const login = useCallback(
+    async (identifier: string, password: string) => {
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password }),
+        });
+        const data = await safeJson(res);
+        if (!res.ok) {
+          return { ok: false, error: data.error || `Login failed (${res.status})` };
+        }
+        setUser(data.user);
+        setSocketToken(data.socketToken);
+        await refreshUser();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach Country Clash server' };
       }
-      setUser(data.user);
-      setSocketToken(data.socketToken);
-      await refreshUser();
-      return { ok: true };
-    } catch {
-      return { ok: false, error: 'Unable to reach Country Clash server' };
-    }
-  }, [refreshUser]);
+    },
+    [refreshUser],
+  );
 
   const register = useCallback(
     async (params: {
@@ -132,15 +134,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Unable to reach Country Clash server' };
       }
     },
-    [refreshUser]
+    [refreshUser],
   );
 
   const playAsGuest = useCallback(
-    async (params: {
-      displayName: string;
-      countryIso2?: string;
-      avatarUrl?: string;
-    }) => {
+    async (params: { displayName: string; countryIso2?: string; avatarUrl?: string }) => {
       try {
         const timezone =
           typeof Intl !== 'undefined'
@@ -163,7 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Unable to reach Country Clash server' };
       }
     },
-    [refreshUser]
+    [refreshUser],
   );
 
   const logout = useCallback(async () => {

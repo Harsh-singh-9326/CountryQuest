@@ -17,9 +17,16 @@ import type { ActiveMatchSnapshot, MatchEndPayload } from '../../src/shared/type
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
-function waitForEvent<T>(socket: ClientSocket, event: keyof ServerToClientEvents, timeoutMs = 10000): Promise<T> {
+function waitForEvent<T>(
+  socket: ClientSocket,
+  event: keyof ServerToClientEvents,
+  timeoutMs = 10000,
+): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`Timeout waiting for ${String(event)}`)), timeoutMs);
+    const timer = setTimeout(
+      () => reject(new Error(`Timeout waiting for ${String(event)}`)),
+      timeoutMs,
+    );
     socket.once(event, (payload: unknown) => {
       clearTimeout(timer);
       resolve(payload as T);
@@ -111,7 +118,7 @@ describe('Multiplayer Integration & Reconnection', () => {
 
     // Duplicate queue entry rejected
     const q1Dup = await new Promise<{ ok: boolean; error?: string }>((res) =>
-      c1.emit('queue:join', {}, res)
+      c1.emit('queue:join', {}, res),
     );
     expect(q1Dup.ok).toBe(false);
 
@@ -135,7 +142,10 @@ describe('Multiplayer Integration & Reconnection', () => {
     attachRoundListener(c1, roundQueue1);
     attachRoundListener(c2, roundQueue2);
 
-    const nextQueuedRound = async (queue: RoundStartEvent[], timeoutMs = 10000): Promise<RoundStartEvent> => {
+    const nextQueuedRound = async (
+      queue: RoundStartEvent[],
+      timeoutMs = 10000,
+    ): Promise<RoundStartEvent> => {
       const deadline = Date.now() + timeoutMs;
       while (Date.now() < deadline) {
         if (queue.length > 0) return queue.shift()!;
@@ -145,10 +155,10 @@ describe('Multiplayer Integration & Reconnection', () => {
     };
 
     const r1Ack = await new Promise<{ ok: boolean }>((res) =>
-      c1.emit('match:ready', { matchId, ready: true }, res)
+      c1.emit('match:ready', { matchId, ready: true }, res),
     );
     const r2Ack = await new Promise<{ ok: boolean }>((res) =>
-      c2.emit('match:ready', { matchId, ready: true }, res)
+      c2.emit('match:ready', { matchId, ready: true }, res),
     );
     expect(r1Ack.ok).toBe(true);
     expect(r2Ack.ok).toBe(true);
@@ -172,6 +182,7 @@ describe('Multiplayer Integration & Reconnection', () => {
         c2Socket.disconnect();
         await discNotice;
 
+        const notice = waitForEvent<{ snapshot?: ActiveMatchSnapshot }>(c1, 'player:reconnect');
         c2Socket = createClient(serverUrl, {
           auth: { token: user2.token },
           transports: ['websocket'],
@@ -179,8 +190,9 @@ describe('Multiplayer Integration & Reconnection', () => {
         attachRoundListener(c2Socket, roundQueue2);
         await new Promise<void>((res) => c2Socket.on('connect', () => res()));
         const reconAck = await new Promise<{ ok: boolean; snapshot?: ActiveMatchSnapshot | null }>(
-          (res) => c2Socket.emit('player:reconnect', { matchId }, res)
+          (res) => c2Socket.emit('player:reconnect', { matchId }, res),
         );
+        expect((await notice).snapshot).toBeUndefined();
         expect(reconAck.ok).toBe(true);
         expect(reconAck.snapshot?.matchId).toBe(matchId);
         expect(reconAck.snapshot?.currentRoundNumber).toBe(2);
@@ -196,29 +208,43 @@ describe('Multiplayer Integration & Reconnection', () => {
 
       if (rs1.round.mode === 'FLAG_ROULETTE') {
         // p1 submits correct country fast, p2 submits wrong
-        const targetIso3 = (active as unknown as { rounds: Array<{ country: { iso3: string } }> }).rounds[r - 1].country.iso3;
+        const targetIso3 = (active as unknown as { rounds: Array<{ country: { iso3: string } }> })
+          .rounds[r - 1].country.iso3;
         const wrongIso3 = targetIso3 === 'FRA' ? 'DEU' : 'FRA';
-        await new Promise((res) => c1.emit('answer:submit', { matchId, roundId, answer: targetIso3 }, res));
-        await new Promise((res) => c2Socket.emit('answer:submit', { matchId, roundId, answer: wrongIso3 }, res));
+        await new Promise((res) =>
+          c1.emit('answer:submit', { matchId, roundId, answer: targetIso3 }, res),
+        );
+        await new Promise((res) =>
+          c2Socket.emit('answer:submit', { matchId, roundId, answer: wrongIso3 }, res),
+        );
       } else if (rs1.round.mode === 'BORDER_BATTLE') {
-        const choices = (active as unknown as { rounds: Array<{ choices: Array<{ choiceId: string; isCorrect: boolean }> }> }).rounds[r - 1].choices;
+        const choices = (
+          active as unknown as {
+            rounds: Array<{ choices: Array<{ choiceId: string; isCorrect: boolean }> }>;
+          }
+        ).rounds[r - 1].choices;
         const correctChoice = choices.find((c) => c.isCorrect)!;
         const wrongChoice = choices.find((c) => !c.isCorrect)!;
-        await new Promise((res) => c1.emit('answer:submit', { matchId, roundId, answer: correctChoice.choiceId }, res));
-        await new Promise((res) => c2Socket.emit('answer:submit', { matchId, roundId, answer: wrongChoice.choiceId }, res));
+        await new Promise((res) =>
+          c1.emit('answer:submit', { matchId, roundId, answer: correctChoice.choiceId }, res),
+        );
+        await new Promise((res) =>
+          c2Socket.emit('answer:submit', { matchId, roundId, answer: wrongChoice.choiceId }, res),
+        );
       } else {
         // COUNTRY_HANGMAN: p1 solves full country name, p2 solves too (after p1)
-        const countryName = (active as unknown as { rounds: Array<{ country: { name: string } }> }).rounds[r - 1].country.name;
+        const countryName = (active as unknown as { rounds: Array<{ country: { name: string } }> })
+          .rounds[r - 1].country.name;
         const s1 = await new Promise<{ ok: boolean; correct?: boolean }>((res) =>
-          c1.emit('hangman:solve', { matchId, roundId, guess: countryName }, res)
+          c1.emit('hangman:solve', { matchId, roundId, guess: countryName }, res),
         );
         expect(s1.ok && s1.correct).toBe(true);
         const s2 = await new Promise<{ ok: boolean; correct?: boolean }>((res) =>
-          c2Socket.emit('hangman:solve', { matchId, roundId, guess: 'NotACountry' }, res)
+          c2Socket.emit('hangman:solve', { matchId, roundId, guess: 'NotACountry' }, res),
         );
         expect(s2.ok && s2.correct === false).toBe(true);
         await new Promise((res) =>
-          c2Socket.emit('hangman:solve', { matchId, roundId, guess: countryName }, res)
+          c2Socket.emit('hangman:solve', { matchId, roundId, guess: countryName }, res),
         );
       }
 
@@ -231,6 +257,11 @@ describe('Multiplayer Integration & Reconnection', () => {
     expect(matchEnd.players[user1.id].ratingAfter).toBeGreaterThan(1000);
     expect(matchEnd.players[user2.id].ratingAfter).toBeLessThan(1000);
     expect(matchEnd.rounds).toHaveLength(5);
+    for (const p of Object.values(matchEnd.players)) {
+      expect(p.totalScore).toBe(
+        matchEnd.rounds.reduce((sum, r) => sum + r.playerResults[p.playerId].pointsAwarded, 0),
+      );
+    }
 
     const db = await resetDbForTests();
     const leaderboard = await db.getLeaderboard({ period: 'global', limit: 10 });

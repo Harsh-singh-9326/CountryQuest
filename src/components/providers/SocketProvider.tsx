@@ -1,14 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type {
   ClientToServerEvents,
@@ -18,10 +11,7 @@ import type {
   RematchStatusEvent,
   ServerToClientEvents,
 } from '../../shared/events';
-import {
-  DEFAULT_EQUIPPED_EMOTES,
-  EMOTE_DISPLAY_MS,
-} from '../../shared/emotes';
+import { DEFAULT_EQUIPPED_EMOTES, EMOTE_DISPLAY_MS } from '../../shared/emotes';
 import type { z } from 'zod';
 import type {
   ActiveMatchSnapshot,
@@ -31,12 +21,14 @@ import type {
 } from '../../shared/types';
 import { useAuth } from './AuthProvider';
 
-export type SocketConnectionStatus =
-  | 'idle'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'error';
+// This client always supplies acknowledgements, so Socket.IO can infer timeout callbacks.
+type Requests = {
+  [K in keyof ClientToServerEvents]: (
+    ...args: Required<Parameters<ClientToServerEvents[K]>>
+  ) => void;
+};
+
+export type SocketConnectionStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'error';
 
 interface SocketContextValue {
   connectionStatus: SocketConnectionStatus;
@@ -56,30 +48,32 @@ interface SocketContextValue {
   muteEmotes: boolean;
   setMuteEmotes: (mute: boolean) => void;
   activeEmotesByPlayer: Record<string, EmoteReceivedEvent>;
+  applyDeck: (ids: string[], muted: boolean) => void;
+  leaveMatch: (id: string) => Promise<{ ok: boolean; error?: string }>;
   joinQueue: () => Promise<{ ok: boolean; error?: string }>;
   leaveQueue: () => Promise<void>;
   startAiMatch: (
-    payload: z.infer<typeof CreateAiMatchSchema>
+    payload: z.infer<typeof CreateAiMatchSchema>,
   ) => Promise<{ ok: boolean; matchId?: string; error?: string }>;
   sendReady: (matchId: string, ready?: boolean) => Promise<{ ok: boolean; error?: string }>;
   sendEmote: (
     matchId: string,
-    emoteId: string
+    emoteId: string,
   ) => Promise<{ ok: boolean; error?: string; retryAfterMs?: number }>;
   submitAnswer: (
     matchId: string,
     roundId: string,
-    answer: string
+    answer: string,
   ) => Promise<{ ok: boolean; error?: string }>;
   guessHangmanLetter: (
     matchId: string,
     roundId: string,
-    letter: string
+    letter: string,
   ) => Promise<{ ok: boolean; error?: string; board?: HangmanBoardState }>;
   solveHangmanName: (
     matchId: string,
     roundId: string,
-    guess: string
+    guess: string,
   ) => Promise<{ ok: boolean; error?: string; board?: HangmanBoardState; correct?: boolean }>;
   sendRematch: (matchId: string, accept?: boolean) => Promise<{ ok: boolean; error?: string }>;
   requestReconnectSnapshot: (matchId?: string) => Promise<ActiveMatchSnapshot | null>;
@@ -107,15 +101,16 @@ function resolveGameServerUrl(): string {
 }
 
 export function SocketProvider({ children }: { children: React.ReactNode }) {
-  const { user, socketToken, refreshUser } = useAuth();
+  const { user, settings, socketToken, refreshUser } = useAuth();
   const router = useRouter();
-  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
+  const tokenRef = useRef(socketToken);
+  tokenRef.current = socketToken;
+  const authenticated = Boolean(socketToken);
+  const socketRef = useRef<Socket<ServerToClientEvents, Requests> | null>(null);
 
-  const [connectionStatus, setConnectionStatus] =
-    useState<SocketConnectionStatus>('idle');
+  const [connectionStatus, setConnectionStatus] = useState<SocketConnectionStatus>('idle');
   const [connectionError, setConnectionError] = useState<string | null>(null);
-  const [queueStatus, setQueueStatus] =
-    useState<QueueStatusEvent>(DEFAULT_QUEUE_STATUS);
+  const [queueStatus, setQueueStatus] = useState<QueueStatusEvent>(DEFAULT_QUEUE_STATUS);
   const [activeMatch, setActiveMatch] = useState<ActiveMatchSnapshot | null>(null);
   const [lastAnswerFeedback, setLastAnswerFeedback] =
     useState<SocketContextValue['lastAnswerFeedback']>(null);
@@ -149,7 +144,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!user || !socketToken) {
+    if (!user || !authenticated) {
       if (socketRef.current) {
         socketRef.current.disconnect();
         socketRef.current = null;
@@ -165,8 +160,8 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     setConnectionError(null);
 
     const url = resolveGameServerUrl();
-    const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(url, {
-      auth: { token: socketToken },
+    const socket: Socket<ServerToClientEvents, Requests> = io(url, {
+      auth: (provide) => provide({ token: tokenRef.current }),
       withCredentials: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -183,6 +178,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     });
 
     socket.on('disconnect', (reason) => {
+      setQueueStatus(DEFAULT_QUEUE_STATUS);
       if (reason === 'io client disconnect') {
         setConnectionStatus('idle');
       } else {
@@ -207,6 +203,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       setActiveMatch({
         matchId: payload.matchId,
         state: payload.state,
+        readyDeadlineAt: payload.readyDeadlineAt,
         mode: payload.mode,
         isAiMatch: payload.isAiMatch,
         players: payload.players,
@@ -260,6 +257,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
           state: 'ACTIVE',
           currentRoundNumber: payload.round.roundNumber,
           round: payload.round,
+          ownAnswer: undefined,
           scores: payload.scores,
           submittedPlayerIds: [],
         };
@@ -277,7 +275,13 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
       if (payload.hangmanBoard) {
         setActiveMatch((prev) => {
-          if (!prev || !prev.round || prev.round.mode !== 'COUNTRY_HANGMAN') return prev;
+          if (
+            !prev ||
+            prev.matchId !== payload.matchId ||
+            prev.round?.roundId !== payload.roundId ||
+            prev.round.mode !== 'COUNTRY_HANGMAN'
+          )
+            return prev;
           return {
             ...prev,
             round: {
@@ -303,9 +307,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     socket.on('round:end', (payload: RoundEndPayload) => {
       setActiveMatch((prev) => {
         if (!prev || prev.matchId !== payload.matchId) return prev;
-        const alreadyRecorded = prev.completedRounds.some(
-          (r) => r.roundId === payload.roundId
-        );
+        const alreadyRecorded = prev.completedRounds.some((r) => r.roundId === payload.roundId);
         return {
           ...prev,
           state: 'ROUND_COMPLETED',
@@ -338,14 +340,14 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
           opponentDisconnected: payload.playerId !== user.id,
           reconnectGraceEndsAt: payload.graceEndsAt,
           players: prev.players.map((p) =>
-            p.id === payload.playerId ? { ...p, connected: false } : p
+            p.id === payload.playerId ? { ...p, connected: false } : p,
           ),
         };
       });
     });
 
     socket.on('player:reconnect', (payload) => {
-      if (payload.snapshot) {
+      if (payload.snapshot && payload.playerId === user.id) {
         setActiveMatch(payload.snapshot);
       } else {
         setActiveMatch((prev) => {
@@ -355,7 +357,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
             opponentDisconnected: false,
             reconnectGraceEndsAt: null,
             players: prev.players.map((p) =>
-              p.id === payload.playerId ? { ...p, connected: true } : p
+              p.id === payload.playerId ? { ...p, connected: true } : p,
             ),
           };
         });
@@ -365,9 +367,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     socket.on('match:cancelled', (payload) => {
       setCancelledNotice({ matchId: payload.matchId, message: payload.message });
       setActiveMatch((prev) =>
-        prev && prev.matchId === payload.matchId
-          ? { ...prev, state: 'CANCELLED' }
-          : prev
+        prev && prev.matchId === payload.matchId ? { ...prev, state: 'CANCELLED' } : prev,
       );
     });
 
@@ -397,44 +397,62 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
+      Object.values(emoteTimersRef.current).forEach(clearTimeout);
+      emoteTimersRef.current = {};
+      setActiveEmotesByPlayer({});
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [user?.id, socketToken, connectNonce, router, refreshUser]);
+  }, [user?.id, authenticated, connectNonce, router, refreshUser]);
+
+  const leaveMatch = useCallback(async (matchId: string) => {
+    const socket = socketRef.current;
+    if (!socket?.connected) return { ok: false, error: 'Not connected' };
+    return socket
+      .timeout(6000)
+      .emitWithAck('match:leave', { matchId })
+      .catch(() => ({ ok: false, error: 'Connection lost' }));
+  }, []);
 
   const joinQueue = useCallback(async () => {
     const s = socketRef.current;
     if (!s || !s.connected) return { ok: false, error: 'Not connected to game server' };
     return new Promise<{ ok: boolean; error?: string }>((resolve) => {
-      s.emit('queue:join', {}, (res) => resolve(res));
+      s.timeout(6000).emit(
+        'queue:join',
+        { preferredRegion: settings?.preferredRegion },
+        (err, res) =>
+          resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+      );
     });
-  }, []);
+  }, [settings?.preferredRegion]);
 
   const leaveQueue = useCallback(async () => {
     const s = socketRef.current;
     if (!s || !s.connected) return;
     await new Promise<void>((resolve) => {
-      s.emit('queue:leave', () => resolve());
+      s.timeout(6000).emit('queue:leave', () => resolve());
     });
     setQueueStatus(DEFAULT_QUEUE_STATUS);
   }, []);
 
-  const startAiMatch = useCallback(
-    async (payload: z.infer<typeof CreateAiMatchSchema>) => {
-      const s = socketRef.current;
-      if (!s || !s.connected) return { ok: false, error: 'Not connected to game server' };
-      return new Promise<{ ok: boolean; matchId?: string; error?: string }>((resolve) => {
-        s.emit('match:create-ai', payload, (res) => resolve(res));
-      });
-    },
-    []
-  );
+  const startAiMatch = useCallback(async (payload: z.infer<typeof CreateAiMatchSchema>) => {
+    const s = socketRef.current;
+    if (!s || !s.connected) return { ok: false, error: 'Not connected to game server' };
+    return new Promise<{ ok: boolean; matchId?: string; error?: string }>((resolve) => {
+      s.timeout(6000).emit('match:create-ai', payload, (err, res) =>
+        resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+      );
+    });
+  }, []);
 
   const sendReady = useCallback(async (matchId: string, ready = true) => {
     const s = socketRef.current;
     if (!s || !s.connected) return { ok: false, error: 'Not connected' };
     return new Promise<{ ok: boolean; error?: string }>((resolve) => {
-      s.emit('match:ready', { matchId, ready }, (res) => resolve(res));
+      s.timeout(6000).emit('match:ready', { matchId, ready }, (err, res) =>
+        resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+      );
     });
   }, []);
 
@@ -442,70 +460,75 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     const s = socketRef.current;
     if (!s || !s.connected) return { ok: false, error: 'Not connected' };
     return new Promise<{ ok: boolean; error?: string; retryAfterMs?: number }>((resolve) => {
-      s.emit('emote:send', { matchId, emoteId }, (res) => resolve(res));
+      s.timeout(6000).emit('emote:send', { matchId, emoteId }, (err, res) =>
+        resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+      );
     });
   }, []);
 
-  const setMuteEmotes = useCallback((mute: boolean) => {
-    setMuteEmotesState(mute);
-    if (mute) {
-      setActiveEmotesByPlayer((prev) => {
-        if (!user) return {};
-        return prev[user.id] ? { [user.id]: prev[user.id] } : {};
-      });
-    }
-    void fetch('/api/emotes/deck', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ muteEmotes: mute }),
-    }).catch(() => {});
-  }, [user]);
-
-  const submitAnswer = useCallback(
-    async (matchId: string, roundId: string, answer: string) => {
-      const s = socketRef.current;
-      if (!s || !s.connected) return { ok: false, error: 'Not connected' };
-      return new Promise<{ ok: boolean; error?: string }>((resolve) => {
-        s.emit('answer:submit', { matchId, roundId, answer }, (res) => resolve(res));
-      });
+  const setMuteEmotes = useCallback(
+    (mute: boolean) => {
+      setMuteEmotesState(mute);
+      if (mute) {
+        setActiveEmotesByPlayer((prev) => {
+          if (!user) return {};
+          return prev[user.id] ? { [user.id]: prev[user.id] } : {};
+        });
+      }
+      void fetch('/api/emotes/deck', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ muteEmotes: mute }),
+      }).catch(() => {});
     },
-    []
+    [user],
   );
+
+  const submitAnswer = useCallback(async (matchId: string, roundId: string, answer: string) => {
+    const s = socketRef.current;
+    if (!s || !s.connected) return { ok: false, error: 'Not connected' };
+    return new Promise<{ ok: boolean; error?: string }>((resolve) => {
+      s.timeout(6000).emit('answer:submit', { matchId, roundId, answer }, (err, res) =>
+        resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+      );
+    });
+  }, []);
 
   const guessHangmanLetter = useCallback(
     async (matchId: string, roundId: string, letter: string) => {
       const s = socketRef.current;
       if (!s || !s.connected) return { ok: false, error: 'Not connected' };
-      return new Promise<{ ok: boolean; error?: string; board?: HangmanBoardState }>(
-        (resolve) => {
-          s.emit('hangman:guess', { matchId, roundId, letter }, (res) => resolve(res));
-        }
-      );
-    },
-    []
-  );
-
-  const solveHangmanName = useCallback(
-    async (matchId: string, roundId: string, guess: string) => {
-      const s = socketRef.current;
-      if (!s || !s.connected) return { ok: false, error: 'Not connected' };
-      return new Promise<{
-        ok: boolean;
-        error?: string;
-        board?: HangmanBoardState;
-        correct?: boolean;
-      }>((resolve) => {
-        s.emit('hangman:solve', { matchId, roundId, guess }, (res) => resolve(res));
+      return new Promise<{ ok: boolean; error?: string; board?: HangmanBoardState }>((resolve) => {
+        s.timeout(6000).emit('hangman:guess', { matchId, roundId, letter }, (err, res) =>
+          resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+        );
       });
     },
-    []
+    [],
   );
+
+  const solveHangmanName = useCallback(async (matchId: string, roundId: string, guess: string) => {
+    const s = socketRef.current;
+    if (!s || !s.connected) return { ok: false, error: 'Not connected' };
+    return new Promise<{
+      ok: boolean;
+      error?: string;
+      board?: HangmanBoardState;
+      correct?: boolean;
+    }>((resolve) => {
+      s.timeout(6000).emit('hangman:solve', { matchId, roundId, guess }, (err, res) =>
+        resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+      );
+    });
+  }, []);
 
   const sendRematch = useCallback(async (matchId: string, accept = true) => {
     const s = socketRef.current;
     if (!s || !s.connected) return { ok: false, error: 'Not connected' };
     return new Promise<{ ok: boolean; error?: string }>((resolve) => {
-      s.emit('match:rematch', { matchId, accept }, (res) => resolve(res));
+      s.timeout(6000).emit('match:rematch', { matchId, accept }, (err, res) =>
+        resolve(err ? { ok: false, error: 'Server did not respond. Try again.' } : res),
+      );
     });
   }, []);
 
@@ -513,9 +536,16 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     const s = socketRef.current;
     if (!s || !s.connected) return null;
     return new Promise<ActiveMatchSnapshot | null>((resolve) => {
-      s.emit('player:reconnect', matchId ? { matchId } : {}, (res) => {
+      s.timeout(6000).emit('player:reconnect', matchId ? { matchId } : {}, (err, res) => {
+        if (err) return resolve(null);
         if (res.ok && res.snapshot) {
-          setActiveMatch(res.snapshot);
+          setActiveMatch((current) =>
+            current &&
+            !['MATCH_COMPLETED', 'ABANDONED', 'CANCELLED'].includes(current.state) &&
+            current.matchId !== res.snapshot?.matchId
+              ? current
+              : (res.snapshot ?? null),
+          );
           resolve(res.snapshot);
         } else {
           resolve(null);
@@ -542,6 +572,11 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         muteEmotes,
         setMuteEmotes,
         activeEmotesByPlayer,
+        applyDeck: (ids, muted) => {
+          setEquippedEmotes(ids);
+          setMuteEmotesState(muted);
+        },
+        leaveMatch,
         joinQueue,
         leaveQueue,
         startAiMatch,

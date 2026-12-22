@@ -51,42 +51,45 @@ export class PostgresAdapter implements DatabaseRepository {
     // Run migrations idempotently if tables do not exist yet, and seed countries
     const client = await this.pool.connect();
     try {
-      const check = await client.query(
-        "SELECT to_regclass('public.profiles') AS tbl"
+      await client.query('SELECT pg_advisory_lock(46491242)');
+      await client.query(
+        fs.readFileSync(
+          path.resolve(process.cwd(), 'supabase/migrations/000_request_user.sql'),
+          'utf8',
+        ),
       );
+      const check = await client.query("SELECT to_regclass('public.profiles') AS tbl");
       if (!check.rows[0]?.tbl) {
         const m1 = fs.readFileSync(
           path.resolve(process.cwd(), 'supabase/migrations/001_initial_schema.sql'),
-          'utf8'
+          'utf8',
         );
         const m2 = fs.readFileSync(
           path.resolve(process.cwd(), 'supabase/migrations/002_rls_and_functions.sql'),
-          'utf8'
+          'utf8',
         );
         await client.query(m1);
         await client.query(m2);
       }
 
-      const aiCheck = await client.query(
-        "SELECT to_regclass('public.ai_matches') AS tbl"
-      );
+      const aiCheck = await client.query("SELECT to_regclass('public.ai_matches') AS tbl");
       if (!aiCheck.rows[0]?.tbl) {
         const m3 = fs.readFileSync(
           path.resolve(process.cwd(), 'supabase/migrations/003_ai_opponents.sql'),
-          'utf8'
+          'utf8',
         );
         await client.query(m3);
       }
 
       const m4 = fs.readFileSync(
         path.resolve(process.cwd(), 'supabase/migrations/004_emotes_and_sharing.sql'),
-        'utf8'
+        'utf8',
       );
       await client.query(m4);
 
       const m5 = fs.readFileSync(
         path.resolve(process.cwd(), 'supabase/migrations/005_guest_play_and_country_flags.sql'),
-        'utf8'
+        'utf8',
       );
       await client.query(m5);
 
@@ -100,6 +103,13 @@ export class PostgresAdapter implements DatabaseRepository {
         );
       `);
 
+      await client.query('ALTER TABLE public.local_credentials ENABLE ROW LEVEL SECURITY');
+      await client.query(
+        fs.readFileSync(
+          path.resolve(process.cwd(), 'supabase/migrations/006_server_writes.sql'),
+          'utf8',
+        ),
+      );
       const cntRes = await client.query('SELECT COUNT(*)::int AS cnt FROM public.countries');
       const countries = getAllCountries();
       if (cntRes.rows[0].cnt !== countries.length) {
@@ -132,7 +142,7 @@ export class PostgresAdapter implements DatabaseRepository {
                 c.eligibleFlagRoulette,
                 c.eligibleCountryHangman,
                 c.eligibleBorderBattle,
-              ]
+              ],
             );
           }
           await client.query('COMMIT');
@@ -142,7 +152,11 @@ export class PostgresAdapter implements DatabaseRepository {
         }
       }
     } finally {
-      client.release();
+      try {
+        await client.query('SELECT pg_advisory_unlock(46491242)');
+      } finally {
+        client.release();
+      }
     }
   }
 
@@ -187,18 +201,14 @@ export class PostgresAdapter implements DatabaseRepository {
           params.countryIso3 ?? null,
           params.countryName ?? null,
           params.flagUrl ?? null,
-        ]
+        ],
       );
       await client.query(
         'INSERT INTO public.local_credentials (id, email, password_hash) VALUES ($1, $2, $3)',
-        [params.id, emailLower, params.passwordHash]
+        [params.id, emailLower, params.passwordHash],
       );
-      await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [
-        params.id,
-      ]);
-      await client.query('INSERT INTO public.player_ratings (player_id) VALUES ($1)', [
-        params.id,
-      ]);
+      await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [params.id]);
+      await client.query('INSERT INTO public.player_ratings (player_id) VALUES ($1)', [params.id]);
       await client.query('COMMIT');
       return { id: params.id, email: emailLower, username: params.username, avatarUrl };
     } catch (err) {
@@ -234,16 +244,17 @@ export class PostgresAdapter implements DatabaseRepository {
           params.countryIso3 ?? null,
           params.countryName ?? null,
           params.flagUrl ?? null,
-        ]
+        ],
       );
-      await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [
-        params.id,
-      ]);
-      await client.query('INSERT INTO public.player_ratings (player_id) VALUES ($1)', [
-        params.id,
-      ]);
+      await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [params.id]);
+      await client.query('INSERT INTO public.player_ratings (player_id) VALUES ($1)', [params.id]);
       await client.query('COMMIT');
-      return { id: params.id, email: `${params.id}@guest.local`, username: params.username, avatarUrl };
+      return {
+        id: params.id,
+        email: `${params.id}@guest.local`,
+        username: params.username,
+        avatarUrl,
+      };
     } catch (err) {
       await client.query('ROLLBACK');
       throw err;
@@ -264,7 +275,7 @@ export class PostgresAdapter implements DatabaseRepository {
   }): Promise<AuthUserRecord> {
     const existing = await this.pool.query(
       'SELECT id, username, avatar_url FROM public.profiles WHERE id = $1',
-      [params.id]
+      [params.id],
     );
     if (existing.rows[0]) {
       return {
@@ -291,14 +302,10 @@ export class PostgresAdapter implements DatabaseRepository {
           params.countryIso3 ?? null,
           params.countryName ?? null,
           params.flagUrl ?? null,
-        ]
+        ],
       );
-      await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [
-        params.id,
-      ]);
-      await client.query('INSERT INTO public.player_ratings (player_id) VALUES ($1)', [
-        params.id,
-      ]);
+      await client.query('INSERT INTO public.player_stats (player_id) VALUES ($1)', [params.id]);
+      await client.query('INSERT INTO public.player_ratings (player_id) VALUES ($1)', [params.id]);
       await client.query('COMMIT');
       return { id: params.id, email: params.email, username: params.username, avatarUrl };
     } catch (err) {
@@ -317,7 +324,7 @@ export class PostgresAdapter implements DatabaseRepository {
        JOIN public.local_credentials lc ON lc.id = p.id
        WHERE LOWER(lc.email) = $1 OR LOWER(p.username) = $1
        LIMIT 1`,
-      [norm]
+      [norm],
     );
     const row = res.rows[0];
     if (!row) return null;
@@ -338,7 +345,7 @@ export class PostgresAdapter implements DatabaseRepository {
        JOIN public.player_ratings r ON r.player_id = p.id
        JOIN public.player_stats s ON s.player_id = p.id
        WHERE p.id = $1`,
-      [playerId]
+      [playerId],
     );
     const row = res.rows[0];
     if (!row) return null;
@@ -375,7 +382,7 @@ export class PostgresAdapter implements DatabaseRepository {
        JOIN public.player_stats s ON s.player_id = p.id
        WHERE ${identifier.id ? 'p.id = $1' : 'LOWER(p.username) = LOWER($1)'}
        LIMIT 1`,
-      [identifier.id ?? identifier.username ?? '']
+      [identifier.id ?? identifier.username ?? ''],
     );
     const row = res.rows[0];
     if (!row) return null;
@@ -396,13 +403,11 @@ export class PostgresAdapter implements DatabaseRepository {
        WHERE player_id = $1
        ORDER BY created_at DESC
        LIMIT 20`,
-      [row.id]
+      [row.id],
     );
 
     const winPercentage =
-      row.total_matches > 0
-        ? Math.round((row.wins / row.total_matches) * 1000) / 10
-        : 0;
+      row.total_matches > 0 ? Math.round((row.wins / row.total_matches) * 1000) / 10 : 0;
 
     return {
       id: row.id,
@@ -439,7 +444,7 @@ export class PostgresAdapter implements DatabaseRepository {
   async getUserSettings(playerId: string): Promise<UserSettingsRecord | null> {
     const res = await this.pool.query(
       'SELECT id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, preferred_region, sound_enabled, animations_enabled FROM public.profiles WHERE id = $1',
-      [playerId]
+      [playerId],
     );
     const row = res.rows[0];
     if (!row) return null;
@@ -459,7 +464,7 @@ export class PostgresAdapter implements DatabaseRepository {
 
   async updateUserSettings(
     playerId: string,
-    settings: UserSettingsInput
+    settings: UserSettingsInput,
   ): Promise<UserSettingsRecord | null> {
     await this.pool.query(
       `UPDATE public.profiles
@@ -483,7 +488,7 @@ export class PostgresAdapter implements DatabaseRepository {
         settings.preferredRegion ?? null,
         settings.soundEnabled ?? null,
         settings.animationsEnabled ?? null,
-      ]
+      ],
     );
     return this.getUserSettings(playerId);
   }
@@ -491,7 +496,7 @@ export class PostgresAdapter implements DatabaseRepository {
   async getUserEmoteDeck(playerId: string): Promise<UserEmoteDeckRecord | null> {
     const res = await this.pool.query(
       'SELECT equipped_emotes, favorite_emotes, mute_emotes FROM public.profiles WHERE id = $1',
-      [playerId]
+      [playerId],
     );
     const row = res.rows[0];
     if (!row) return null;
@@ -506,7 +511,7 @@ export class PostgresAdapter implements DatabaseRepository {
 
   async updateUserEmoteDeck(
     playerId: string,
-    input: Partial<UserEmoteDeckRecord>
+    input: Partial<UserEmoteDeckRecord>,
   ): Promise<UserEmoteDeckRecord | null> {
     await this.pool.query(
       `UPDATE public.profiles
@@ -520,7 +525,7 @@ export class PostgresAdapter implements DatabaseRepository {
         input.equippedEmotes ? JSON.stringify(input.equippedEmotes) : null,
         input.favoriteEmotes ? JSON.stringify(input.favoriteEmotes) : null,
         input.muteEmotes ?? null,
-      ]
+      ],
     );
     return this.getUserEmoteDeck(playerId);
   }
@@ -528,14 +533,14 @@ export class PostgresAdapter implements DatabaseRepository {
   async createMatch(input: CreateMatchInput): Promise<void> {
     await this.pool.query(
       'INSERT INTO public.matches (id, mode, state, player1_id, player2_id) VALUES ($1,$2,$3,$4,$5)',
-      [input.id, input.mode, input.state, input.player1Id, input.player2Id]
+      [input.id, input.mode, input.state, input.player1Id, input.player2Id],
     );
   }
 
   async updateMatchState(
     matchId: string,
     state: MatchState,
-    extra?: { startedAt?: string; completedAt?: string; abandonmentReason?: string }
+    extra?: { startedAt?: string; completedAt?: string; abandonmentReason?: string },
   ): Promise<void> {
     await this.pool.query(
       `UPDATE public.matches
@@ -550,7 +555,7 @@ export class PostgresAdapter implements DatabaseRepository {
         extra?.startedAt ?? null,
         extra?.completedAt ?? null,
         extra?.abandonmentReason ?? null,
-      ]
+      ],
     );
   }
 
@@ -567,14 +572,14 @@ export class PostgresAdapter implements DatabaseRepository {
         input.choicesJson ? JSON.stringify(input.choicesJson) : null,
         input.startedAt,
         input.endsAt,
-      ]
+      ],
     );
   }
 
   async completeMatchRound(roundId: string, completedAt: string): Promise<void> {
     await this.pool.query(
       'UPDATE public.match_rounds SET completed_at = $2::timestamptz WHERE id = $1',
-      [roundId, completedAt]
+      [roundId, completedAt],
     );
   }
 
@@ -598,7 +603,7 @@ export class PostgresAdapter implements DatabaseRepository {
         input.speedBonus,
         input.responseTimeMs,
         input.receivedAt,
-      ]
+      ],
     );
   }
 
@@ -617,7 +622,7 @@ export class PostgresAdapter implements DatabaseRepository {
         input.player2RatingAfter,
         input.player1Delta,
         input.player2Delta,
-      ]
+      ],
     );
     return Boolean(res.rows[0]?.applied);
   }
@@ -645,7 +650,7 @@ export class PostgresAdapter implements DatabaseRepository {
          AND m.state IN ('MATCH_COMPLETED', 'ABANDONED')
        ORDER BY COALESCE(m.completed_at, m.created_at) DESC
        LIMIT $2`,
-      [playerId, limit]
+      [playerId, limit],
     );
 
     return res.rows.map((r) => {
@@ -676,17 +681,14 @@ export class PostgresAdapter implements DatabaseRepository {
 
   async getMatchDetail(
     matchId: string,
-    requesterId: string | null
+    requesterId: string | null,
   ): Promise<MatchDetailRecord | null> {
-    const res = await this.pool.query('SELECT * FROM public.matches WHERE id = $1', [
-      matchId,
-    ]);
+    const res = await this.pool.query('SELECT * FROM public.matches WHERE id = $1', [matchId]);
     const m = res.rows[0];
     if (!m) return null;
     const isFinished = m.state === 'MATCH_COMPLETED' || m.state === 'ABANDONED';
     const isParticipant =
-      requesterId !== null &&
-      (requesterId === m.player1_id || requesterId === m.player2_id);
+      requesterId !== null && (requesterId === m.player1_id || requesterId === m.player2_id);
     if (!isFinished && !isParticipant) return null;
 
     const p1 = await this.getPlayerSummary(m.player1_id);
@@ -695,17 +697,16 @@ export class PostgresAdapter implements DatabaseRepository {
 
     const roundsRes = await this.pool.query(
       'SELECT * FROM public.match_rounds WHERE match_id = $1 ORDER BY round_number ASC',
-      [matchId]
+      [matchId],
     );
 
     const rounds = await Promise.all(
       roundsRes.rows.map(async (rr) => {
         const roundDone = rr.completed_at !== null || isFinished;
         const ansRes = roundDone
-          ? await this.pool.query(
-              'SELECT * FROM public.player_answers WHERE round_id = $1',
-              [rr.id]
-            )
+          ? await this.pool.query('SELECT * FROM public.player_answers WHERE round_id = $1', [
+              rr.id,
+            ])
           : { rows: [] };
         return {
           roundNumber: rr.round_number,
@@ -722,10 +723,22 @@ export class PostgresAdapter implements DatabaseRepository {
             responseTimeMs: a.response_time_ms,
           })),
         };
-      })
+      }),
     );
 
+    const changes = (
+      await this.pool.query(
+        'SELECT player_id,rating_before,rating_after FROM public.rating_history WHERE match_id=$1',
+        [matchId],
+      )
+    ).rows as Array<{ player_id: string; rating_before: number; rating_after: number }>;
     return {
+      ratings: Object.fromEntries(
+        changes.map((row) => [
+          row.player_id,
+          { before: row.rating_before, after: row.rating_after },
+        ]),
+      ),
       matchId: m.id,
       mode: m.mode,
       state: m.state,
@@ -765,7 +778,7 @@ export class PostgresAdapter implements DatabaseRepository {
             )
          ORDER BY r.rating DESC, s.wins DESC, p.username ASC
          LIMIT $2`,
-        [params.viewerId, limit]
+        [params.viewerId, limit],
       );
       return res.rows.map((row, idx) => ({
         rank: idx + 1,
@@ -799,7 +812,7 @@ export class PostgresAdapter implements DatabaseRepository {
          JOIN public.player_stats s ON s.player_id = p.id
          ORDER BY period_score DESC, r.rating DESC, p.username ASC
          LIMIT $2`,
-        [keyVal, limit]
+        [keyVal, limit],
       );
       return res.rows.map((row, idx) => ({
         rank: idx + 1,
@@ -826,7 +839,7 @@ export class PostgresAdapter implements DatabaseRepository {
        JOIN public.player_stats s ON s.player_id = p.id
        ORDER BY r.rating DESC, s.wins DESC, p.username ASC
        LIMIT $1`,
-      [limit]
+      [limit],
     );
     return res.rows.map((row, idx) => ({
       rank: idx + 1,
@@ -851,7 +864,7 @@ export class PostgresAdapter implements DatabaseRepository {
        FROM public.player_ratings r1
        JOIN public.player_ratings r2 ON r2.player_id = $1
        WHERE r1.rating > r2.rating`,
-      [playerId]
+      [playerId],
     );
     return res.rows[0]?.rank ?? null;
   }
@@ -867,7 +880,7 @@ export class PostgresAdapter implements DatabaseRepository {
        JOIN public.player_ratings r ON r.player_id = p.id
        WHERE f.requester_id = $1 OR f.addressee_id = $1
        ORDER BY f.updated_at DESC`,
-      [playerId]
+      [playerId],
     );
     return res.rows.map((r) => ({
       id: r.id,
@@ -885,11 +898,11 @@ export class PostgresAdapter implements DatabaseRepository {
 
   async sendFriendRequest(
     requesterId: string,
-    targetUsername: string
+    targetUsername: string,
   ): Promise<{ ok: boolean; error?: string }> {
     const tRes = await this.pool.query(
       'SELECT id FROM public.profiles WHERE LOWER(username) = LOWER($1)',
-      [targetUsername.trim()]
+      [targetUsername.trim()],
     );
     const target = tRes.rows[0];
     if (!target) return { ok: false, error: 'Player username not found' };
@@ -899,19 +912,20 @@ export class PostgresAdapter implements DatabaseRepository {
       `SELECT id, status FROM public.friendships
        WHERE (requester_id = $1 AND addressee_id = $2)
           OR (requester_id = $2 AND addressee_id = $1)`,
-      [requesterId, target.id]
+      [requesterId, target.id],
     );
     if (ex.rows[0]) {
       return {
         ok: false,
-        error: ex.rows[0].status === 'accepted' ? 'Already friends' : 'Friend request already pending',
+        error:
+          ex.rows[0].status === 'accepted' ? 'Already friends' : 'Friend request already pending',
       };
     }
 
     await this.pool.query(
       `INSERT INTO public.friendships (requester_id, addressee_id, status)
        VALUES ($1, $2, 'pending')`,
-      [requesterId, target.id]
+      [requesterId, target.id],
     );
     return { ok: true };
   }
@@ -919,12 +933,11 @@ export class PostgresAdapter implements DatabaseRepository {
   async respondFriendRequest(
     playerId: string,
     friendshipId: string,
-    action: 'accept' | 'decline' | 'remove'
+    action: 'accept' | 'decline' | 'remove',
   ): Promise<{ ok: boolean; error?: string }> {
-    const res = await this.pool.query(
-      'SELECT * FROM public.friendships WHERE id = $1',
-      [friendshipId]
-    );
+    const res = await this.pool.query('SELECT * FROM public.friendships WHERE id = $1', [
+      friendshipId,
+    ]);
     const row = res.rows[0];
     if (!row) return { ok: false, error: 'Friendship record not found' };
     if (row.requester_id !== playerId && row.addressee_id !== playerId) {
@@ -936,7 +949,7 @@ export class PostgresAdapter implements DatabaseRepository {
       }
       await this.pool.query(
         "UPDATE public.friendships SET status = 'accepted', updated_at = NOW() WHERE id = $1",
-        [friendshipId]
+        [friendshipId],
       );
       return { ok: true };
     }
@@ -944,9 +957,7 @@ export class PostgresAdapter implements DatabaseRepository {
     return { ok: true };
   }
 
-  async getOrCreateDailyChallenge(
-    input: DailyChallengeRecord
-  ): Promise<DailyChallengeRecord> {
+  async getOrCreateDailyChallenge(input: DailyChallengeRecord): Promise<DailyChallengeRecord> {
     await this.pool.query(
       `INSERT INTO public.daily_challenges (id, challenge_date, mode, country_iso3, choices_json)
        VALUES ($1, $2::date, $3, $4, $5::jsonb)
@@ -957,11 +968,11 @@ export class PostgresAdapter implements DatabaseRepository {
         input.mode,
         input.countryIso3,
         input.choicesJson ? JSON.stringify(input.choicesJson) : null,
-      ]
+      ],
     );
     const res = await this.pool.query(
       'SELECT * FROM public.daily_challenges WHERE challenge_date = $1::date',
-      [input.challengeDate]
+      [input.challengeDate],
     );
     const row = res.rows[0];
     return {
@@ -973,13 +984,10 @@ export class PostgresAdapter implements DatabaseRepository {
     };
   }
 
-  async getDailyAttempt(
-    challengeId: string,
-    playerId: string
-  ): Promise<DailyAttemptRecord | null> {
+  async getDailyAttempt(challengeId: string, playerId: string): Promise<DailyAttemptRecord | null> {
     const res = await this.pool.query(
       'SELECT * FROM public.daily_challenge_attempts WHERE daily_challenge_id = $1 AND player_id = $2',
-      [challengeId, playerId]
+      [challengeId, playerId],
     );
     const r = res.rows[0];
     if (!r) return null;
@@ -1009,14 +1017,11 @@ export class PostgresAdapter implements DatabaseRepository {
         attempt.score,
         attempt.responseTimeMs,
         attempt.completedAt,
-      ]
+      ],
     );
   }
 
-  async getDailyLeaderboard(
-    challengeId: string,
-    limit = 25
-  ): Promise<DailyAttemptRecord[]> {
+  async getDailyLeaderboard(challengeId: string, limit = 25): Promise<DailyAttemptRecord[]> {
     const res = await this.pool.query(
       `SELECT a.*, p.username, p.avatar_url
        FROM public.daily_challenge_attempts a
@@ -1024,7 +1029,7 @@ export class PostgresAdapter implements DatabaseRepository {
        WHERE a.daily_challenge_id = $1
        ORDER BY a.score DESC, a.response_time_ms ASC
        LIMIT $2`,
-      [challengeId, limit]
+      [challengeId, limit],
     );
     return res.rows.map((r) => ({
       id: r.id,
@@ -1094,7 +1099,7 @@ export class PostgresAdapter implements DatabaseRepository {
           JSON.stringify(input.rounds),
           input.startedAt,
           input.completedAt,
-        ]
+        ],
       );
 
       await client.query(
@@ -1113,7 +1118,7 @@ export class PostgresAdapter implements DatabaseRepository {
           input.winnerType === 'bot' ? 1 : 0,
           input.winnerType === 'draw' ? 1 : 0,
           input.humanScore,
-        ]
+        ],
       );
       await client.query('COMMIT');
     } catch (err) {
@@ -1130,7 +1135,7 @@ export class PostgresAdapter implements DatabaseRepository {
        WHERE human_player_id = $1
        ORDER BY completed_at DESC
        LIMIT $2`,
-      [playerId, limit]
+      [playerId, limit],
     );
     return res.rows.map((r) => ({
       id: r.id,
@@ -1156,10 +1161,9 @@ export class PostgresAdapter implements DatabaseRepository {
   }
 
   async getAiPlayerStats(playerId: string): Promise<AiPlayerStats> {
-    const res = await this.pool.query(
-      'SELECT * FROM public.ai_player_stats WHERE player_id = $1',
-      [playerId]
-    );
+    const res = await this.pool.query('SELECT * FROM public.ai_player_stats WHERE player_id = $1', [
+      playerId,
+    ]);
     const row = res.rows[0];
     if (!row) {
       return {

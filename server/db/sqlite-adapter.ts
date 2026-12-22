@@ -47,7 +47,7 @@ export function getUtcPeriodKeys(now = new Date()): {
   const dayNum = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - dayNum);
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+  const weekNo = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
   const weekKey = `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
   return { weekKey, monthKey };
 }
@@ -282,7 +282,9 @@ export class SqliteAdapter implements DatabaseRepository {
       );
     `);
 
-    const profileCols = this.db.prepare("PRAGMA table_info('profiles')").all() as Array<{ name: string }>;
+    const profileCols = this.db.prepare("PRAGMA table_info('profiles')").all() as Array<{
+      name: string;
+    }>;
     const colNames = new Set(profileCols.map((c) => c.name));
     if (!colNames.has('equipped_emotes')) {
       this.db.exec("ALTER TABLE profiles ADD COLUMN equipped_emotes TEXT NOT NULL DEFAULT '[]';");
@@ -317,11 +319,25 @@ export class SqliteAdapter implements DatabaseRepository {
       INSERT OR IGNORE INTO game_modes (code, name, description, rounds_per_match, round_duration_sec)
       VALUES (?, ?, ?, 5, 20)
     `);
-    insertMode.run('FLAG_ROULETTE', 'Flag Roulette', 'Identify the country from its national flag on an interactive world map.');
-    insertMode.run('COUNTRY_HANGMAN', 'Country Hangman', 'Guess the hidden country name simultaneously on independent boards.');
-    insertMode.run('BORDER_BATTLE', 'Border Battle', 'Match a country silhouette to one of four national flags.');
+    insertMode.run(
+      'FLAG_ROULETTE',
+      'Flag Roulette',
+      'Identify the country from its national flag on an interactive world map.',
+    );
+    insertMode.run(
+      'COUNTRY_HANGMAN',
+      'Country Hangman',
+      'Guess the hidden country name simultaneously on independent boards.',
+    );
+    insertMode.run(
+      'BORDER_BATTLE',
+      'Border Battle',
+      'Match a country silhouette to one of four national flags.',
+    );
 
-    const existingCount = this.db.prepare('SELECT COUNT(*) AS cnt FROM countries').get() as { cnt: number };
+    const existingCount = this.db.prepare('SELECT COUNT(*) AS cnt FROM countries').get() as {
+      cnt: number;
+    };
     const countries = getAllCountries();
     if (existingCount.cnt !== countries.length) {
       const upsertCountry = this.db.prepare(`
@@ -346,7 +362,7 @@ export class SqliteAdapter implements DatabaseRepository {
             JSON.stringify(c.acceptedNames),
             c.eligibleFlagRoulette ? 1 : 0,
             c.eligibleCountryHangman ? 1 : 0,
-            c.eligibleBorderBattle ? 1 : 0
+            c.eligibleBorderBattle ? 1 : 0,
           );
         }
         this.db.exec('COMMIT;');
@@ -392,7 +408,7 @@ export class SqliteAdapter implements DatabaseRepository {
     try {
       this.db
         .prepare(
-          'INSERT INTO local_credentials (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)'
+          'INSERT INTO local_credentials (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)',
         )
         .run(params.id, emailLower, params.passwordHash, now);
 
@@ -400,7 +416,7 @@ export class SqliteAdapter implements DatabaseRepository {
         .prepare(
           `INSERT INTO profiles (
             id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
         )
         .run(
           params.id,
@@ -411,7 +427,7 @@ export class SqliteAdapter implements DatabaseRepository {
           params.countryName ?? null,
           params.flagUrl ?? null,
           now,
-          now
+          now,
         );
 
       this.db
@@ -420,7 +436,7 @@ export class SqliteAdapter implements DatabaseRepository {
 
       this.db
         .prepare(
-          'INSERT INTO player_ratings (player_id, rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key, updated_at) VALUES (?, 1000, 0, 0, ?, ?, ?)'
+          'INSERT INTO player_ratings (player_id, rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key, updated_at) VALUES (?, 1000, 0, 0, ?, ?, ?)',
         )
         .run(params.id, weekKey, monthKey, now);
 
@@ -457,7 +473,7 @@ export class SqliteAdapter implements DatabaseRepository {
         .prepare(
           `INSERT INTO profiles (
             id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
         )
         .run(
           params.id,
@@ -468,7 +484,7 @@ export class SqliteAdapter implements DatabaseRepository {
           params.countryName ?? null,
           params.flagUrl ?? null,
           now,
-          now
+          now,
         );
 
       this.db
@@ -477,7 +493,7 @@ export class SqliteAdapter implements DatabaseRepository {
 
       this.db
         .prepare(
-          'INSERT INTO player_ratings (player_id, rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key, updated_at) VALUES (?, 1000, 0, 0, ?, ?, ?)'
+          'INSERT INTO player_ratings (player_id, rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key, updated_at) VALUES (?, 1000, 0, 0, ?, ?, ?)',
         )
         .run(params.id, weekKey, monthKey, now);
 
@@ -528,7 +544,7 @@ export class SqliteAdapter implements DatabaseRepository {
         .prepare(
           `INSERT INTO profiles (
             id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, is_guest, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
         )
         .run(
           params.id,
@@ -539,7 +555,7 @@ export class SqliteAdapter implements DatabaseRepository {
           params.countryName ?? null,
           params.flagUrl ?? null,
           now,
-          now
+          now,
         );
 
       this.db
@@ -548,7 +564,7 @@ export class SqliteAdapter implements DatabaseRepository {
 
       this.db
         .prepare(
-          'INSERT INTO player_ratings (player_id, rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key, updated_at) VALUES (?, 1000, 0, 0, ?, ?, ?)'
+          'INSERT INTO player_ratings (player_id, rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key, updated_at) VALUES (?, 1000, 0, 0, ?, ?, ?)',
         )
         .run(params.id, weekKey, monthKey, now);
 
@@ -569,13 +585,15 @@ export class SqliteAdapter implements DatabaseRepository {
   async findLocalUserByEmailOrUsername(identifier: string): Promise<AuthUserRecord | null> {
     const norm = identifier.trim().toLowerCase();
     const row = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT p.id, lc.email, p.username, p.avatar_url, lc.password_hash
         FROM profiles p
         JOIN local_credentials lc ON lc.id = p.id
         WHERE LOWER(lc.email) = ? OR LOWER(p.username) = ?
         LIMIT 1
-      `)
+      `,
+      )
       .get(norm, norm) as
       | {
           id: string;
@@ -598,14 +616,16 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async getPlayerSummary(playerId: string): Promise<PlayerSummary | null> {
     const row = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT p.id, p.username, p.avatar_url, p.country_iso2, p.country_iso3, p.country_name, p.flag_url, p.is_guest,
                r.rating, s.wins, s.losses, s.draws
         FROM profiles p
         JOIN player_ratings r ON r.player_id = p.id
         JOIN player_stats s ON s.player_id = p.id
         WHERE p.id = ?
-      `)
+      `,
+      )
       .get(playerId) as
       | {
           id: string;
@@ -645,12 +665,11 @@ export class SqliteAdapter implements DatabaseRepository {
     id?: string;
     username?: string;
   }): Promise<PlayerProfileData | null> {
-    const whereClause = identifier.id
-      ? 'p.id = ?'
-      : 'LOWER(p.username) = LOWER(?)';
+    const whereClause = identifier.id ? 'p.id = ?' : 'LOWER(p.username) = LOWER(?)';
     const param = identifier.id ?? identifier.username ?? '';
     const row = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT
           p.id, p.username, p.avatar_url, p.country_iso2, p.country_name, p.flag_url, p.is_guest, p.created_at,
           r.rating, r.weekly_score, r.monthly_score, r.weekly_period_key, r.monthly_period_key,
@@ -662,7 +681,8 @@ export class SqliteAdapter implements DatabaseRepository {
         JOIN player_stats s ON s.player_id = p.id
         WHERE ${whereClause}
         LIMIT 1
-      `)
+      `,
+      )
       .get(param) as
       | {
           id: string;
@@ -705,13 +725,15 @@ export class SqliteAdapter implements DatabaseRepository {
     const favoriteGameMode = modeCounts[0].count > 0 ? modeCounts[0].mode : null;
 
     const historyRows = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT rating_after, delta, match_id, created_at
         FROM rating_history
         WHERE player_id = ?
         ORDER BY created_at DESC
         LIMIT 20
-      `)
+      `,
+      )
       .all(row.id) as Array<{
       rating_after: number;
       delta: number;
@@ -720,9 +742,7 @@ export class SqliteAdapter implements DatabaseRepository {
     }>;
 
     const winPercentage =
-      row.total_matches > 0
-        ? Math.round((row.wins / row.total_matches) * 1000) / 10
-        : 0;
+      row.total_matches > 0 ? Math.round((row.wins / row.total_matches) * 1000) / 10 : 0;
 
     return {
       id: row.id,
@@ -747,21 +767,19 @@ export class SqliteAdapter implements DatabaseRepository {
       favoriteGameMode,
       weeklyScore: row.weekly_period_key === weekKey ? row.weekly_score : 0,
       monthlyScore: row.monthly_period_key === monthKey ? row.monthly_score : 0,
-      ratingHistory: historyRows
-        .reverse()
-        .map((h) => ({
-          rating: h.rating_after,
-          delta: h.delta,
-          matchId: h.match_id,
-          recordedAt: h.created_at,
-        })),
+      ratingHistory: historyRows.reverse().map((h) => ({
+        rating: h.rating_after,
+        delta: h.delta,
+        matchId: h.match_id,
+        recordedAt: h.created_at,
+      })),
     };
   }
 
   async getUserSettings(playerId: string): Promise<UserSettingsRecord | null> {
     const row = this.db
       .prepare(
-        'SELECT id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, preferred_region, sound_enabled, animations_enabled FROM profiles WHERE id = ?'
+        'SELECT id, username, avatar_url, country_iso2, country_iso3, country_name, flag_url, preferred_region, sound_enabled, animations_enabled FROM profiles WHERE id = ?',
       )
       .get(playerId) as
       | {
@@ -794,18 +812,20 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async updateUserSettings(
     playerId: string,
-    settings: UserSettingsInput
+    settings: UserSettingsInput,
   ): Promise<UserSettingsRecord | null> {
     const current = await this.getUserSettings(playerId);
     if (!current) return null;
     const now = new Date().toISOString();
     this.db
-      .prepare(`
+      .prepare(
+        `
         UPDATE profiles
         SET avatar_url = ?, country_iso2 = ?, country_iso3 = ?, country_name = ?, flag_url = ?,
             preferred_region = ?, sound_enabled = ?, animations_enabled = ?, updated_at = ?
         WHERE id = ?
-      `)
+      `,
+      )
       .run(
         settings.avatarUrl ?? current.avatarUrl,
         settings.countryIso2 ?? current.countryIso2 ?? null,
@@ -816,7 +836,7 @@ export class SqliteAdapter implements DatabaseRepository {
         (settings.soundEnabled ?? current.soundEnabled) ? 1 : 0,
         (settings.animationsEnabled ?? current.animationsEnabled) ? 1 : 0,
         now,
-        playerId
+        playerId,
       );
     return this.getUserSettings(playerId);
   }
@@ -854,23 +874,25 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async updateUserEmoteDeck(
     playerId: string,
-    input: Partial<UserEmoteDeckRecord>
+    input: Partial<UserEmoteDeckRecord>,
   ): Promise<UserEmoteDeckRecord | null> {
     const current = await this.getUserEmoteDeck(playerId);
     if (!current) return null;
     const now = new Date().toISOString();
     this.db
-      .prepare(`
+      .prepare(
+        `
         UPDATE profiles
         SET equipped_emotes = ?, favorite_emotes = ?, mute_emotes = ?, updated_at = ?
         WHERE id = ?
-      `)
+      `,
+      )
       .run(
         JSON.stringify(input.equippedEmotes ?? current.equippedEmotes),
         JSON.stringify(input.favoriteEmotes ?? current.favoriteEmotes),
         (input.muteEmotes ?? current.muteEmotes) ? 1 : 0,
         now,
-        playerId
+        playerId,
       );
     return this.getUserEmoteDeck(playerId);
   }
@@ -878,43 +900,49 @@ export class SqliteAdapter implements DatabaseRepository {
   async createMatch(input: CreateMatchInput): Promise<void> {
     const now = new Date().toISOString();
     this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO matches (id, mode, state, player1_id, player2_id, created_at)
         VALUES (?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .run(input.id, input.mode, input.state, input.player1Id, input.player2Id, now);
   }
 
   async updateMatchState(
     matchId: string,
     state: MatchState,
-    extra?: { startedAt?: string; completedAt?: string; abandonmentReason?: string }
+    extra?: { startedAt?: string; completedAt?: string; abandonmentReason?: string },
   ): Promise<void> {
     this.db
-      .prepare(`
+      .prepare(
+        `
         UPDATE matches
         SET state = ?,
             started_at = COALESCE(?, started_at),
             completed_at = COALESCE(?, completed_at),
             abandonment_reason = COALESCE(?, abandonment_reason)
         WHERE id = ?
-      `)
+      `,
+      )
       .run(
         state,
         extra?.startedAt ?? null,
         extra?.completedAt ?? null,
         extra?.abandonmentReason ?? null,
-        matchId
+        matchId,
       );
   }
 
   async createMatchRound(input: CreateRoundInput): Promise<void> {
     this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO match_rounds (
           id, match_id, round_number, country_iso3, choices_json, started_at, ends_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .run(
         input.id,
         input.matchId,
@@ -922,7 +950,7 @@ export class SqliteAdapter implements DatabaseRepository {
         input.countryIso3,
         input.choicesJson ? JSON.stringify(input.choicesJson) : null,
         input.startedAt,
-        input.endsAt
+        input.endsAt,
       );
   }
 
@@ -934,12 +962,14 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async savePlayerAnswer(input: SaveAnswerInput): Promise<void> {
     this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO player_answers (
           id, match_id, round_id, player_id, submitted_answer, is_correct,
           points_awarded, base_points, first_bonus, speed_bonus, response_time_ms, received_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .run(
         input.id,
         input.matchId,
@@ -952,7 +982,7 @@ export class SqliteAdapter implements DatabaseRepository {
         input.firstBonus,
         input.speedBonus,
         input.responseTimeMs,
-        input.receivedAt
+        input.receivedAt,
       );
   }
 
@@ -963,7 +993,9 @@ export class SqliteAdapter implements DatabaseRepository {
     this.db.exec('BEGIN IMMEDIATE;');
     try {
       const match = this.db
-        .prepare('SELECT id, mode, player1_id, player2_id, rating_applied FROM matches WHERE id = ?')
+        .prepare(
+          'SELECT id, mode, player1_id, player2_id, rating_applied FROM matches WHERE id = ?',
+        )
         .get(input.matchId) as
         | {
             id: string;
@@ -983,13 +1015,15 @@ export class SqliteAdapter implements DatabaseRepository {
       }
 
       this.db
-        .prepare(`
+        .prepare(
+          `
           UPDATE matches
           SET state = ?, player1_score = ?, player2_score = ?,
               winner_id = ?, is_draw = ?, abandonment_reason = ?,
               rating_applied = 1, completed_at = ?
           WHERE id = ?
-        `)
+        `,
+        )
         .run(
           input.finalState,
           input.player1Score,
@@ -998,11 +1032,13 @@ export class SqliteAdapter implements DatabaseRepository {
           input.isDraw ? 1 : 0,
           input.abandonmentReason,
           now,
-          input.matchId
+          input.matchId,
         );
 
       const p1Row = this.db
-        .prepare('SELECT rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key FROM player_ratings WHERE player_id = ?')
+        .prepare(
+          'SELECT rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key FROM player_ratings WHERE player_id = ?',
+        )
         .get(match.player1_id) as {
         rating: number;
         weekly_score: number;
@@ -1012,7 +1048,9 @@ export class SqliteAdapter implements DatabaseRepository {
       };
 
       const p2Row = this.db
-        .prepare('SELECT rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key FROM player_ratings WHERE player_id = ?')
+        .prepare(
+          'SELECT rating, weekly_score, monthly_score, weekly_period_key, monthly_period_key FROM player_ratings WHERE player_id = ?',
+        )
         .get(match.player2_id) as {
         rating: number;
         weekly_score: number;
@@ -1022,12 +1060,14 @@ export class SqliteAdapter implements DatabaseRepository {
       };
 
       this.db
-        .prepare(`
+        .prepare(
+          `
           UPDATE player_ratings
           SET rating = ?, weekly_score = ?, monthly_score = ?,
               weekly_period_key = ?, monthly_period_key = ?, updated_at = ?
           WHERE player_id = ?
-        `)
+        `,
+        )
         .run(
           input.player1RatingAfter,
           (p1Row.weekly_period_key === weekKey ? p1Row.weekly_score : 0) + input.player1Score,
@@ -1035,16 +1075,18 @@ export class SqliteAdapter implements DatabaseRepository {
           weekKey,
           monthKey,
           now,
-          match.player1_id
+          match.player1_id,
         );
 
       this.db
-        .prepare(`
+        .prepare(
+          `
           UPDATE player_ratings
           SET rating = ?, weekly_score = ?, monthly_score = ?,
               weekly_period_key = ?, monthly_period_key = ?, updated_at = ?
           WHERE player_id = ?
-        `)
+        `,
+        )
         .run(
           input.player2RatingAfter,
           (p2Row.weekly_period_key === weekKey ? p2Row.weekly_score : 0) + input.player2Score,
@@ -1052,7 +1094,7 @@ export class SqliteAdapter implements DatabaseRepository {
           weekKey,
           monthKey,
           now,
-          match.player2_id
+          match.player2_id,
         );
 
       const insertHist = this.db.prepare(`
@@ -1066,7 +1108,7 @@ export class SqliteAdapter implements DatabaseRepository {
         p1Row.rating,
         input.player1RatingAfter,
         input.player1Delta,
-        now
+        now,
       );
       insertHist.run(
         crypto.randomUUID(),
@@ -1075,11 +1117,25 @@ export class SqliteAdapter implements DatabaseRepository {
         p2Row.rating,
         input.player2RatingAfter,
         input.player2Delta,
-        now
+        now,
       );
 
-      this.updatePlayerStatsInTx(match.player1_id, match.mode, input.player1Score, input.winnerId, input.isDraw, now);
-      this.updatePlayerStatsInTx(match.player2_id, match.mode, input.player2Score, input.winnerId, input.isDraw, now);
+      this.updatePlayerStatsInTx(
+        match.player1_id,
+        match.mode,
+        input.player1Score,
+        input.winnerId,
+        input.isDraw,
+        now,
+      );
+      this.updatePlayerStatsInTx(
+        match.player2_id,
+        match.mode,
+        input.player2Score,
+        input.winnerId,
+        input.isDraw,
+        now,
+      );
 
       this.db.exec('COMMIT;');
       return true;
@@ -1095,12 +1151,14 @@ export class SqliteAdapter implements DatabaseRepository {
     score: number,
     winnerId: string | null,
     isDraw: boolean,
-    now: string
+    now: string,
   ): void {
     const won = !isDraw && winnerId === playerId;
     const lost = !isDraw && winnerId !== null && winnerId !== playerId;
     const cur = this.db
-      .prepare('SELECT current_win_streak, best_win_streak, highest_score FROM player_stats WHERE player_id = ?')
+      .prepare(
+        'SELECT current_win_streak, best_win_streak, highest_score FROM player_stats WHERE player_id = ?',
+      )
       .get(playerId) as {
       current_win_streak: number;
       best_win_streak: number;
@@ -1112,7 +1170,8 @@ export class SqliteAdapter implements DatabaseRepository {
     const nextHigh = Math.max(cur.highest_score, score);
 
     this.db
-      .prepare(`
+      .prepare(
+        `
         UPDATE player_stats
         SET total_matches = total_matches + 1,
             wins = wins + ?,
@@ -1126,7 +1185,8 @@ export class SqliteAdapter implements DatabaseRepository {
             border_battle_matches = border_battle_matches + ?,
             updated_at = ?
         WHERE player_id = ?
-      `)
+      `,
+      )
       .run(
         won ? 1 : 0,
         lost ? 1 : 0,
@@ -1138,13 +1198,14 @@ export class SqliteAdapter implements DatabaseRepository {
         mode === 'COUNTRY_HANGMAN' ? 1 : 0,
         mode === 'BORDER_BATTLE' ? 1 : 0,
         now,
-        playerId
+        playerId,
       );
   }
 
   async getMatchHistory(playerId: string, limit = 25): Promise<MatchHistorySummary[]> {
     const rows = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT
           m.id, m.mode, m.state, m.player1_id, m.player2_id,
           m.player1_score, m.player2_score, m.winner_id, m.is_draw,
@@ -1162,7 +1223,8 @@ export class SqliteAdapter implements DatabaseRepository {
           AND m.state IN ('MATCH_COMPLETED', 'ABANDONED')
         ORDER BY COALESCE(m.completed_at, m.created_at) DESC
         LIMIT ?
-      `)
+      `,
+      )
       .all(playerId, playerId, playerId, limit) as Array<{
       id: string;
       mode: GameMode;
@@ -1192,11 +1254,13 @@ export class SqliteAdapter implements DatabaseRepository {
         : { id: r.player1_id, username: r.p1_name, avatarUrl: r.p1_avatar, rating: r.p1_rating };
 
       const ansStats = this.db
-        .prepare(`
+        .prepare(
+          `
           SELECT COUNT(*) AS total, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS correct
           FROM player_answers
           WHERE match_id = ? AND player_id = ?
-        `)
+        `,
+        )
         .get(r.id, playerId) as { total: number; correct: number | null };
 
       const accuracyPercent =
@@ -1224,11 +1288,9 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async getMatchDetail(
     matchId: string,
-    requesterId: string | null
+    requesterId: string | null,
   ): Promise<MatchDetailRecord | null> {
-    const m = this.db
-      .prepare('SELECT * FROM matches WHERE id = ?')
-      .get(matchId) as
+    const m = this.db.prepare('SELECT * FROM matches WHERE id = ?').get(matchId) as
       | {
           id: string;
           mode: GameMode;
@@ -1249,8 +1311,7 @@ export class SqliteAdapter implements DatabaseRepository {
 
     const isFinished = m.state === 'MATCH_COMPLETED' || m.state === 'ABANDONED';
     const isParticipant =
-      requesterId !== null &&
-      (requesterId === m.player1_id || requesterId === m.player2_id);
+      requesterId !== null && (requesterId === m.player1_id || requesterId === m.player2_id);
 
     if (!isFinished && !isParticipant) {
       return null;
@@ -1272,9 +1333,7 @@ export class SqliteAdapter implements DatabaseRepository {
     const rounds = roundRows.map((rr) => {
       const roundDone = rr.completed_at !== null || isFinished;
       const ansRows = roundDone
-        ? (this.db
-            .prepare('SELECT * FROM player_answers WHERE round_id = ?')
-            .all(rr.id) as Array<{
+        ? (this.db.prepare('SELECT * FROM player_answers WHERE round_id = ?').all(rr.id) as Array<{
             player_id: string;
             submitted_answer: string | null;
             is_correct: number;
@@ -1304,7 +1363,16 @@ export class SqliteAdapter implements DatabaseRepository {
       };
     });
 
+    const changes = this.db
+      .prepare('SELECT player_id,rating_before,rating_after FROM rating_history WHERE match_id=?')
+      .all(matchId) as Array<{ player_id: string; rating_before: number; rating_after: number }>;
     return {
+      ratings: Object.fromEntries(
+        changes.map((row) => [
+          row.player_id,
+          { before: row.rating_before, after: row.rating_after },
+        ]),
+      ),
       matchId: m.id,
       mode: m.mode,
       state: m.state,
@@ -1332,7 +1400,8 @@ export class SqliteAdapter implements DatabaseRepository {
     if (params.period === 'friends') {
       if (!params.viewerId) return [];
       const rows = this.db
-        .prepare(`
+        .prepare(
+          `
           SELECT p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating, s.wins, s.losses, s.draws, s.total_matches
           FROM profiles p
           JOIN player_ratings r ON r.player_id = p.id
@@ -1345,7 +1414,8 @@ export class SqliteAdapter implements DatabaseRepository {
              )
           ORDER BY r.rating DESC, s.wins DESC, p.username ASC
           LIMIT ?
-        `)
+        `,
+        )
         .all(params.viewerId, params.viewerId, params.viewerId, params.viewerId, limit) as Array<{
         id: string;
         username: string;
@@ -1382,7 +1452,8 @@ export class SqliteAdapter implements DatabaseRepository {
       const keyVal = params.period === 'weekly' ? weekKey : monthKey;
 
       const rows = this.db
-        .prepare(`
+        .prepare(
+          `
           SELECT
             p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating,
             CASE WHEN r.${keyCol} = ? THEN r.${col} ELSE 0 END AS period_score,
@@ -1392,7 +1463,8 @@ export class SqliteAdapter implements DatabaseRepository {
           JOIN player_stats s ON s.player_id = p.id
           ORDER BY period_score DESC, r.rating DESC, p.username ASC
           LIMIT ?
-        `)
+        `,
+        )
         .all(keyVal, limit) as Array<{
         id: string;
         username: string;
@@ -1426,14 +1498,16 @@ export class SqliteAdapter implements DatabaseRepository {
     }
 
     const rows = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT p.id, p.username, p.avatar_url, p.flag_url, p.country_name, r.rating, s.wins, s.losses, s.draws, s.total_matches
         FROM profiles p
         JOIN player_ratings r ON r.player_id = p.id
         JOIN player_stats s ON s.player_id = p.id
         ORDER BY r.rating DESC, s.wins DESC, p.username ASC
         LIMIT ?
-      `)
+      `,
+      )
       .all(limit) as Array<{
       id: string;
       username: string;
@@ -1466,19 +1540,22 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async getPlayerGlobalRank(playerId: string): Promise<number | null> {
     const row = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT 1 + COUNT(*) AS rank
         FROM player_ratings r1
         JOIN player_ratings r2 ON r2.player_id = ?
         WHERE r1.rating > r2.rating
-      `)
+      `,
+      )
       .get(playerId) as { rank: number } | undefined;
     return row?.rank ?? null;
   }
 
   async listFriendships(playerId: string): Promise<FriendshipRecord[]> {
     const rows = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT
           f.id, f.requester_id, f.addressee_id, f.status, f.created_at,
           p.id AS friend_id, p.username AS friend_username, p.avatar_url AS friend_avatar,
@@ -1488,7 +1565,8 @@ export class SqliteAdapter implements DatabaseRepository {
         JOIN player_ratings r ON r.player_id = p.id
         WHERE f.requester_id = ? OR f.addressee_id = ?
         ORDER BY f.updated_at DESC
-      `)
+      `,
+      )
       .all(playerId, playerId, playerId) as Array<{
       id: string;
       requester_id: string;
@@ -1517,7 +1595,7 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async sendFriendRequest(
     requesterId: string,
-    targetUsername: string
+    targetUsername: string,
   ): Promise<{ ok: boolean; error?: string }> {
     const target = this.db
       .prepare('SELECT id FROM profiles WHERE LOWER(username) = LOWER(?)')
@@ -1527,28 +1605,32 @@ export class SqliteAdapter implements DatabaseRepository {
     if (target.id === requesterId) return { ok: false, error: 'Cannot add yourself as a friend' };
 
     const existing = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT id, status FROM friendships
         WHERE (requester_id = ? AND addressee_id = ?)
            OR (requester_id = ? AND addressee_id = ?)
-      `)
+      `,
+      )
       .get(requesterId, target.id, target.id, requesterId) as
-      | { id: string; status: string }
-      | undefined;
+      { id: string; status: string } | undefined;
 
     if (existing) {
       return {
         ok: false,
-        error: existing.status === 'accepted' ? 'Already friends' : 'Friend request already pending',
+        error:
+          existing.status === 'accepted' ? 'Already friends' : 'Friend request already pending',
       };
     }
 
     const now = new Date().toISOString();
     this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO friendships (id, requester_id, addressee_id, status, created_at, updated_at)
         VALUES (?, ?, ?, 'pending', ?, ?)
-      `)
+      `,
+      )
       .run(crypto.randomUUID(), requesterId, target.id, now, now);
 
     return { ok: true };
@@ -1557,13 +1639,10 @@ export class SqliteAdapter implements DatabaseRepository {
   async respondFriendRequest(
     playerId: string,
     friendshipId: string,
-    action: 'accept' | 'decline' | 'remove'
+    action: 'accept' | 'decline' | 'remove',
   ): Promise<{ ok: boolean; error?: string }> {
-    const row = this.db
-      .prepare('SELECT * FROM friendships WHERE id = ?')
-      .get(friendshipId) as
-      | { id: string; requester_id: string; addressee_id: string; status: string }
-      | undefined;
+    const row = this.db.prepare('SELECT * FROM friendships WHERE id = ?').get(friendshipId) as
+      { id: string; requester_id: string; addressee_id: string; status: string } | undefined;
 
     if (!row) return { ok: false, error: 'Friendship record not found' };
     if (row.requester_id !== playerId && row.addressee_id !== playerId) {
@@ -1584,9 +1663,7 @@ export class SqliteAdapter implements DatabaseRepository {
     return { ok: true };
   }
 
-  async getOrCreateDailyChallenge(
-    input: DailyChallengeRecord
-  ): Promise<DailyChallengeRecord> {
+  async getOrCreateDailyChallenge(input: DailyChallengeRecord): Promise<DailyChallengeRecord> {
     const existing = this.db
       .prepare('SELECT * FROM daily_challenges WHERE challenge_date = ?')
       .get(input.challengeDate) as
@@ -1610,31 +1687,32 @@ export class SqliteAdapter implements DatabaseRepository {
     }
 
     this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO daily_challenges (id, challenge_date, mode, country_iso3, choices_json, created_at)
         VALUES (?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .run(
         input.id,
         input.challengeDate,
         input.mode,
         input.countryIso3,
         input.choicesJson ? JSON.stringify(input.choicesJson) : null,
-        new Date().toISOString()
+        new Date().toISOString(),
       );
 
     return this.getOrCreateDailyChallenge(input);
   }
 
-  async getDailyAttempt(
-    challengeId: string,
-    playerId: string
-  ): Promise<DailyAttemptRecord | null> {
+  async getDailyAttempt(challengeId: string, playerId: string): Promise<DailyAttemptRecord | null> {
     const row = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT * FROM daily_challenge_attempts
         WHERE daily_challenge_id = ? AND player_id = ?
-      `)
+      `,
+      )
       .get(challengeId, playerId) as
       | {
           id: string;
@@ -1663,11 +1741,13 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async saveDailyAttempt(attempt: DailyAttemptRecord): Promise<void> {
     this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO daily_challenge_attempts (
           id, daily_challenge_id, player_id, submitted_answer, is_correct, score, response_time_ms, completed_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .run(
         attempt.id,
         attempt.dailyChallengeId,
@@ -1676,23 +1756,22 @@ export class SqliteAdapter implements DatabaseRepository {
         attempt.isCorrect ? 1 : 0,
         attempt.score,
         attempt.responseTimeMs,
-        attempt.completedAt
+        attempt.completedAt,
       );
   }
 
-  async getDailyLeaderboard(
-    challengeId: string,
-    limit = 25
-  ): Promise<DailyAttemptRecord[]> {
+  async getDailyLeaderboard(challengeId: string, limit = 25): Promise<DailyAttemptRecord[]> {
     const rows = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT a.*, p.username, p.avatar_url
         FROM daily_challenge_attempts a
         JOIN profiles p ON p.id = a.player_id
         WHERE a.daily_challenge_id = ?
         ORDER BY a.score DESC, a.response_time_ms ASC
         LIMIT ?
-      `)
+      `,
+      )
       .all(challengeId, limit) as Array<{
       id: string;
       daily_challenge_id: string;
@@ -1746,14 +1825,16 @@ export class SqliteAdapter implements DatabaseRepository {
     this.db.exec('BEGIN IMMEDIATE;');
     try {
       this.db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO ai_matches (
             id, human_player_id, bot_id, bot_username, bot_avatar_url,
             bot_country_iso3, bot_country_name, bot_flag_url, bot_difficulty,
             bot_personality, mode, state, human_score, bot_score, winner_type,
             human_accuracy, bot_accuracy, rounds_json, started_at, completed_at, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .run(
           input.id,
           input.humanPlayerId,
@@ -1775,11 +1856,12 @@ export class SqliteAdapter implements DatabaseRepository {
           JSON.stringify(input.rounds),
           input.startedAt,
           input.completedAt,
-          now
+          now,
         );
 
       this.db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO ai_player_stats (player_id, matches_played, wins, losses, draws, highest_score, updated_at)
           VALUES (?, 1, ?, ?, ?, ?, ?)
           ON CONFLICT(player_id) DO UPDATE SET
@@ -1789,14 +1871,15 @@ export class SqliteAdapter implements DatabaseRepository {
             draws = draws + excluded.draws,
             highest_score = MAX(highest_score, excluded.highest_score),
             updated_at = excluded.updated_at
-        `)
+        `,
+        )
         .run(
           input.humanPlayerId,
           input.winnerType === 'human' ? 1 : 0,
           input.winnerType === 'bot' ? 1 : 0,
           input.winnerType === 'draw' ? 1 : 0,
           input.humanScore,
-          now
+          now,
         );
 
       this.db.exec('COMMIT;');
@@ -1808,12 +1891,14 @@ export class SqliteAdapter implements DatabaseRepository {
 
   async getAiMatchHistory(playerId: string, limit = 30): Promise<AiMatchSummary[]> {
     const rows = this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT * FROM ai_matches
         WHERE human_player_id = ?
         ORDER BY completed_at DESC
         LIMIT ?
-      `)
+      `,
+      )
       .all(playerId, limit) as Array<{
       id: string;
       human_player_id: string;

@@ -6,11 +6,8 @@ import type {
 } from '../../src/shared/ai-types.js';
 import type { GameMode } from '../../src/shared/types.js';
 import type { MatchManager } from '../game/match-manager.js';
-import { getBotConfig } from './bot-config.js';
-import {
-  generateRandomBotIdentity,
-  getBotIdentityById,
-} from './bot-identities.js';
+import { getBotConfig, resetBotConfigCache } from './bot-config.js';
+import { generateRandomBotIdentity, getBotIdentityById } from './bot-identities.js';
 
 export interface StartAiBattleOptions {
   humanPlayerId: string;
@@ -58,7 +55,10 @@ export class BotMatchService {
     return enabled[crypto.randomInt(0, enabled.length)];
   }
 
-  async startAiBattle(options: StartAiBattleOptions): Promise<{ matchId: string; bot: BotIdentity }> {
+  async startAiBattle(
+    options: StartAiBattleOptions,
+  ): Promise<{ matchId: string; bot: BotIdentity }> {
+    resetBotConfigCache();
     const bot = this.resolveBotForBattle(options);
     const mode = this.resolveGameMode(options.mode);
     const match = await this.matchManager.createAiMatch({

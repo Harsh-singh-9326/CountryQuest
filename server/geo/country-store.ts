@@ -76,11 +76,9 @@ export interface ServerBorderChoice extends BorderBattleChoice {
  * - Prefers distractors from different or varied shapes while ensuring zero duplicate flags.
  * - Uses opaque random choiceIds so client state cannot infer the correct country.
  */
-export function generateBorderBattleChoices(
-  target: CountryRecord
-): ServerBorderChoice[] {
+export function generateBorderBattleChoices(target: CountryRecord): ServerBorderChoice[] {
   const pool = getEligibleCountriesForMode('FLAG_ROULETTE').filter(
-    (c) => c.iso3 !== target.iso3 && c.flagUrl !== target.flagUrl
+    (c) => c.iso3 !== target.iso3 && c.flagUrl !== target.flagUrl,
   );
 
   // Mix 2 same-region distractors (if available) + 1 global distractor for fair challenge
@@ -133,13 +131,13 @@ export function deterministicDailySeed(dateKey: string): {
   if (mode === 'BORDER_BATTLE') {
     // Deterministic distractors based on hash
     const others = getEligibleCountriesForMode('FLAG_ROULETTE').filter(
-      (c) => c.iso3 !== country.iso3
+      (c) => c.iso3 !== country.iso3,
     );
     const d1 = others[hash.readUInt32BE(5) % others.length];
     const d2 = others[(hash.readUInt32BE(9) + 1) % others.length];
     const d3 = others[(hash.readUInt32BE(13) + 2) % others.length];
     const unique = [country, d1, d2, d3].filter(
-      (item, pos, arr) => arr.findIndex((x) => x.iso3 === item.iso3) === pos
+      (item, pos, arr) => arr.findIndex((x) => x.iso3 === item.iso3) === pos,
     );
     let cursor = 0;
     while (unique.length < 4) {
@@ -162,4 +160,17 @@ export function deterministicDailySeed(dateKey: string): {
   }
 
   return { mode, country, choices: null };
+}
+
+// Avoid putting an ISO code in the flag prompt's URL or top-level SVG id.
+const flagCache = new Map<string, string>();
+export function challengeFlag(url: string) {
+  if (!/^\/flags\/[a-z]{2}\.svg$/.test(url)) throw new Error('Invalid flag path');
+  if (!flagCache.has(url)) {
+    const svg = fs
+      .readFileSync(path.join(process.cwd(), 'public', url), 'utf8')
+      .replace(/id="flag-icons-[a-z]+"/, '');
+    flagCache.set(url, 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'));
+  }
+  return flagCache.get(url)!;
 }

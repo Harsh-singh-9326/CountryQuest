@@ -1,3 +1,4 @@
+import './env.js';
 import { spawn } from 'node:child_process';
 
 function spawnProc(name: string, cmd: string, args: string[]) {
@@ -13,8 +14,17 @@ function spawnProc(name: string, cmd: string, args: string[]) {
   return proc;
 }
 
-const web = spawnProc('web', 'npx', ['next', 'dev', '-p', process.env.WEB_PORT || '3100']);
-const server = spawnProc('game-server', 'npx', ['tsx', 'watch', 'server/index.ts']);
+const web = spawnProc('web', process.execPath, [
+  'node_modules/next/dist/bin/next',
+  'dev',
+  '-p',
+  process.env.WEB_PORT || '3100',
+]);
+const server = spawnProc('game-server', process.execPath, [
+  'node_modules/tsx/dist/cli.mjs',
+  'watch',
+  'server/index.ts',
+]);
 
 function shutdown() {
   web.kill('SIGTERM');

@@ -51,7 +51,7 @@ export class MatchmakingQueue {
     const steps = Math.floor(Math.max(0, waitTimeMs) / MATCHMAKING_STEP_INTERVAL_MS);
     return Math.min(
       MATCHMAKING_MAX_RANGE,
-      MATCHMAKING_INITIAL_RANGE + steps * MATCHMAKING_STEP_RANGE
+      MATCHMAKING_INITIAL_RANGE + steps * MATCHMAKING_STEP_RANGE,
     );
   }
 
@@ -77,9 +77,7 @@ export class MatchmakingQueue {
    * and gradually expanding search windows. Never fabricates simulated opponents.
    */
   findMatches(now = Date.now()): MatchPair[] {
-    const list = Array.from(this.entries.values()).sort(
-      (a, b) => a.joinedAt - b.joinedAt
-    );
+    const list = Array.from(this.entries.values()).sort((a, b) => a.joinedAt - b.joinedAt);
     const matchedIds = new Set<string>();
     const pairs: MatchPair[] = [];
 
@@ -99,7 +97,14 @@ export class MatchmakingQueue {
         const allowed = Math.max(rangeA, rangeB);
         const diff = Math.abs(a.rating - b.rating);
 
-        if (diff <= allowed && diff < bestDiff) {
+        // Prefer a shared region for equally rated opponents, without blocking the queue.
+        const regionalTie =
+          diff === bestDiff &&
+          a.preferredRegion &&
+          a.preferredRegion !== 'global' &&
+          a.preferredRegion === b.preferredRegion &&
+          bestPartner?.preferredRegion !== a.preferredRegion;
+        if (diff <= allowed && (diff < bestDiff || regionalTie)) {
           bestDiff = diff;
           bestPartner = b;
         }

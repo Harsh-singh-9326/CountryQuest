@@ -49,15 +49,15 @@ function resolveSessionSecret(): string {
     }
     fs.mkdirSync(path.dirname(secretFile), { recursive: true });
     const generated = crypto.randomBytes(32).toString('hex');
-    fs.writeFileSync(secretFile, generated, { mode: 0o600 });
+    fs.writeFileSync(secretFile, generated, { mode: 0o600, flag: 'wx' });
     cachedFallbackSecret = generated;
     return generated;
   } catch {
-    cachedFallbackSecret = crypto
-      .createHash('sha256')
-      .update(`country-clash-fallback:${process.cwd()}`)
-      .digest('hex');
-    return cachedFallbackSecret;
+    // Another process may have initialized the shared key first.
+    const stored = fs.readFileSync(secretFile, 'utf8').trim();
+    if (stored.length < 32)
+      throw new Error('Configure SESSION_SECRET or provide a writable data directory');
+    return (cachedFallbackSecret = stored);
   }
 }
 
@@ -68,9 +68,7 @@ export function getConfig(): AppConfig {
   const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || null;
   const requestedAuth = process.env.AUTH_PROVIDER?.trim().toLowerCase();
   const authProvider: 'local' | 'supabase' =
-    requestedAuth === 'supabase' && supabaseUrl && supabaseServiceRoleKey
-      ? 'supabase'
-      : 'local';
+    requestedAuth === 'supabase' && supabaseUrl && supabaseServiceRoleKey ? 'supabase' : 'local';
 
   const corsRaw =
     process.env.CORS_ORIGIN?.trim() ||
@@ -83,8 +81,7 @@ export function getConfig(): AppConfig {
     webPort: Number(process.env.WEB_PORT || 3100),
     gameServerPort: Number(process.env.GAME_SERVER_PORT || 3101),
     appUrl: process.env.NEXT_PUBLIC_APP_URL?.trim() || 'http://localhost:3100',
-    gameServerUrl:
-      process.env.NEXT_PUBLIC_GAME_SERVER_URL?.trim() || 'http://localhost:3101',
+    gameServerUrl: process.env.NEXT_PUBLIC_GAME_SERVER_URL?.trim() || 'http://localhost:3101',
     corsOrigins: corsRaw
       .split(',')
       .map((s) => s.trim())
@@ -98,7 +95,7 @@ export function getConfig(): AppConfig {
     dbPoolMax: Number(process.env.DB_POOL_MAX || 20),
     sqliteDbPath: path.resolve(
       process.cwd(),
-      process.env.SQLITE_DB_PATH?.trim() || './data/country-clash.sqlite'
+      process.env.SQLITE_DB_PATH?.trim() || './data/country-clash.sqlite',
     ),
     redisUrl: process.env.REDIS_URL?.trim() || null,
     socketMaxHttpBufferSize: Number(process.env.SOCKET_MAX_HTTP_BUFFER_SIZE || 16384),

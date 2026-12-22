@@ -13,9 +13,16 @@ import type { MatchEndPayload } from '../../src/shared/types.js';
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
-function waitForEvent<T>(socket: ClientSocket, event: keyof ServerToClientEvents, timeoutMs = 15000): Promise<T> {
+function waitForEvent<T>(
+  socket: ClientSocket,
+  event: keyof ServerToClientEvents,
+  timeoutMs = 15000,
+): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`Timeout waiting for ${String(event)}`)), timeoutMs);
+    const timer = setTimeout(
+      () => reject(new Error(`Timeout waiting for ${String(event)}`)),
+      timeoutMs,
+    );
     socket.once(event, (payload: unknown) => {
       clearTimeout(timer);
       resolve(payload as T);
@@ -48,6 +55,9 @@ async function main() {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     NODE_ENV: 'production',
+    DATABASE_URL: process.env.CC_E2E_EMPTY_DATABASE_URL || '',
+    REDIS_URL: '',
+    AUTH_PROVIDER: 'local',
     WEB_PORT: String(webPort),
     GAME_SERVER_PORT: String(gamePort),
     NEXT_PUBLIC_APP_URL: webUrl,
@@ -57,8 +67,15 @@ async function main() {
     SESSION_SECRET: 'e2e-test-session-secret-minimum-32-chars-ok',
   };
 
-  const gameProc = spawn('npx', ['tsx', 'server/index.ts'], { env, stdio: 'ignore' });
-  const webProc = spawn('npx', ['next', 'start', '-p', String(webPort)], { env, stdio: 'ignore' });
+  const gameProc = spawn(process.execPath, ['dist-server/server/index.js'], {
+    env,
+    stdio: 'ignore',
+  });
+  const webProc = spawn(
+    process.execPath,
+    ['node_modules/next/dist/bin/next', 'start', '-p', String(webPort)],
+    { env, stdio: 'ignore' },
+  );
 
   try {
     await Promise.all([
@@ -164,6 +181,16 @@ async function main() {
       }),
     });
     assert.equal(dailyPost.status, 200);
+    const publicDaily = await (await fetch(webUrl + '/api/daily')).json();
+    assert.ok(publicDaily.leaderboard.length);
+    assert.ok(!('submittedAnswer' in publicDaily.leaderboard[0]));
+    assert.equal(publicDaily.revealedCountry, null);
+    const repeat = await fetch(webUrl + '/api/daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA },
+      body: JSON.stringify({ answer: 'FRA', startToken: dailyData.startToken }),
+    });
+    assert.equal(repeat.status, 409);
 
     // 4b. Test Emote Deck GET/PATCH persistence & AI Opponents REST API
     const deckGet = await fetch(`${webUrl}/api/emotes/deck`, { headers: { Cookie: cookieA } });
@@ -188,7 +215,9 @@ async function main() {
       }),
     });
     assert.equal(deckPatch.status, 200);
-    const deckReload = await (await fetch(`${webUrl}/api/emotes/deck`, { headers: { Cookie: cookieA } })).json();
+    const deckReload = await (
+      await fetch(`${webUrl}/api/emotes/deck`, { headers: { Cookie: cookieA } })
+    ).json();
     assert.deepEqual(deckReload.deck.equippedEmotes, customDeck);
 
     const aiOppRes = await fetch(`${webUrl}/api/ai/opponents`);
@@ -221,19 +250,26 @@ async function main() {
     const matchPageRes = await fetch(`${webUrl}/match/${matchId}`);
     assert.equal(matchPageRes.status, 200);
 
+    const firstRound = Promise.all([
+      waitForEvent<RoundStartEvent>(sockA, 'round:start'),
+      waitForEvent<RoundStartEvent>(sockB, 'round:start'),
+    ]);
     const startA = waitForEvent(sockA, 'match:start');
     sockA.emit('match:ready', { matchId, ready: true });
     sockB.emit('match:ready', { matchId, ready: true });
     await startA;
 
-    const endP = waitForEvent<MatchEndPayload>(sockA, 'match:end', 120000);
+    const endP = waitForEvent<MatchEndPayload>(sockA, 'match:end', 135000);
 
     // Let players submit authentic guesses across all 5 rounds (fast timeout/answers)
     for (let r = 1; r <= 5; r++) {
-      const [rA, rB] = await Promise.all([
-        waitForEvent<RoundStartEvent>(sockA, 'round:start', 10000),
-        waitForEvent<RoundStartEvent>(sockB, 'round:start', 10000),
-      ]);
+      const [rA, rB] =
+        r === 1
+          ? await firstRound
+          : await Promise.all([
+              waitForEvent<RoundStartEvent>(sockA, 'round:start', 10000),
+              waitForEvent<RoundStartEvent>(sockB, 'round:start', 10000),
+            ]);
 
       const roundEndP = waitForEvent(sockA, 'round:end', 25000);
 
@@ -241,8 +277,16 @@ async function main() {
         sockA.emit('answer:submit', { matchId, roundId: rA.round.roundId, answer: 'FRA' });
         sockB.emit('answer:submit', { matchId, roundId: rB.round.roundId, answer: 'DEU' });
       } else if (rA.round.mode === 'BORDER_BATTLE' && rB.round.mode === 'BORDER_BATTLE') {
-        sockA.emit('answer:submit', { matchId, roundId: rA.round.roundId, answer: rA.round.choices[0].choiceId });
-        sockB.emit('answer:submit', { matchId, roundId: rB.round.roundId, answer: rB.round.choices[1].choiceId });
+        sockA.emit('answer:submit', {
+          matchId,
+          roundId: rA.round.roundId,
+          answer: rA.round.choices[0].choiceId,
+        });
+        sockB.emit('answer:submit', {
+          matchId,
+          roundId: rB.round.roundId,
+          answer: rB.round.choices[1].choiceId,
+        });
       } else {
         // Hangman: guess common letters and let 20s round complete or solve
         for (const ch of ['E', 'A', 'I', 'O', 'U', 'N', 'R', 'S', 'T', 'L']) {
@@ -269,8 +313,15 @@ async function main() {
     assert.equal(histData.matches.length, 1);
     assert.equal(histData.matches[0].matchId, matchId);
 
-    const detailRes = await fetch(`${webUrl}/api/matches/${matchId}`, { headers: { Cookie: cookieB } });
+    const detailRes = await fetch(`${webUrl}/api/matches/${matchId}`, {
+      headers: { Cookie: cookieB },
+    });
     assert.equal(detailRes.status, 200);
+    const detail = await detailRes.json();
+    for (const p of Object.values(matchEnd.players)) {
+      assert.equal(detail.match.ratings[p.playerId].after, p.ratingAfter);
+      assert.equal(detail.match.ratings[p.playerId].before, p.ratingBefore);
+    }
 
     sockA.disconnect();
     sockB.disconnect();

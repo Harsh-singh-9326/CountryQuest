@@ -21,8 +21,8 @@ CREATE POLICY "profiles_public_read" ON public.profiles
   FOR SELECT USING (true);
 
 CREATE POLICY "profiles_self_update" ON public.profiles
-  FOR UPDATE USING (auth.uid() = id)
-  WITH CHECK (auth.uid() = id);
+  FOR UPDATE USING (public.cc_request_user() = id)
+  WITH CHECK (public.cc_request_user() = id);
 
 -- Stats, Ratings, Rating History, Snapshots, Game Modes, Countries: read-only for clients
 CREATE POLICY "player_stats_public_read" ON public.player_stats
@@ -47,8 +47,8 @@ CREATE POLICY "leaderboard_snapshots_public_read" ON public.leaderboard_snapshot
 CREATE POLICY "matches_read_completed_or_participant" ON public.matches
   FOR SELECT USING (
     state IN ('MATCH_COMPLETED', 'ABANDONED')
-    OR auth.uid() = player1_id
-    OR auth.uid() = player2_id
+    OR public.cc_request_user() = player1_id
+    OR public.cc_request_user() = player2_id
   );
 
 -- Match rounds: NEVER expose uncompleted round answers directly to clients via RLS!
@@ -58,7 +58,7 @@ CREATE POLICY "match_rounds_read_only_after_completion" ON public.match_rounds
     AND EXISTS (
       SELECT 1 FROM public.matches m
       WHERE m.id = match_rounds.match_id
-        AND (m.state IN ('MATCH_COMPLETED', 'ABANDONED') OR auth.uid() IN (m.player1_id, m.player2_id))
+        AND (m.state IN ('MATCH_COMPLETED', 'ABANDONED') OR public.cc_request_user() IN (m.player1_id, m.player2_id))
     )
   );
 
@@ -74,20 +74,20 @@ CREATE POLICY "player_answers_read_after_round" ON public.player_answers
 
 -- Daily challenges: answers hidden until completed/backend served; attempts readable by owner
 CREATE POLICY "daily_attempts_owner_read" ON public.daily_challenge_attempts
-  FOR SELECT USING (auth.uid() = player_id);
+  FOR SELECT USING (public.cc_request_user() = player_id);
 
 -- Friendships: participants only
 CREATE POLICY "friendships_participant_read" ON public.friendships
-  FOR SELECT USING (auth.uid() IN (requester_id, addressee_id));
+  FOR SELECT USING (public.cc_request_user() IN (requester_id, addressee_id));
 
 CREATE POLICY "friendships_requester_insert" ON public.friendships
-  FOR INSERT WITH CHECK (auth.uid() = requester_id AND status = 'pending');
+  FOR INSERT WITH CHECK (public.cc_request_user() = requester_id AND status = 'pending');
 
 CREATE POLICY "friendships_participant_update" ON public.friendships
-  FOR UPDATE USING (auth.uid() IN (requester_id, addressee_id));
+  FOR UPDATE USING (public.cc_request_user() IN (requester_id, addressee_id));
 
 CREATE POLICY "friendships_participant_delete" ON public.friendships
-  FOR DELETE USING (auth.uid() IN (requester_id, addressee_id));
+  FOR DELETE USING (public.cc_request_user() IN (requester_id, addressee_id));
 
 -- =============================================================================
 -- Transactional Idempotent Match Finalization Function (Server Service Role Only)
@@ -106,7 +106,7 @@ CREATE OR REPLACE FUNCTION public.finalize_match_transaction(
   p_p2_delta INTEGER
 ) RETURNS BOOLEAN
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 AS $$
 DECLARE
   v_match RECORD;

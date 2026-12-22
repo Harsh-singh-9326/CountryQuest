@@ -10,7 +10,12 @@ export function ConnectionBanner() {
   const { connectionStatus, connectionError, retryConnection } = useSocket();
 
   if (!user) return null;
-  if (connectionStatus === 'connected' || connectionStatus === 'idle') return null;
+  if (
+    connectionStatus === 'connected' ||
+    connectionStatus === 'idle' ||
+    connectionStatus === 'connecting'
+  )
+    return null;
 
   const isError = connectionStatus === 'error';
 

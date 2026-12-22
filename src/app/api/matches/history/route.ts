@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   }
 
   const url = new URL(request.url);
-  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit') || 25)));
+  const limit = Math.min(50, Math.max(1, Math.trunc(Number(url.searchParams.get('limit'))) || 25));
 
   const db = await getDb();
   const matches = await db.getMatchHistory(session.id, limit);

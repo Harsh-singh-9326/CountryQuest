@@ -1786,15 +1786,15 @@
       -18
     ],
     "bbox": [
-      -180.0144,
-      -16.5417,
-      -179.8992,
-      -16.4324
+      177.0048,
+      -19.1753,
+      181.7496,
+      -12.4778
     ],
     "areaKm2": 18272,
     "eligibleFlagRoulette": true,
     "eligibleCountryHangman": true,
-    "eligibleBorderBattle": false,
+    "eligibleBorderBattle": true,
     "sovereigntyStatus": "sovereign"
   },
   {

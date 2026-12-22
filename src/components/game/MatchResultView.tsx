@@ -12,8 +12,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { playCue } from '../providers/Effects';
+import { useEffect, useState } from 'react';
 import { GAME_MODE_META } from '../../shared/constants';
 import { buildMatchShareText } from '../../shared/share';
 import type { MatchEndPayload } from '../../shared/types';
@@ -24,30 +24,24 @@ import { TierBadge } from '../ui/TierBadge';
 
 export function MatchResultView({ result }: { result: MatchEndPayload }) {
   const { user } = useAuth();
-  const { rematchStatus, sendRematch } = useSocket();
-  const router = useRouter();
-
+  const { rematchStatus: status, sendRematch, activeMatch } = useSocket();
+  const rematchStatus = status?.matchId === result.matchId ? status : null;
+  const [error, setError] = useState('');
   useEffect(() => {
-    if (rematchStatus?.newMatchId) {
-      router.push(`/match/${rematchStatus.newMatchId}`);
-    }
-  }, [rematchStatus, router]);
-
+    if (activeMatch?.matchId === result.matchId)
+      playCue(result.winnerId === user?.id ? 'win' : result.isDraw ? 'start' : 'miss');
+  }, [result.matchId, result.winnerId, result.isDraw, user?.id, activeMatch?.matchId]);
   const playerIds = Object.keys(result.players);
   const me = (user ? result.players[user.id] : null) ?? result.players[playerIds[0]];
   const opponent =
-    playerIds
-      .map((id) => result.players[id])
-      .find((p) => p.playerId !== me.playerId) ?? me;
+    playerIds.map((id) => result.players[id]).find((p) => p.playerId !== me.playerId) ?? me;
 
   const isWinner = !result.isDraw && result.winnerId === me.playerId;
   const isLoser = !result.isDraw && result.loserId === me.playerId;
   const scoreDiff = me.totalScore - opponent.totalScore;
-  const myRematchAccepted = Boolean(
-    user && rematchStatus?.acceptedPlayerIds.includes(user.id)
-  );
+  const myRematchAccepted = Boolean(user && rematchStatus?.acceptedPlayerIds.includes(user.id));
   const opponentRematchAccepted = Boolean(
-    rematchStatus?.acceptedPlayerIds.some((id) => id !== user?.id)
+    rematchStatus?.acceptedPlayerIds.some((id) => id !== user?.id),
   );
   const shareText = buildMatchShareText({
     mode: result.mode,
@@ -63,7 +57,7 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
   });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
+    <div className="results mx-auto max-w-5xl px-4 py-8 space-y-6">
       {/* Winner / Draw / Abandonment Banner */}
       <div className="rounded-2xl border border-[#25334F] bg-[#11192B] p-6 sm:p-8 text-center">
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#25334F] bg-[#182238]">
@@ -81,23 +75,24 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
           {result.isAiMatch
             ? 'AI Battle (Unranked)'
             : result.state === 'ABANDONED'
-            ? 'Technical Abandonment'
-            : 'Final Result'}
+              ? 'Technical Abandonment'
+              : 'Final Result'}
         </p>
 
         <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-tight text-white">
           {result.isDraw
             ? 'Match Drawn'
             : isWinner
-            ? 'Victory!'
-            : isLoser
-            ? 'Defeat'
-            : `${result.players[result.winnerId ?? '']?.username ?? 'Winner'} Wins`}
+              ? 'Victory!'
+              : isLoser
+                ? 'Defeat'
+                : `${result.players[result.winnerId ?? '']?.username ?? 'Winner'} Wins`}
         </h1>
 
+        {result.abandonmentReason === 'forfeit' && <p>Match ended by forfeit.</p>}
         {result.state === 'ABANDONED' && result.abandonmentReason === 'disconnect_timeout' && (
           <p className="mt-2 text-sm text-amber-300">
-            Match ended early due to a 15-second opponent connection timeout (technical abandonment).
+            A player disconnected for more than 15 seconds.
           </p>
         )}
 
@@ -124,11 +119,7 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
               </div>
               <div className="text-xs font-mono text-slate-400">
                 {me.ratingBefore} → {me.ratingAfter}{' '}
-                <span
-                  className={
-                    me.ratingDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                  }
-                >
+                <span className={me.ratingDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
                   ({me.ratingDelta >= 0 ? `+${me.ratingDelta}` : me.ratingDelta})
                 </span>
               </div>
@@ -175,9 +166,7 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
                   <>
                     {opponent.ratingBefore} → {opponent.ratingAfter}{' '}
                     <span
-                      className={
-                        opponent.ratingDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                      }
+                      className={opponent.ratingDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}
                     >
                       (
                       {opponent.ratingDelta >= 0
@@ -208,9 +197,7 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
           <div className="rounded-lg border border-[#25334F] bg-[#182238]/60 p-3">
             <div className="text-xs text-slate-400">Avg Response</div>
             <div className="mt-1 text-lg font-mono font-semibold text-white">
-              {me.avgResponseTimeMs !== null
-                ? `${(me.avgResponseTimeMs / 1000).toFixed(2)}s`
-                : '—'}
+              {me.avgResponseTimeMs !== null ? `${(me.avgResponseTimeMs / 1000).toFixed(2)}s` : '—'}
             </div>
           </div>
           <div className="rounded-lg border border-[#25334F] bg-[#182238]/60 p-3">
@@ -220,8 +207,8 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
                 result.isAiMatch
                   ? 'text-slate-300'
                   : me.ratingDelta >= 0
-                  ? 'text-emerald-400'
-                  : 'text-rose-400'
+                    ? 'text-emerald-400'
+                    : 'text-rose-400'
               }`}
             >
               {result.isAiMatch
@@ -239,23 +226,34 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
 
         {/* Action Buttons — never auto-starts next match */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          {user && (result.players[user.id] !== undefined) && (
-            <button
-              type="button"
-              onClick={() => void sendRematch(result.matchId, true)}
-              disabled={myRematchAccepted || Boolean(rematchStatus?.declinedByPlayerId)}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60"
-            >
-              <RefreshCw className="h-4 w-4" />
-              {rematchStatus?.declinedByPlayerId
-                ? 'Rematch Declined'
-                : myRematchAccepted
-                ? 'Waiting for Opponent...'
-                : opponentRematchAccepted
-                ? 'Accept Rematch!'
-                : 'Rematch'}
+          {error && <p role="alert">{error}</p>}
+          {opponentRematchAccepted && !myRematchAccepted && !rematchStatus?.declinedByPlayerId && (
+            <button className="mini" onClick={() => void sendRematch(result.matchId, false)}>
+              Decline
             </button>
           )}
+          {user &&
+            activeMatch?.matchId === result.matchId &&
+            result.players[user.id] !== undefined && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await sendRematch(result.matchId, true);
+                  if (!res.ok) setError(res.error || 'Rematch expired');
+                }}
+                disabled={myRematchAccepted || Boolean(rematchStatus?.declinedByPlayerId)}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60"
+              >
+                <RefreshCw className="h-4 w-4" />
+                {rematchStatus?.declinedByPlayerId
+                  ? 'Rematch Declined'
+                  : myRematchAccepted
+                    ? 'Waiting for Opponent...'
+                    : opponentRematchAccepted
+                      ? 'Accept Rematch!'
+                      : 'Rematch'}
+              </button>
+            )}
           <Link
             href={result.isAiMatch ? '/play-ai' : '/play'}
             className="inline-flex items-center gap-2 rounded-lg border border-[#25334F] bg-[#182238] px-4 py-2.5 text-sm font-medium text-slate-100 hover:bg-[#202d49]"
@@ -292,9 +290,7 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
       {/* Per-Challenge Breakdown */}
       <div className="rounded-xl border border-[#25334F] bg-[#11192B] overflow-hidden">
         <div className="border-b border-[#25334F] px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-white">
-            Challenge-by-Challenge Breakdown
-          </h2>
+          <h2 className="text-sm font-semibold text-white">Challenge-by-Challenge Breakdown</h2>
         </div>
         <div className="divide-y divide-[#25334F]">
           {result.rounds.map((r) => {
@@ -306,21 +302,15 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5"
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-slate-400 w-8">
-                    #{r.roundNumber}
-                  </span>
+                  <span className="font-mono text-xs text-slate-400 w-8">#{r.roundNumber}</span>
                   <img
                     src={r.correctCountry.flagUrl}
                     alt={r.correctCountry.name}
                     className="h-7 w-10 rounded border border-[#25334F] object-cover"
                   />
                   <div>
-                    <div className="text-sm font-medium text-white">
-                      {r.correctCountry.name}
-                    </div>
-                    <div className="text-xs text-slate-400">
-                      {r.correctCountry.iso3}
-                    </div>
+                    <div className="text-sm font-medium text-white">{r.correctCountry.name}</div>
+                    <div className="text-xs text-slate-400">{r.correctCountry.iso3}</div>
                   </div>
                 </div>
 
@@ -332,9 +322,7 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
                       <XCircle className="h-4 w-4 text-rose-400" />
                     )}
                     <span className="text-slate-300">{me.username}:</span>
-                    <span className="font-semibold text-white">
-                      +{myRound?.pointsAwarded ?? 0}
-                    </span>
+                    <span className="font-semibold text-white">+{myRound?.pointsAwarded ?? 0}</span>
                     {myRound?.responseTimeMs != null && (
                       <span className="text-slate-500">
                         ({(myRound.responseTimeMs / 1000).toFixed(1)}s)

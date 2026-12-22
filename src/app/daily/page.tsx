@@ -1,10 +1,10 @@
 'use client';
 
 import { Calendar, CheckCircle2, Lock, Send, Trophy, XCircle } from 'lucide-react';
-import Link from 'next/link';
+import { QuickPlayCard } from '@/components/auth/QuickPlayCard';
 import { useEffect, useState } from 'react';
 import { CountrySilhouette } from '../../components/game/CountrySilhouette';
-import { WorldMapPicker } from '../../components/game/WorldMapPicker';
+import { WorldMapPicker } from '../../components/game/LazyMap';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { ShareOnXButton } from '../../components/ui/ShareOnXButton';
 import { GAME_MODE_META } from '../../shared/constants';
@@ -18,6 +18,7 @@ interface DailyResponse {
   payload: {
     mode: GameMode;
     flagUrl?: string;
+    region?: string;
     pattern?: string[];
     wordLengths?: number[];
     silhouette?: SilhouetteGeometry;
@@ -48,7 +49,7 @@ interface DailyResponse {
 }
 
 export default function DailyChallengePage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [data, setData] = useState<DailyResponse | null>(null);
   const [selectedIso3, setSelectedIso3] = useState<string | null>(null);
   const [selectedName, setSelectedName] = useState<string | null>(null);
@@ -56,48 +57,69 @@ export default function DailyChallengePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadDaily = () => {
-    fetch('/api/daily', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((d: DailyResponse) => setData(d));
-  };
-
   useEffect(() => {
-    loadDaily();
+    if (!user) return;
+    const controller = new AbortController();
+    setData(null);
+    setError('');
+    fetch('/api/daily', { cache: 'no-store', signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then(setData)
+      .catch(() => {
+        if (!controller.signal.aborted) setError('Unable to load the challenge. Refresh to retry.');
+      });
+    return () => controller.abort();
   }, [user?.id]);
-
+  if (loading) return null;
+  if (!user)
+    return (
+      <div className="mx-auto max-w-xl px-4 py-12 space-y-5">
+        <h1 className="text-center">Daily Challenge</h1>
+        <p className="text-center">One guess per day. Your time starts when the challenge loads.</p>
+        <QuickPlayCard ctaLabel="Start challenge" />
+      </div>
+    );
   const submitDaily = async (answer: string) => {
     if (!data?.startToken || submitting) return;
     setSubmitting(true);
     setError(null);
-    const res = await fetch('/api/daily', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answer, startToken: data.startToken }),
-    });
-    const out = await res.json();
-    setSubmitting(false);
-    if (!res.ok) {
-      setError(out.error || 'Submission failed');
-      return;
+    try {
+      const res = await fetch('/api/daily', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answer, startToken: data.startToken }),
+      });
+      const out = await res.json();
+
+      if (!res.ok) {
+        setError(out.error || 'Submission failed');
+        return;
+      }
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              attempt: out.attempt,
+              revealedCountry: out.revealedCountry,
+              leaderboard: out.leaderboard,
+              startToken: null,
+            }
+          : prev,
+      );
+    } catch {
+      setError('Connection lost. Refresh to check your result.');
+    } finally {
+      setSubmitting(false);
     }
-    setData((prev) =>
-      prev
-        ? {
-            ...prev,
-            attempt: out.attempt,
-            revealedCountry: out.revealedCountry,
-            leaderboard: out.leaderboard,
-            startToken: null,
-          }
-        : prev
-    );
   };
 
   if (!data) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12 text-sm text-slate-400">
-        Loading today&apos;s Daily Challenge...
+        {error || 'Loading daily challenge…'}
       </div>
     );
   }
@@ -109,19 +131,10 @@ export default function DailyChallengePage() {
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
             <Calendar className="h-4 w-4" /> Daily Challenge • {data.challengeDate} UTC
           </div>
-          <h1 className="mt-1 text-2xl font-bold text-white">
-            {GAME_MODE_META[data.mode].label}
-          </h1>
+          <h1 className="mt-1 text-2xl font-bold text-white">{GAME_MODE_META[data.mode].label}</h1>
         </div>
 
-        {!user && (
-          <Link
-            href="/auth/login"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
-          >
-            Sign in to record your score
-          </Link>
-        )}
+        <p>One guess · Up to 130 points</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -146,9 +159,7 @@ export default function DailyChallengePage() {
                       </span>
                     )}
                   </div>
-                  <div className="text-xl font-bold text-white">
-                    {data.revealedCountry.name}
-                  </div>
+                  <div className="text-xl font-bold text-white">{data.revealedCountry.name}</div>
                   <div className="text-xs text-slate-400">
                     {data.revealedCountry.region} •{' '}
                     {(data.attempt.responseTimeMs / 1000).toFixed(2)}s
@@ -189,9 +200,7 @@ export default function DailyChallengePage() {
                           Locate this country on the world map.
                         </p>
                         {selectedName && (
-                          <p className="mt-1 text-xs text-blue-300">
-                            Selected: {selectedName}
-                          </p>
+                          <p className="mt-1 text-xs text-blue-300">Selected: {selectedName}</p>
                         )}
                       </div>
                     </div>
@@ -219,7 +228,7 @@ export default function DailyChallengePage() {
               {data.mode === 'COUNTRY_HANGMAN' && data.payload.pattern && (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-300">
-                    Identify today&apos;s country from its letter pattern:
+                    Name this country in {data.payload.region}.
                   </p>
                   <div className="flex flex-wrap justify-center gap-2 rounded-xl border border-[#25334F] bg-[#0B111E] p-6">
                     {data.payload.pattern.map((ch, idx) =>
@@ -232,7 +241,7 @@ export default function DailyChallengePage() {
                         >
                           {ch === '_' ? '' : ch}
                         </div>
-                      )
+                      ),
                     )}
                   </div>
                   <form
@@ -248,7 +257,7 @@ export default function DailyChallengePage() {
                       onChange={(e) => setHangmanGuess(e.target.value)}
                       disabled={!user || submitting}
                       placeholder="Enter country name..."
-                      className="flex-1 rounded-lg border border-[#25334F] bg-[#0B111E] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-[#25334F] bg-[#0B111E] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                     />
                     <button
                       type="submit"
@@ -262,30 +271,28 @@ export default function DailyChallengePage() {
                 </div>
               )}
 
-              {data.mode === 'BORDER_BATTLE' &&
-                data.payload.silhouette &&
-                data.payload.choices && (
-                  <div className="space-y-4">
-                    <CountrySilhouette silhouette={data.payload.silhouette} />
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      {data.payload.choices.map((c) => (
-                        <button
-                          key={c.choiceId}
-                          type="button"
-                          disabled={!user || submitting}
-                          onClick={() => void submitDaily(c.choiceId)}
-                          className="rounded-xl border border-[#25334F] bg-[#0B111E] p-2.5 hover:border-blue-500 disabled:opacity-50"
-                        >
-                          <img
-                            src={c.flagUrl}
-                            alt="Daily flag choice"
-                            className="w-full aspect-[4/3] rounded object-cover"
-                          />
-                        </button>
-                      ))}
-                    </div>
+              {data.mode === 'BORDER_BATTLE' && data.payload.silhouette && data.payload.choices && (
+                <div className="space-y-4">
+                  <CountrySilhouette silhouette={data.payload.silhouette} />
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {data.payload.choices.map((c, i) => (
+                      <button
+                        key={c.choiceId}
+                        type="button"
+                        disabled={!user || submitting}
+                        onClick={() => void submitDaily(c.choiceId)}
+                        className="rounded-xl border border-[#25334F] bg-[#0B111E] p-2.5 hover:border-blue-500 disabled:opacity-50"
+                      >
+                        <img
+                          src={c.flagUrl}
+                          alt={'Daily flag choice ' + (i + 1)}
+                          className="w-full aspect-[4/3] rounded object-cover"
+                        />
+                      </button>
+                    ))}
                   </div>
-                )}
+                </div>
+              )}
 
               {error && <p className="text-xs text-rose-300">{error}</p>}
             </div>
@@ -305,10 +312,7 @@ export default function DailyChallengePage() {
           ) : (
             <div className="divide-y divide-[#25334F]">
               {data.leaderboard.map((row, idx) => (
-                <div
-                  key={row.id}
-                  className="flex items-center justify-between px-4 py-2.5 text-xs"
-                >
+                <div key={row.id} className="flex items-center justify-between px-4 py-2.5 text-xs">
                   <div className="flex items-center gap-2.5">
                     <span className="font-mono text-slate-400 w-4">#{idx + 1}</span>
                     {row.avatarUrl && (

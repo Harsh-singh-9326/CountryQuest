@@ -1,232 +1,207 @@
 'use client';
-
-import {
-  Bot,
-  Calendar,
-  Compass,
-  History,
-  LogOut,
-  Menu,
-  Settings,
-  Smile,
-  Swords,
-  Trophy,
-  User,
-  X,
-} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Settings, Volume2, VolumeX, X, ChevronDown, House, BookOpen } from 'lucide-react';
+import { useEffects } from '../providers/Effects';
 import { useAuth } from '../providers/AuthProvider';
 import { useSocket } from '../providers/SocketProvider';
+import { PixelIcon } from '../ui/PixelIcon';
+import { isTerminalMatchState } from '@/shared/state-machine';
+import { GAME_MODE_META } from '@/shared/constants';
 
 export function Navbar() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { user, logout } = useAuth();
-  const { connectionStatus } = useSocket();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const navItems = [
-    { href: '/dashboard', label: 'Dashboard', icon: Compass },
-    { href: '/play', label: 'Play Online', icon: Swords },
-    { href: '/play-ai', label: 'Play AI', icon: Bot },
-    { href: '/daily', label: 'Daily', icon: Calendar },
-    { href: '/emotes', label: 'Emotes', icon: Smile },
-    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-    { href: '/history', label: 'History', icon: History },
-  ];
-
-  const handleLogout = async () => {
-    await logout();
-    router.push('/');
-  };
-
+  const path = usePathname(),
+    router = useRouter(),
+    home = path === '/';
+  const { user, settings, logout } = useAuth();
+  const { activeMatch, queueStatus, leaveQueue } = useSocket();
+  const { sound, motion, toggle } = useEffects();
+  const [panel, setPanel] = useState<'Settings' | 'Player' | 'How to play' | null>(null);
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    setPanel(null);
+  }, [path]);
+  useEffect(() => {
+    if (panel) ref.current?.showModal();
+    else ref.current?.close();
+  }, [panel]);
+  const live = activeMatch && !isTerminalMatchState(activeMatch.state);
+  const muted = !sound || settings?.soundEnabled === false;
   return (
-    <header className="sticky top-0 z-40 border-b border-[#25334F] bg-[#0B111E]/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6">
-          <Link href={user ? '/dashboard' : '/'} className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
-              <Compass className="h-4 w-4" />
-            </div>
-            <span className="text-base font-semibold tracking-tight text-white">
-              Country Clash
-            </span>
+    <>
+      <header className="topbar">
+        {!home && (
+          <Link className="mini" href="/" aria-label="Main menu">
+            <House size={21} />
+            <span>Menu</span>
           </Link>
-
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const active =
-                pathname === item.href ||
-                (item.href !== '/' && pathname.startsWith(item.href));
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#182238] text-white border border-[#25334F]'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-[#11192B]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="hidden md:flex items-center gap-3">
-          {user ? (
-            <>
-              <div
-                className="flex items-center gap-1.5 rounded-full border border-[#25334F] bg-[#11192B] px-2.5 py-1 text-xs"
-                title={`Real-time server: ${connectionStatus}`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    connectionStatus === 'connected'
-                      ? 'bg-emerald-400'
-                      : connectionStatus === 'reconnecting' || connectionStatus === 'connecting'
-                      ? 'bg-amber-400 animate-pulse'
-                      : 'bg-rose-400'
-                  }`}
-                />
-                <span className="text-slate-300 font-mono">{user.rating} Elo</span>
-              </div>
-
-              <Link
-                href="/profile"
-                className="flex items-center gap-2 rounded-md border border-[#25334F] bg-[#11192B] px-2.5 py-1 text-sm text-slate-200 hover:bg-[#182238]"
-              >
-                <img
-                  src={user.avatarUrl}
-                  alt={user.username}
-                  className="h-5 w-5 rounded"
-                />
-                {user.flagUrl && (
-                  <img
-                    src={user.flagUrl}
-                    alt={user.countryName ?? 'Flag'}
-                    title={user.countryName}
-                    className="h-3.5 w-5 rounded-sm object-cover"
-                  />
-                )}
-                <span className="font-medium">{user.username}</span>
-              </Link>
-
-              <Link
-                href="/settings"
-                className="rounded-md p-1.5 text-slate-400 hover:bg-[#182238] hover:text-white"
-                aria-label="Settings"
-              >
-                <Settings className="h-4 w-4" />
-              </Link>
-
-              <button
-                onClick={handleLogout}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-[#182238] hover:text-rose-400"
-                aria-label="Sign out"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/auth/login"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/auth/register"
-                className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors"
-              >
-                Create Account
-              </Link>
-            </div>
-          )}
-        </div>
-
+        )}
+        <Link className="mini" href="/leaderboard" aria-label="Leaderboard">
+          <PixelIcon name="trophy" />
+          <span>Leaderboard</span>
+        </Link>
+        <div className="grow" />
+        {!home && (
+          <button className="mini" aria-label="How to play" onClick={() => setPanel('How to play')}>
+            <BookOpen size={21} />
+          </button>
+        )}
         <button
-          onClick={() => setMobileOpen((o) => !o)}
-          className="md:hidden rounded-md p-2 text-slate-300 hover:bg-[#182238]"
-          aria-label="Toggle navigation"
+          className="mini"
+          aria-label={muted ? 'Enable sound' : 'Mute sound'}
+          onClick={() =>
+            settings?.soundEnabled === false ? setPanel('Settings') : toggle('sound')
+          }
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {muted ? <VolumeX /> : <Volume2 />}
         </button>
-      </div>
-
-      {mobileOpen && (
-        <div className="md:hidden border-t border-[#25334F] bg-[#11192B] px-4 py-3 space-y-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className="block rounded-md px-3 py-2 text-sm font-medium text-slate-200 hover:bg-[#182238]"
-            >
-              {item.label}
-            </Link>
-          ))}
-          {user ? (
+        <button className="mini" aria-label="Settings" onClick={() => setPanel('Settings')}>
+          <Settings />
+        </button>
+        {user ? (
+          <button className="mini" onClick={() => setPanel('Player')} aria-label="Player menu">
+            <img src={user.avatarUrl} alt="" width="25" />
+            <span className="truncate max-w-32">{user.username}</span>
+            <ChevronDown size={16} />
+          </button>
+        ) : (
+          <Link href="/auth/login" className="mini login">
+            <PixelIcon name="person" />
+            Sign In
+          </Link>
+        )}
+      </header>
+      {live && path !== '/match/' + activeMatch.matchId && (
+        <Link className="return" href={'/match/' + activeMatch.matchId}>
+          Return to match · Clock running
+        </Link>
+      )}
+      {queueStatus.inQueue && path !== '/matchmaking' && (
+        <button className="return" onClick={() => void leaveQueue()}>
+          Searching for an opponent · Cancel search
+        </button>
+      )}
+      <dialog
+        className="pop"
+        ref={ref}
+        aria-label={panel || 'Menu'}
+        onCancel={() => setPanel(null)}
+        onClick={(e) => {
+          if (e.target === ref.current) setPanel(null);
+        }}
+      >
+        <section className="space-y-4 p-6">
+          <div className="flex justify-between items-center">
+            <h2>{panel}</h2>
+            <button aria-label="Close" className="mini" onClick={() => setPanel(null)}>
+              <X />
+            </button>
+          </div>
+          {panel === 'Player' && user && (
             <>
-              <Link
-                href="/profile"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-200 hover:bg-[#182238]"
-              >
-                <User className="h-4 w-4" />
-                {user.flagUrl && (
-                  <img
-                    src={user.flagUrl}
-                    alt={user.countryName ?? 'Flag'}
-                    className="h-3.5 w-5 rounded-sm object-cover"
-                  />
-                )}
-                {user.username} ({user.rating} Elo)
-              </Link>
-              <Link
-                href="/settings"
-                onClick={() => setMobileOpen(false)}
-                className="block rounded-md px-3 py-2 text-sm text-slate-200 hover:bg-[#182238]"
-              >
-                Settings & Friends
-              </Link>
+              <div>
+                {user.username} · {user.rating} Elo · {user.tier}
+              </div>
+              <nav className="grid grid-cols-2 gap-3">
+                {[
+                  ['dashboard', 'Dashboard'],
+                  ['profile', 'Profile'],
+                  ['history', 'Ranked history'],
+                  ['ai-history', 'AI history'],
+                  ['emotes', 'Emote deck'],
+                  ['settings', 'Settings & friends'],
+                  ['play', 'Play online'],
+                  ['play-ai', 'Play vs AI'],
+                  ['daily', 'Daily challenge'],
+                ].map(([href, label]) => (
+                  <Link
+                    key={href}
+                    href={'/' + href}
+                    className="mini"
+                    onClick={() => setPanel(null)}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
               <button
-                onClick={() => {
-                  setMobileOpen(false);
-                  void handleLogout();
+                className="text-rose-300"
+                onClick={async () => {
+                  if (
+                    user.isGuest &&
+                    !confirm('Signing out ends access to this guest profile. Continue?')
+                  )
+                    return;
+                  await logout();
+                  setPanel(null);
+                  router.push('/');
                 }}
-                className="w-full text-left rounded-md px-3 py-2 text-sm text-rose-400 hover:bg-[#182238]"
               >
                 Sign out
               </button>
             </>
-          ) : (
-            <div className="pt-2 flex gap-2">
-              <Link
-                href="/auth/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center rounded-md border border-[#25334F] py-2 text-sm text-slate-200"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/auth/register"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center rounded-md bg-blue-600 py-2 text-sm font-medium text-white"
-              >
-                Register
-              </Link>
-            </div>
           )}
-        </div>
+          {panel === 'Settings' && (
+            <>
+              <p>On this device</p>
+              <label>
+                <input type="checkbox" checked={sound} onChange={() => toggle('sound')} /> Sound
+                effects
+              </label>
+              <label>
+                <input type="checkbox" checked={motion} onChange={() => toggle('motion')} />{' '}
+                Animations
+              </label>
+              {settings && (!settings.soundEnabled || !settings.animationsEnabled) && (
+                <p>
+                  Your profile also disables{' '}
+                  {[!settings.soundEnabled && 'sound', !settings.animationsEnabled && 'animations']
+                    .filter(Boolean)
+                    .join(' and ')}
+                  .
+                </p>
+              )}
+              {user && (
+                <Link className="mini" onClick={() => setPanel(null)} href="/settings">
+                  Player settings & friends
+                </Link>
+              )}
+            </>
+          )}
+          {panel === 'How to play' && (
+            <>
+              <p>
+                Race a real player for Elo or practice against AI. Each duel has one mode, five
+                rounds and 20 seconds per round.
+              </p>
+              {Object.entries(GAME_MODE_META).map(([key, m]) => (
+                <p key={key}>
+                  <strong className="block text-amber-300">{m.label}</strong>
+                  {m.rules}
+                </p>
+              ))}
+              <p>
+                Map and flag answers earn 100 points. In all modes, finish correctly first for 20
+                extra points and earn up to 30 for speed.
+              </p>
+              <p>
+                Highest score wins. Ties go to more correct answers, then less time on correct
+                answers. Daily challenges allow one submission per UTC day.
+              </p>
+            </>
+          )}
+          {live && (
+            <p className="text-amber-300">The match clock keeps running while this menu is open.</p>
+          )}
+        </section>
+      </dialog>
+      {home && (
+        <button className="help-link" onClick={() => setPanel('How to play')}>
+          <BookOpen size={21} />
+          How to Play
+        </button>
       )}
-    </header>
+    </>
   );
 }

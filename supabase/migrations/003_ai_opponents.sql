@@ -44,7 +44,7 @@ ALTER TABLE public.ai_matches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_player_stats ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "ai_matches_owner_read" ON public.ai_matches
-  FOR SELECT USING (auth.uid() = human_player_id);
+  FOR SELECT USING (public.cc_request_user() = human_player_id);
 
 CREATE POLICY "ai_player_stats_owner_read" ON public.ai_player_stats
-  FOR SELECT USING (auth.uid() = player_id);
+  FOR SELECT USING (public.cc_request_user() = player_id);

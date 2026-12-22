@@ -26,8 +26,15 @@ export function WorldMapPicker({
   const onSelectRef = useRef(onSelectCountry);
 
   const [hoveredName, setHoveredName] = useState<string | null>(null);
-  const [selectedName, setSelectedName] = useState<string | null>(null);
   const [territoryNotice, setTerritoryNotice] = useState<string | null>(null);
+  const [countries, setCountries] = useState<{ iso3: string; name: string }[]>([]);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    fetch('/api/countries', { cache: 'force-cache' })
+      .then((r) => r.json())
+      .then((d) => setCountries(d.countries ?? []))
+      .catch(() => {});
+  }, []);
   const [mapReady, setMapReady] = useState(false);
 
   disabledRef.current = disabled;
@@ -36,104 +43,115 @@ export function WorldMapPicker({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: {
-        version: 8,
-        name: 'CountryClashDark',
-        sources: {
-          countries: {
-            type: 'geojson',
-            data: '/geo/countries.geojson',
-            generateId: true,
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: {
+          version: 8,
+          name: 'CountryClashDark',
+          sources: {
+            countries: {
+              type: 'geojson',
+              data: '/geo/countries.geojson',
+              generateId: true,
+            },
           },
+          layers: [
+            {
+              id: 'ocean-bg',
+              type: 'background',
+              paint: {
+                'background-color': '#111842',
+              },
+            },
+            {
+              id: 'countries-fill',
+              type: 'fill',
+              source: 'countries',
+              paint: {
+                'fill-color': [
+                  'case',
+                  ['boolean', ['get', 'sovereign'], false],
+                  '#455898',
+                  '#111B2D',
+                ],
+                'fill-opacity': 0.92,
+              },
+            },
+            {
+              id: 'countries-hover',
+              type: 'fill',
+              source: 'countries',
+              filter: ['==', ['get', 'iso3'], '__NONE__'],
+              paint: {
+                'fill-color': '#7379dc',
+                'fill-opacity': 0.85,
+              },
+            },
+            {
+              id: 'countries-selected',
+              type: 'fill',
+              source: 'countries',
+              filter: ['==', ['get', 'iso3'], '__NONE__'],
+              paint: {
+                'fill-color': '#ed923d',
+                'fill-opacity': 0.85,
+              },
+            },
+            {
+              id: 'countries-correct-reveal',
+              type: 'fill',
+              source: 'countries',
+              filter: ['==', ['get', 'iso3'], '__NONE__'],
+              paint: {
+                'fill-color': '#10B981',
+                'fill-opacity': 0.85,
+              },
+            },
+            {
+              id: 'countries-borders',
+              type: 'line',
+              source: 'countries',
+              paint: {
+                'line-color': '#13224a',
+                'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 4, 1.3],
+              },
+            },
+            {
+              id: 'countries-selected-border',
+              type: 'line',
+              source: 'countries',
+              filter: ['==', ['get', 'iso3'], '__NONE__'],
+              paint: {
+                'line-color': '#93C5FD',
+                'line-width': 2.2,
+              },
+            },
+          ],
         },
-        layers: [
-          {
-            id: 'ocean-bg',
-            type: 'background',
-            paint: {
-              'background-color': '#070E1A',
-            },
-          },
-          {
-            id: 'countries-fill',
-            type: 'fill',
-            source: 'countries',
-            paint: {
-              'fill-color': [
-                'case',
-                ['boolean', ['get', 'sovereign'], false],
-                '#1B2A44',
-                '#111B2D',
-              ],
-              'fill-opacity': 0.92,
-            },
-          },
-          {
-            id: 'countries-hover',
-            type: 'fill',
-            source: 'countries',
-            filter: ['==', ['get', 'iso3'], '__NONE__'],
-            paint: {
-              'fill-color': '#2B4C7E',
-              'fill-opacity': 0.85,
-            },
-          },
-          {
-            id: 'countries-selected',
-            type: 'fill',
-            source: 'countries',
-            filter: ['==', ['get', 'iso3'], '__NONE__'],
-            paint: {
-              'fill-color': '#3B82F6',
-              'fill-opacity': 0.85,
-            },
-          },
-          {
-            id: 'countries-correct-reveal',
-            type: 'fill',
-            source: 'countries',
-            filter: ['==', ['get', 'iso3'], '__NONE__'],
-            paint: {
-              'fill-color': '#10B981',
-              'fill-opacity': 0.85,
-            },
-          },
-          {
-            id: 'countries-borders',
-            type: 'line',
-            source: 'countries',
-            paint: {
-              'line-color': '#33486B',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 4, 1.3],
-            },
-          },
-          {
-            id: 'countries-selected-border',
-            type: 'line',
-            source: 'countries',
-            filter: ['==', ['get', 'iso3'], '__NONE__'],
-            paint: {
-              'line-color': '#93C5FD',
-              'line-width': 2.2,
-            },
-          },
-        ],
-      },
-      center: [12, 20],
-      zoom: 1.35,
-      minZoom: 0.9,
-      maxZoom: 7,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchZoomRotate: true,
-    });
-
+        center: [12, 20],
+        zoom: Math.max(0, Math.log2((containerRef.current?.clientWidth || 800) / 512)),
+        minZoom: 0,
+        maxZoom: 7,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchZoomRotate: true,
+        renderWorldCopies: false,
+      });
+    } catch {
+      setFailed(true);
+      return;
+    }
     map.touchZoomRotate.disableRotation();
+    const timeout = setTimeout(() => setFailed(true), 9000);
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(containerRef.current);
 
     map.on('load', () => {
+      clearTimeout(timeout);
+      setFailed(false);
       setMapReady(true);
     });
 
@@ -174,18 +192,19 @@ export function WorldMapPicker({
       const isSovereign = props.sovereign === true || props.sovereign === 'true';
       if (!isSovereign || !props.iso3 || !props.name) {
         setTerritoryNotice(
-          `${props.name || 'This area'} is a non-sovereign territory and not in the sovereign country pool.`
+          `${props.name || 'This area'} is a non-sovereign territory and not in the sovereign country pool.`,
         );
         return;
       }
       setTerritoryNotice(null);
-      setSelectedName(props.name);
       onSelectRef.current({ iso3: props.iso3, name: props.name });
     });
 
     mapRef.current = map;
 
     return () => {
+      clearTimeout(timeout);
+      observer.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -195,7 +214,6 @@ export function WorldMapPicker({
     const map = mapRef.current;
     if (!map || !mapReady) return;
     const filterVal = selectedIso3 ?? '__NONE__';
-    if (!selectedIso3) setSelectedName(null);
     map.setFilter('countries-selected', ['==', ['get', 'iso3'], filterVal]);
     map.setFilter('countries-selected-border', ['==', ['get', 'iso3'], filterVal]);
   }, [selectedIso3, mapReady]);
@@ -209,30 +227,53 @@ export function WorldMapPicker({
       map.flyTo({
         center: revealCentroid,
         zoom: Math.max(map.getZoom(), 2.8),
-        duration: 600,
+        duration: document.documentElement.classList.contains('still') ? 0 : 600,
+      });
+    } else {
+      setTerritoryNotice(null);
+      map.jumpTo({
+        center: [12, 20],
+        zoom: Math.max(0, Math.log2(map.getContainer().clientWidth / 512)),
       });
     }
   }, [revealCorrectIso3, revealCentroid, mapReady]);
 
   const handleResetView = () => {
-    mapRef.current?.flyTo({ center: [12, 20], zoom: 1.35, duration: 400 });
+    mapRef.current?.flyTo({
+      center: [12, 20],
+      zoom: Math.max(0, Math.log2((containerRef.current?.clientWidth || 800) / 512)),
+      duration: 400,
+    });
   };
 
   return (
-    <div className="relative w-full h-[360px] sm:h-[440px] lg:h-[500px] rounded-xl border border-[#25334F] bg-[#070E1A] overflow-hidden">
+    <div className="relative w-full h-[clamp(280px,49svh,570px)] rounded-xl border border-[#25334F] bg-[#111842] overflow-hidden">
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Map status bar top-left */}
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2">
-        {selectedName ? (
-          <div className="rounded-md border border-blue-400/50 bg-[#0B111E]/90 px-2.5 py-1 text-xs font-medium text-blue-200 shadow">
-            Selected: <span className="font-semibold text-white">{selectedName}</span>
-          </div>
-        ) : (
-          <div className="rounded-md border border-[#25334F] bg-[#0B111E]/85 px-2.5 py-1 text-xs text-slate-300">
-            Click or tap a country on the map
-          </div>
-        )}
+        <select
+          aria-label="Select country"
+          className="pointer-events-auto max-w-[195px] rounded-lg bg-[#121740] border border-indigo-400 px-2 py-2 text-sm"
+          value={selectedIso3 ?? ''}
+          disabled={disabled}
+          onChange={(e) => {
+            const country = countries.find((c) => c.iso3 === e.target.value);
+            if (country) {
+              setTerritoryNotice(null);
+              onSelectCountry(country);
+            }
+          }}
+        >
+          <option value="" disabled>
+            Map or country list
+          </option>
+          {countries.map((c) => (
+            <option value={c.iso3} key={c.iso3}>
+              {c.name}
+            </option>
+          ))}
+        </select>
         {hoveredName && (
           <div className="hidden sm:block rounded-md border border-[#25334F] bg-[#0B111E]/85 px-2.5 py-1 text-xs text-slate-200">
             {hoveredName}
@@ -276,9 +317,9 @@ export function WorldMapPicker({
       </div>
 
       {!mapReady && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#070E1A]/80 text-sm text-slate-400">
+        <div className="pointer-events-none absolute inset-x-0 inset-y-16 flex items-center justify-center bg-[#111842]/80 text-sm text-slate-400">
           <Crosshair className="mr-2 h-4 w-4 animate-spin text-blue-400" />
-          Loading interactive world map...
+          {failed ? 'Map unavailable. Use the country list above.' : 'Loading world map…'}
         </div>
       )}
     </div>

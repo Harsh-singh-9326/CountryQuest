@@ -113,7 +113,7 @@ export default function SettingsPage() {
 
   const handleFriendAction = async (
     friendshipId: string,
-    action: 'accept' | 'decline' | 'remove'
+    action: 'accept' | 'decline' | 'remove',
   ) => {
     const res = await fetch('/api/friends', {
       method: 'PATCH',
@@ -128,9 +128,7 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-sm text-slate-400">
-        Loading settings...
-      </div>
+      <div className="mx-auto max-w-4xl px-4 py-12 text-sm text-slate-400">Loading settings...</div>
     );
   }
 
@@ -163,9 +161,7 @@ export default function SettingsPage() {
         <h2 className="text-base font-semibold text-white">Player Preferences</h2>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-2">
-            Profile Avatar
-          </label>
+          <label className="block text-xs font-medium text-slate-300 mb-2">Profile Avatar</label>
           <div className="flex flex-wrap gap-2.5">
             {AVATARS.map((av) => (
               <button
@@ -185,9 +181,7 @@ export default function SettingsPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
-            Country Flag
-          </label>
+          <label className="block text-xs font-medium text-slate-300 mb-1.5">Country Flag</label>
           <select
             value={countryIso2}
             onChange={(e) => setCountryIso2(e.target.value)}
@@ -256,7 +250,7 @@ export default function SettingsPage() {
 
       {/* Friends Management */}
       <div className="rounded-2xl border border-[#25334F] bg-[#11192B] p-6 space-y-5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
             <Users className="h-4 w-4 text-blue-400" />
             Friends & Rivals
@@ -269,13 +263,13 @@ export default function SettingsPage() {
           </Link>
         </div>
 
-        <form onSubmit={handleAddFriend} className="flex gap-2">
+        <form onSubmit={handleAddFriend} className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={friendInput}
             onChange={(e) => setFriendInput(e.target.value)}
             placeholder="Add friend by exact username..."
-            className="flex-1 rounded-lg border border-[#25334F] bg-[#0B111E] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+            className="min-w-0 flex-1 rounded-lg border border-[#25334F] bg-[#0B111E] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
           />
           <button
             type="submit"
@@ -297,7 +291,7 @@ export default function SettingsPage() {
             {friends.map((f) => (
               <div
                 key={f.id}
-                className="flex items-center justify-between px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
               >
                 <Link
                   href={`/profile/${f.friendUsername}`}
@@ -309,16 +303,14 @@ export default function SettingsPage() {
                     className="h-8 w-8 rounded border border-[#25334F]"
                   />
                   <div>
-                    <div className="text-sm font-medium text-white">
-                      {f.friendUsername}
-                    </div>
+                    <div className="text-sm font-medium text-white">{f.friendUsername}</div>
                     <div className="text-xs font-mono text-slate-400">
                       {f.friendRating} Elo •{' '}
                       {f.status === 'accepted'
                         ? 'Friends'
                         : f.direction === 'incoming'
-                        ? 'Incoming Request'
-                        : 'Pending'}
+                          ? 'Incoming Request'
+                          : 'Pending'}
                     </div>
                   </div>
                 </Link>
@@ -342,10 +334,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      void handleFriendAction(
-                        f.id,
-                        f.status === 'pending' ? 'decline' : 'remove'
-                      )
+                      void handleFriendAction(f.id, f.status === 'pending' ? 'decline' : 'remove')
                     }
                     className="rounded p-1.5 text-slate-400 hover:bg-[#182238] hover:text-rose-400"
                     aria-label="Remove friend"

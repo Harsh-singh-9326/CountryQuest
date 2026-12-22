@@ -66,7 +66,12 @@ export function isPrivateOrLoopbackIp(ip: string): boolean {
   const clean = ip.replace(/^::ffff:/, '').trim();
   if (!clean) return true;
   if (clean === '127.0.0.1' || clean === '::1' || clean === 'localhost') return true;
-  if (clean.startsWith('10.') || clean.startsWith('192.168.') || clean.startsWith('fc') || clean.startsWith('fd')) {
+  if (
+    clean.startsWith('10.') ||
+    clean.startsWith('192.168.') ||
+    clean.startsWith('fc') ||
+    clean.startsWith('fd')
+  ) {
     return true;
   }
   const match172 = /^172\.(\d+)\./.exec(clean);
@@ -121,13 +126,16 @@ export async function detectCountryFromRequest(params: {
   const realIp = headers.get('x-real-ip')?.trim();
   const ip = params.clientIp || forwardedFor || realIp || '';
 
-  if (ip && !isPrivateOrLoopbackIp(ip)) {
+  if (process.env.ENABLE_IP_LOOKUP === 'true' && ip && !isPrivateOrLoopbackIp(ip)) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 1500);
-      const res = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code`, {
-        signal: controller.signal,
-      });
+      const res = await fetch(
+        `https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code`,
+        {
+          signal: controller.signal,
+        },
+      );
       clearTimeout(timer);
       if (res.ok) {
         const data = (await res.json()) as { success?: boolean; country_code?: string };

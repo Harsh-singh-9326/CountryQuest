@@ -142,9 +142,7 @@ function computeBBox(polygons: number[][][][]): [number, number, number, number]
  * - Filters out distant overseas territories (> 25 deg away from main landmass)
  *   so countries like France or Netherlands display their recognizable homeland silhouette.
  */
-function buildSilhouetteGeometry(
-  geometry: GeoFeature['geometry']
-): {
+function buildSilhouetteGeometry(geometry: GeoFeature['geometry']): {
   type: 'Polygon' | 'MultiPolygon';
   coordinates: number[][][] | number[][][][];
   bbox: [number, number, number, number];
@@ -190,7 +188,7 @@ function buildSilhouetteGeometry(
       if (c[0] - primary.centroid[0] < -180) shift = 360;
       if (shift === 0) return unwrapped;
       return unwrapped.map(([x, y]) => roundCoords([x + shift, y]));
-    })
+    }),
   );
 
   let pointCount = 0;
@@ -227,13 +225,13 @@ function main() {
   fs.mkdirSync(flagsOutDir, { recursive: true });
   fs.mkdirSync(geoOutDir, { recursive: true });
 
-  const geoCollection = topojson.feature(
-    atlas,
-    atlas.objects.countries
-  ) as unknown as { type: 'FeatureCollection'; features: GeoFeature[] };
+  const geoCollection = topojson.feature(atlas, atlas.objects.countries) as unknown as {
+    type: 'FeatureCollection';
+    features: GeoFeature[];
+  };
 
   const sovereignRaw = worldCountries.filter(
-    (c) => c.independent === true && c.ccn3 && c.cca2 && c.cca3
+    (c) => c.independent === true && c.ccn3 && c.cca2 && c.cca3,
   );
 
   const byNumeric = new Map<string, WorldCountryRaw>();
@@ -252,6 +250,18 @@ function main() {
     const numId = feat.id != null ? String(feat.id).padStart(3, '0') : '';
     const sovereign = byNumeric.get(numId);
 
+    // MapLibre wraps tiles at the dateline. A ring crossing from 180 to -180
+    // would otherwise draw a spurious edge across the entire map.
+    if (sovereign) {
+      const fix = (ring: number[][]) =>
+        ring.some(([x], i) => i > 0 && Math.abs(x - ring[i - 1][0]) > 180)
+          ? unwrapRingAntimeridian(ring)
+          : ring;
+      feat.geometry.coordinates =
+        feat.geometry.type === 'Polygon'
+          ? (feat.geometry.coordinates as number[][][]).map(fix)
+          : (feat.geometry.coordinates as number[][][][]).map((poly) => poly.map(fix));
+    }
     if (sovereign) {
       featureByNumeric.set(numId, feat);
       mapFeatures.push({
@@ -360,20 +370,14 @@ function main() {
 
   countriesOut.sort((a, b) => String(a.name).localeCompare(String(b.name)));
 
-  fs.writeFileSync(
-    path.join(dataDir, 'countries.json'),
-    JSON.stringify(countriesOut, null, 2)
-  );
-  fs.writeFileSync(
-    path.join(dataDir, 'silhouettes.json'),
-    JSON.stringify(silhouettesOut)
-  );
+  fs.writeFileSync(path.join(dataDir, 'countries.json'), JSON.stringify(countriesOut, null, 2));
+  fs.writeFileSync(path.join(dataDir, 'silhouettes.json'), JSON.stringify(silhouettesOut));
   fs.writeFileSync(
     path.join(geoOutDir, 'countries.geojson'),
     JSON.stringify({
       type: 'FeatureCollection',
       features: mapFeatures,
-    })
+    }),
   );
 
   const flagCount = countriesOut.filter((c) => c.eligibleFlagRoulette).length;
@@ -383,7 +387,7 @@ function main() {
   console.log(
     `Generated geographic dataset: ${countriesOut.length} sovereign countries ` +
       `(FlagRoulette=${flagCount}, Hangman=${hangmanCount}, BorderBattle=${borderCount}), ` +
-      `${mapFeatures.length} total map features.`
+      `${mapFeatures.length} total map features.`,
   );
 }
 

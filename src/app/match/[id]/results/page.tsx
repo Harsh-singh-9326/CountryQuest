@@ -30,7 +30,10 @@ export default function MatchResultsPage() {
         const m = data.match;
         if (!m) throw new Error('Match not found');
 
+        if (!['MATCH_COMPLETED', 'ABANDONED'].includes(m.state)) throw Error('No final score yet');
+        m.rounds = m.rounds.filter((r: { completedAt: string | null }) => r.completedAt);
         const buildStats = (p: typeof m.player1, score: number) => {
+          const rating = m.ratings[p.id];
           let correct = 0;
           let sumTime = 0;
           let timeCount = 0;
@@ -55,10 +58,12 @@ export default function MatchResultsPage() {
             accuracyPercent: Math.round((correct / Math.max(1, m.rounds.length)) * 100),
             avgResponseTimeMs: timeCount > 0 ? Math.round(sumTime / timeCount) : null,
             cumulativeCorrectTimeMs: cumCorrectTime,
-            ratingBefore: p.rating,
-            ratingAfter: p.rating,
-            ratingDelta: 0,
-            tierAfter: getEloTier(p.rating),
+            flagUrl: p.flagUrl,
+            countryName: p.countryName,
+            ratingBefore: rating.before,
+            ratingAfter: rating.after,
+            ratingDelta: rating.after - rating.before,
+            tierAfter: getEloTier(rating.after),
             leaderboardPosition: null,
           };
         };
@@ -94,10 +99,7 @@ export default function MatchResultsPage() {
                 a.playerId,
                 {
                   playerId: a.playerId,
-                  username:
-                    a.playerId === m.player1.id
-                      ? m.player1.username
-                      : m.player2.username,
+                  username: a.playerId === m.player1.id ? m.player1.username : m.player2.username,
                   submitted: a.submittedAnswer !== null,
                   isCorrect: a.isCorrect,
                   pointsAwarded: a.pointsAwarded,
@@ -107,14 +109,14 @@ export default function MatchResultsPage() {
                   responseTimeMs: a.responseTimeMs,
                   submittedAnswerLabel: a.submittedAnswer,
                 },
-              ])
+              ]),
             ),
             scores: {
               [m.player1.id]: m.player1Score,
               [m.player2.id]: m.player2Score,
             },
             nextRoundStartsAt: null,
-          })
+          }),
         );
 
         setResult({
@@ -124,11 +126,7 @@ export default function MatchResultsPage() {
           isDraw: m.isDraw,
           winnerId: m.winnerId,
           loserId:
-            m.winnerId === null
-              ? null
-              : m.winnerId === m.player1.id
-              ? m.player2.id
-              : m.player1.id,
+            m.winnerId === null ? null : m.winnerId === m.player1.id ? m.player2.id : m.player1.id,
           abandonmentReason: m.abandonmentReason,
           players: {
             [m.player1.id]: buildStats(m.player1, m.player1Score),

@@ -4,6 +4,7 @@ import { Check, Lock, Save, Smile, Star, Volume2, VolumeX } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GlobiEmote } from '../../components/emotes/GlobiEmote';
+import { useSocket } from '../../components/providers/SocketProvider';
 import { useAuth } from '../../components/providers/AuthProvider';
 import {
   DEFAULT_EQUIPPED_EMOTES,
@@ -15,6 +16,7 @@ import {
 } from '../../shared/emotes';
 
 export default function EmotesCollectionPage() {
+  const { applyDeck } = useSocket();
   const { user, settings } = useAuth();
   const [equipped, setEquipped] = useState<string[]>(DEFAULT_EQUIPPED_EMOTES);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -60,7 +62,7 @@ export default function EmotesCollectionPage() {
   const toggleFavorite = (emoteId: string) => {
     setSaveMessage(null);
     setFavorites((prev) =>
-      prev.includes(emoteId) ? prev.filter((id) => id !== emoteId) : [...prev, emoteId]
+      prev.includes(emoteId) ? prev.filter((id) => id !== emoteId) : [...prev, emoteId],
     );
   };
 
@@ -77,10 +79,9 @@ export default function EmotesCollectionPage() {
         muteEmotes,
       }),
     });
+    if (res.ok) applyDeck(equipped, muteEmotes);
     setSaving(false);
-    setSaveMessage(
-      res.ok ? 'Emote deck & preferences saved!' : 'Failed to save emote deck.'
-    );
+    setSaveMessage(res.ok ? 'Emote deck & preferences saved!' : 'Failed to save emote deck.');
   };
 
   const reducedMotion = settings ? !settings.animationsEnabled : false;
@@ -100,8 +101,8 @@ export default function EmotesCollectionPage() {
             Emote Deck & Collection
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Equip 8 animated Globi reactions for 1v1 matches. All 16 launch emotes are
-            unlocked and free.
+            Equip 8 animated Globi reactions for 1v1 matches. All 16 launch emotes are unlocked and
+            free.
           </p>
         </div>
 
@@ -236,8 +237,8 @@ export default function EmotesCollectionPage() {
                 locked
                   ? 'border-[#25334F]/70 bg-[#0B111E]/70 opacity-70'
                   : isEquipped
-                  ? 'border-blue-500/50 bg-[#11192B]'
-                  : 'border-[#25334F] bg-[#11192B]'
+                    ? 'border-blue-500/50 bg-[#11192B]'
+                    : 'border-[#25334F] bg-[#11192B]'
               }`}
             >
               <div className="flex items-start justify-between">
@@ -251,20 +252,12 @@ export default function EmotesCollectionPage() {
                   className="rounded p-1 text-slate-400 hover:text-amber-400"
                   aria-label="Toggle favorite"
                 >
-                  <Star
-                    className={`h-4 w-4 ${
-                      isFav ? 'fill-amber-400 text-amber-400' : ''
-                    }`}
-                  />
+                  <Star className={`h-4 w-4 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
                 </button>
               </div>
 
               <div className="flex justify-center py-1 relative">
-                <GlobiEmote
-                  emoteId={emote.id}
-                  size={84}
-                  animate={!locked && !reducedMotion}
-                />
+                <GlobiEmote emoteId={emote.id} size={84} animate={!locked && !reducedMotion} />
                 {locked && (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="rounded-full bg-[#0B111E]/90 p-2 border border-[#25334F]">
@@ -289,8 +282,8 @@ export default function EmotesCollectionPage() {
                   locked
                     ? 'border border-[#25334F] bg-[#0B111E] text-slate-500 cursor-not-allowed'
                     : isEquipped
-                    ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
-                    : 'bg-blue-600 text-white hover:bg-blue-500'
+                      ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                      : 'bg-blue-600 text-white hover:bg-blue-500'
                 }`}
               >
                 {locked ? (

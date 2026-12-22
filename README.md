@@ -2,6 +2,10 @@
 
 **Country Clash** is a real-time 1v1 multiplayer geography battle game built with Next.js, TypeScript, Tailwind CSS, MapLibre GL JS, Node.js, Socket.IO, PostgreSQL/Supabase, and Redis.
 
+## Working on this project
+
+Agy and Codex share [README_HANDOFF.md](README_HANDOFF.md). Read it before starting a task and update it in the same commit as your changes.
+
 ## Game Modes
 Every 1v1 match randomly selects one of three modes and runs five 20-second challenges simultaneously for both players:
 1. **Flag Roulette** — Identify the country from its national flag using an interactive MapLibre GL JS world map.

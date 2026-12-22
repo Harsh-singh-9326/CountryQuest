@@ -1,0 +1,11 @@
+.git
+.env*
+node_modules
+.next
+dist-server
+data/*.sqlite*
+data/.session-secret
+data/country-clash.json
+*.log
+*.tsbuildinfo
+data/runtime/
