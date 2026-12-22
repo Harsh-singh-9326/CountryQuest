@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { GAME_MODE_META } from '../../shared/constants';
 import { buildProfileShareText } from '../../shared/share';
 import type { PlayerProfileData } from '../../shared/types';
+import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
 import { ShareOnXButton } from '../ui/ShareOnXButton';
 import { TierBadge } from '../ui/TierBadge';
@@ -18,6 +19,12 @@ export function ProfileView({ targetUsername }: { targetUsername?: string }) {
   const [friendMsg, setFriendMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!targetUsername && !user) {
+      setLoading(false);
+      setProfile(null);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     const url = targetUsername
@@ -34,7 +41,7 @@ export function ProfileView({ targetUsername }: { targetUsername?: string }) {
       .then((data) => setProfile(data.profile))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [targetUsername]);
+  }, [targetUsername, user?.id]);
 
   const handleAddFriend = async () => {
     if (!profile) return;
@@ -56,16 +63,30 @@ export function ProfileView({ targetUsername }: { targetUsername?: string }) {
     );
   }
 
+  if (!targetUsername && !user) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-12 space-y-5">
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl font-bold text-white">Your Player Profile</h1>
+          <p className="text-sm text-slate-400">
+            No signup needed — enter your name to track your stats, Elo, and win streaks.
+          </p>
+        </div>
+        <QuickPlayCard ctaLabel="Enter Profile" />
+      </div>
+    );
+  }
+
   if (error || !profile) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center space-y-4">
         <h1 className="text-xl font-bold text-white">Player Profile Unavailable</h1>
-        <p className="text-sm text-slate-400">{error || 'Sign in to view your profile.'}</p>
+        <p className="text-sm text-slate-400">{error || 'This player profile could not be found.'}</p>
         <Link
-          href="/auth/login"
+          href="/leaderboard"
           className="inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
         >
-          Sign In
+          View Leaderboard
         </Link>
       </div>
     );

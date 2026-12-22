@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRight, Globe2 } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../providers/AuthProvider';
 
@@ -80,7 +79,7 @@ export function QuickPlayCard({
   };
 
   return (
-    <div className="rounded-2xl border border-[#25334F] bg-[#11192B] p-6 space-y-4">
+    <div className="rounded-2xl border border-[#25334F] bg-[#11192B] p-6 space-y-4 text-left">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-white">{title}</h2>
@@ -160,18 +159,13 @@ export function QuickPlayCard({
 
       {error && <p className="text-xs text-rose-300">{error}</p>}
 
-      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
         <span>
           {activeCountry
             ? `Flag: ${activeCountry.name} (${detected?.source === 'ip_lookup' || detected?.source === 'cdn_header' ? 'IP detected' : 'auto-detected'})`
             : 'Detecting country...'}
         </span>
-        <span>
-          Optional:{' '}
-          <Link href="/auth/login" className="text-blue-400 hover:text-blue-300">
-            Sign in
-          </Link>
-        </span>
+        <span>No signup required</span>
       </div>
     </div>
   );

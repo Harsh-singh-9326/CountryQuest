@@ -233,7 +233,7 @@ export function WorldMapPicker({
       setTerritoryNotice(null);
       map.jumpTo({
         center: [12, 20],
-        zoom: Math.max(0, Math.log2(map.getContainer().clientWidth / 512)),
+        zoom: Math.max(0, Math.log2((map.getContainer().clientWidth || 800) / 512)),
       });
     }
   }, [revealCorrectIso3, revealCentroid, mapReady]);

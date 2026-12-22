@@ -1,8 +1,8 @@
 'use client';
 
 import { Check, Lock, Save, Smile, Star, Volume2, VolumeX } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
 import { GlobiEmote } from '../../components/emotes/GlobiEmote';
 import { useSocket } from '../../components/providers/SocketProvider';
 import { useAuth } from '../../components/providers/AuthProvider';
@@ -25,6 +25,7 @@ export default function EmotesCollectionPage() {
   const [categoryFilter, setCategoryFilter] = useState<'all' | EmoteCategory>('all');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [showGuestPrompt, setShowGuestPrompt] = useState(false);
 
   useEffect(() => {
     fetch('/api/emotes/deck', { cache: 'no-store' })
@@ -66,8 +67,11 @@ export default function EmotesCollectionPage() {
     );
   };
 
-  const handleSave = async () => {
-    if (!user) return;
+  const handleSave = async (forceAllow = false) => {
+    if (!user && !forceAllow) {
+      setShowGuestPrompt(true);
+      return;
+    }
     setSaving(true);
     setSaveMessage(null);
     const res = await fetch('/api/emotes/deck', {
@@ -138,15 +142,29 @@ export default function EmotesCollectionPage() {
               {saving ? 'Saving...' : 'Save Deck'}
             </button>
           ) : (
-            <Link
-              href="/auth/login"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
+            <button
+              type="button"
+              onClick={() => setShowGuestPrompt((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500"
             >
-              Sign in to Save Deck
-            </Link>
+              <Save className="h-4 w-4" />
+              Enter Name to Save
+            </button>
           )}
         </div>
       </div>
+
+      {!user && showGuestPrompt && (
+        <QuickPlayCard
+          title="Enter Your Name to Save Deck"
+          subtitle="No signup required — your equipped emotes will be saved immediately."
+          ctaLabel="Continue & Save"
+          onSuccess={() => {
+            setShowGuestPrompt(false);
+            void handleSave(true);
+          }}
+        />
+      )}
 
       {saveMessage && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 px-4 py-2 text-xs text-emerald-200">

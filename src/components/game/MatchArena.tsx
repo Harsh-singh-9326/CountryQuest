@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Lock, ShieldAlert } from 'lucide-react';
 import type { ActiveMatchSnapshot, PlayerSummary } from '@/shared/types';
 import { GAME_MODE_META } from '@/shared/constants';
+import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
 import { useSocket } from '../providers/SocketProvider';
 import { playCue } from '../providers/Effects';
@@ -128,9 +129,13 @@ export function MatchArena({ matchId }: { matchId: string }) {
   if (loading) return null;
   if (!user)
     return (
-      <Link className="mini mx-auto w-fit my-8" href="/auth/login">
-        Sign in to play
-      </Link>
+      <div className="mx-auto max-w-xl px-4 py-12">
+        <QuickPlayCard
+          title="Enter Your Name to Join Match"
+          subtitle="No signup required."
+          ctaLabel="Join Match"
+        />
+      </div>
     );
   if (!match || match.state === 'CANCELLED')
     return (
@@ -153,8 +158,17 @@ export function MatchArena({ matchId }: { matchId: string }) {
       </div>
     );
   if (match.finalResult) return <MatchResultView result={match.finalResult} />;
-  const me = match.players.find((p) => p.id === user.id)!;
-  const other = match.players.find((p) => p.id !== me.id)!;
+  const me = match.players.find((p) => p.id === user.id);
+  const other = me ? match.players.find((p) => p.id !== me.id) : undefined;
+  if (!me || !other)
+    return (
+      <div className="text-center py-12 space-y-4">
+        <p>You are not a participant in this match.</p>
+        <Link href="/play" className="mini mx-auto w-fit">
+          Back to play
+        </Link>
+      </div>
+    );
   if (['MATCHED', 'READY', 'COUNTDOWN'].includes(match.state))
     return <Lobby match={match} me={me} other={other} />;
   return <Battle key={matchId} snap={match} me={me} opponent={other} />;

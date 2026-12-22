@@ -3,6 +3,7 @@
 import { History } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { GAME_MODE_META } from '../../shared/constants';
 import type { GameMode, MatchHistorySummary } from '../../shared/types';
@@ -34,14 +35,14 @@ export default function MatchHistoryPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 text-center space-y-4">
-        <p className="text-slate-300">Sign in to view your match history.</p>
-        <Link
-          href="/auth/login"
-          className="inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
-        >
-          Sign In
-        </Link>
+      <div className="mx-auto max-w-xl px-4 py-12 space-y-5">
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl font-bold text-white">Ranked Match History</h1>
+          <p className="text-sm text-slate-400">
+            No signup needed — enter your name to play and review your matches.
+          </p>
+        </div>
+        <QuickPlayCard ctaLabel="Continue" />
       </div>
     );
   }

@@ -348,7 +348,7 @@ body {
   gap: 12px;
   font-size: 18px;
 }
-.pop input {
+.pop input[type='checkbox'] {
   width: 20px;
   accent-color: #48bb80;
 }

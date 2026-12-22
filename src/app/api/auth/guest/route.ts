@@ -26,7 +26,10 @@ const GuestPlaySchema = z
         /^[a-zA-Z0-9_\- ]+$/,
         'Name can only contain letters, numbers, spaces, hyphens, or underscores',
       ),
-    countryIso2: z.string().trim().length(2).optional(),
+    countryIso2: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+      z.string().trim().length(2).optional(),
+    ),
     timezone: z.string().max(64).optional(),
     avatarUrl: z.string().optional(),
   })
@@ -90,16 +93,32 @@ export async function POST(request: Request) {
       finalUsername = `${base.slice(0, 14)}_${crypto.randomInt(100, 9999)}`;
     }
 
-    const id = crypto.randomUUID();
-    const created = await db.createGuestUser({
-      id,
-      username: finalUsername,
-      avatarUrl: safeAvatar,
-      countryIso2: resolvedCountry.iso2,
-      countryIso3: resolvedCountry.iso3,
-      countryName: resolvedCountry.countryName,
-      flagUrl: resolvedCountry.flagUrl,
-    });
+    let created: Awaited<ReturnType<typeof db.createGuestUser>> | null = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const candidate =
+        attempt === 0 ? finalUsername : `${base.slice(0, 13)}_${crypto.randomInt(10000, 99999)}`;
+      try {
+        created = await db.createGuestUser({
+          id: crypto.randomUUID(),
+          username: candidate,
+          avatarUrl: safeAvatar,
+          countryIso2: resolvedCountry.iso2,
+          countryIso3: resolvedCountry.iso3,
+          countryName: resolvedCountry.countryName,
+          flagUrl: resolvedCountry.flagUrl,
+        });
+        break;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (attempt < 3 && /unique|duplicate/i.test(msg)) {
+          continue;
+        }
+        throw err;
+      }
+    }
+    if (!created) {
+      throw new Error('Unable to allocate unique guest username');
+    }
 
     const sessionUser = { id: created.id, username: created.username, email: created.email };
     const socketToken = signSessionToken(sessionUser, 60 * 60 * 24);

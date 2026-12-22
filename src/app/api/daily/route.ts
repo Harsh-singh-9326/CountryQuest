@@ -126,7 +126,7 @@ export async function POST(request: Request) {
   const session = await getAuthenticatedUser(request);
   if (!session) {
     return NextResponse.json(
-      { error: 'Sign in required to submit Daily Challenge' },
+      { error: 'Player session required to submit Daily Challenge' },
       { status: 401 },
     );
   }

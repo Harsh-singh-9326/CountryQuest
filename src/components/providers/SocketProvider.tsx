@@ -95,8 +95,19 @@ function resolveGameServerUrl(): string {
   if (typeof window === 'undefined') {
     return process.env.NEXT_PUBLIC_GAME_SERVER_URL || 'http://localhost:3101';
   }
-  const envUrl = process.env.NEXT_PUBLIC_GAME_SERVER_URL;
-  if (envUrl && envUrl.trim().length > 0) return envUrl;
+  const envUrl = process.env.NEXT_PUBLIC_GAME_SERVER_URL?.trim();
+  if (envUrl && envUrl.length > 0) {
+    try {
+      const parsed = new URL(envUrl);
+      const isLocalTarget = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+      if (isLocalTarget && parsed.hostname !== window.location.hostname) {
+        return `${window.location.protocol}//${window.location.hostname}:${parsed.port || '3101'}`;
+      }
+    } catch {
+      // Use raw configured URL below
+    }
+    return envUrl;
+  }
   return `${window.location.protocol}//${window.location.hostname}:3101`;
 }
 

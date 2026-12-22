@@ -1,10 +1,34 @@
-# CountryQuest shared handoff
+# Country Clash shared handoff
 
 CountryQuest is the repository for Country Clash, a five-round geography duel. The web app presents each challenge. The Socket.IO server owns match timing, scoring, reconnects, and results.
 
 ## How Agy and Codex use this file
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
+
+## 2026-12-22 · Agy · No-signup enforcement, host services, browser/Docker E2E & docs reconciliation
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| No-signup UI enforcement | Replaced the navbar `Sign In` link with a `Quick Play` modal (`QuickPlayCard`) in `src/components/layout/Navbar.tsx`; removed `Optional: Sign in` from `src/components/auth/QuickPlayCard.tsx`; replaced `/auth/login` links with inline `QuickPlayCard` onboarding across `src/app/history/page.tsx`, `src/app/ai-history/page.tsx`, `src/app/emotes/page.tsx`, `src/app/settings/page.tsx`, `src/components/leaderboard/LeaderboardView.tsx`, `src/components/profile/ProfileView.tsx`, and `src/components/game/MatchArena.tsx`; replaced email/password forms on `src/app/auth/login/page.tsx` and `src/app/auth/register/page.tsx` with guest `QuickPlayCard` and redirected `src/app/auth/page.tsx` to `/play`. |
+| Session, Socket & UI edge-case fixes | Scoped `.pop input[type='checkbox']` in `src/app/globals.css` so text inputs inside `QuickPlayCard` render full-width inside `<dialog className="pop">`; guarded non-participant access in `src/components/game/MatchArena.tsx`; guarded zero-width map reset in `src/components/game/WorldMapPicker.tsx`; hardened `src/app/api/auth/guest/route.ts` (treat blank `countryIso2` as undefined and retry concurrent guest username collisions); updated `resolveGameServerUrl()` in `src/components/providers/SocketProvider.tsx` to match `window.location.hostname` when `NEXT_PUBLIC_GAME_SERVER_URL` points to `localhost`/`127.0.0.1`; updated daily auth message in `src/app/api/daily/route.ts`. |
+| Host infrastructure & Docker verification | Installed `docker.io`, `docker-compose-v2`, `postgresql`, and `redis-server` on the host; created `country_clash` PostgreSQL role/database and ran `npm run db:migrate`; verified both bare-metal PostgreSQL + Redis and the 4-container `docker compose` stack. |
+| Documentation | Reconciled `README.md`, `docs/ARCHITECTURE.md`, `docs/API_AND_SOCKETS.md`, and `docs/TEST_REPORT.md` with the redesigned routes, no-signup guest onboarding, AI bots, Globi emotes, and verification results. |
+
+### Verification at handoff
+
+- `npm test`: 7 files, 32/32 tests passed (after all code edits).
+- `npm run lint && npm run typecheck && npm run build`: passed with 0 errors (39 app/API routes + `dist-server` compiled, after all code edits).
+- `npm run test:e2e`: passed (18 routes + 404, geo detect, guest flag flow, Daily Challenge, Emote Deck, AI Opponents, 5-round 2-player Socket.IO match, after all code edits).
+- `npm run test:load`: passed (20 concurrent clients, 10 matches, `dbRecoveryIntegrity: "ok"`).
+- Headless Chromium Playwright E2E (on both SQLite and live PostgreSQL 18 + Redis 8): passed across `1280×800` desktop and `390×844` mobile viewports (no signup/password UI, zero overflow/console errors, 5-round Play vs AI + emotes + rematch + leave + AI history, 2-browser 1v1 multiplayer + Round 2 disconnect/reconnect + mutual rematch, Flag Roulette & Country Hangman UI checks, Daily Challenge, Emote Deck save, Friends request/accept & Friends leaderboard).
+- 4-container Docker Compose (`postgres:16-alpine`, `redis:7-alpine`, `game-server`, `web`): built and passed health checks (`db: ok`, `redis: connected`), guest session creation (`201`), and a 2-browser Playwright matchmaking + Round 1 + Forfeit check on `http://localhost:3100` (run immediately prior to the final guest-endpoint and `SocketProvider` hardening edits).
+
+### Where to resume
+
+1. Configure production `.env` (`SESSION_SECRET`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_GAME_SERVER_URL`, `CORS_ORIGIN`, `DATABASE_URL`, `REDIS_URL`, and optional Supabase keys) per `docs/DEPLOYMENT.md` when deploying to a public domain/VPS.
+
+---
 
 ## 2026-12-22 · Codex · Redesign checkpoint
 

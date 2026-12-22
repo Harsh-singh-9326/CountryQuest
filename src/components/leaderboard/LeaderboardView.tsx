@@ -1,9 +1,10 @@
 'use client';
 
-import { Trophy, Users } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { LeaderboardEntry } from '../../shared/types';
+import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
 import { TierBadge } from '../ui/TierBadge';
 
@@ -102,17 +103,12 @@ export function LeaderboardView({
             Loading rankings...
           </div>
         ) : period === 'friends' && !user ? (
-          <div className="p-10 text-center space-y-3">
-            <Users className="mx-auto h-8 w-8 text-slate-500" />
-            <p className="text-sm text-slate-300">
-              Sign in to view your Friends leaderboard.
-            </p>
-            <Link
-              href="/auth/login"
-              className="inline-block rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
-            >
-              Sign In
-            </Link>
+          <div className="p-6 sm:p-8 max-w-xl mx-auto">
+            <QuickPlayCard
+              title="Friends Leaderboard"
+              subtitle="No signup needed — enter your name to add friends and compare rankings."
+              ctaLabel="Continue"
+            />
           </div>
         ) : entries.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-400">

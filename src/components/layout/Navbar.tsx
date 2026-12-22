@@ -6,6 +6,7 @@ import { Settings, Volume2, VolumeX, X, ChevronDown, House, BookOpen } from 'luc
 import { useEffects } from '../providers/Effects';
 import { useAuth } from '../providers/AuthProvider';
 import { useSocket } from '../providers/SocketProvider';
+import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { PixelIcon } from '../ui/PixelIcon';
 import { isTerminalMatchState } from '@/shared/state-machine';
 import { GAME_MODE_META } from '@/shared/constants';
@@ -17,7 +18,9 @@ export function Navbar() {
   const { user, settings, logout } = useAuth();
   const { activeMatch, queueStatus, leaveQueue } = useSocket();
   const { sound, motion, toggle } = useEffects();
-  const [panel, setPanel] = useState<'Settings' | 'Player' | 'How to play' | null>(null);
+  const [panel, setPanel] = useState<'Settings' | 'Player' | 'How to play' | 'QuickPlay' | null>(
+    null,
+  );
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     setPanel(null);
@@ -66,10 +69,15 @@ export function Navbar() {
             <ChevronDown size={16} />
           </button>
         ) : (
-          <Link href="/auth/login" className="mini login">
+          <button
+            type="button"
+            className="mini login"
+            onClick={() => setPanel('QuickPlay')}
+            aria-label="Play as guest"
+          >
             <PixelIcon name="person" />
-            Sign In
-          </Link>
+            Quick Play
+          </button>
         )}
       </header>
       {live && path !== '/match/' + activeMatch.matchId && (
@@ -93,15 +101,32 @@ export function Navbar() {
       >
         <section className="space-y-4 p-6">
           <div className="flex justify-between items-center">
-            <h2>{panel}</h2>
+            <h2>{panel === 'QuickPlay' ? 'Play as Guest' : panel}</h2>
             <button aria-label="Close" className="mini" onClick={() => setPanel(null)}>
               <X />
             </button>
           </div>
+          {panel === 'QuickPlay' && !user && (
+            <QuickPlayCard
+              title="Enter Country Clash"
+              subtitle="No signup required — choose a display name and flag."
+              ctaLabel="Enter Arena"
+              onSuccess={() => setPanel(null)}
+            />
+          )}
           {panel === 'Player' && user && (
             <>
-              <div>
-                {user.username} · {user.rating} Elo · {user.tier}
+              <div className="flex items-center gap-2">
+                {user.flagUrl && (
+                  <img
+                    src={user.flagUrl}
+                    alt={user.countryName ?? 'Flag'}
+                    className="h-4 w-6 rounded-sm object-cover"
+                  />
+                )}
+                <span>
+                  {user.username} · {user.rating} Elo · {user.tier}
+                </span>
               </div>
               <nav className="grid grid-cols-2 gap-3">
                 {[
@@ -130,7 +155,7 @@ export function Navbar() {
                 onClick={async () => {
                   if (
                     user.isGuest &&
-                    !confirm('Signing out ends access to this guest profile. Continue?')
+                    !confirm('Switching players ends access to this guest profile. Continue?')
                   )
                     return;
                   await logout();
@@ -138,7 +163,7 @@ export function Navbar() {
                   router.push('/');
                 }}
               >
-                Sign out
+                Switch player
               </button>
             </>
           )}
