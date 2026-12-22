@@ -42,3 +42,13 @@ Services started:
   pg_restore --clean --if-exists --dbname="$DATABASE_URL" backup_YYYYMMDD.dump
   ```
 - For Supabase-hosted Postgres, enable Point-in-Time Recovery (PITR) and verify `public.finalize_match_transaction` permissions are restricted to `service_role`.
+
+## Deploying Web on Vercel (with External Game Server)
+Vercel serverless functions host the Next.js frontend and `/api/*` REST routes, while the stateful Socket.IO server (`server/index.ts`) must be hosted on a persistent Node/Docker runtime (Ubuntu VPS, Railway, Render, Fly.io).
+
+Set these Environment Variables in **Vercel -> Project Settings -> Environment Variables**:
+- `DATABASE_URL`: PostgreSQL / Supabase connection string (required for persistent profiles, leaderboards, matches, and Daily Challenge across serverless invocations; Vercel's filesystem is read-only outside `/tmp`).
+- `SESSION_SECRET`: 32+ char secret (must match the `SESSION_SECRET` on the Socket.IO game server so `socketToken` and `cc_session` verify across both).
+- `NEXT_PUBLIC_APP_URL`: Your canonical Vercel URL (e.g. `https://your-app.vercel.app`).
+- `NEXT_PUBLIC_GAME_SERVER_URL`: Public HTTPS/WSS URL of your Socket.IO game server (re-trigger a Vercel build after setting this so `NEXT_PUBLIC_*` is inlined).
+- On the Socket.IO game server, set `CORS_ORIGIN` to your canonical Vercel URL (`https://your-app.vercel.app`) and `DATABASE_URL` + `SESSION_SECRET` to the same values.

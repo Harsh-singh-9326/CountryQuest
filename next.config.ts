@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  outputFileTracingIncludes: {
+    '/api/**': ['./data/**/*', './supabase/migrations/**/*', './public/flags/**/*'],
+  },
   serverExternalPackages: ['pg', 'ioredis', 'node:sqlite'],
   webpack: (config) => {
     config.resolve.extensionAlias = {

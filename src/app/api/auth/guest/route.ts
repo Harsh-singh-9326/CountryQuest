@@ -135,6 +135,16 @@ export async function POST(request: Request) {
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Unable to start guest session';
     logger.error('auth.guest_error', { error: msg });
-    return NextResponse.json({ error: 'Unable to start session' }, { status: 500 });
+    const safeReason = /ECONNREFUSED|ENOTFOUND|ETIMEDOUT|timeout|SSL|certificate|password authentication/i.test(
+      msg,
+    )
+      ? 'Database connection failed'
+      : /EROFS|READONLY|EACCES|ENOENT/i.test(msg)
+        ? 'Storage unavailable (configure DATABASE_URL)'
+        : null;
+    return NextResponse.json(
+      { error: safeReason ? `Unable to start session: ${safeReason}` : 'Unable to start session' },
+      { status: 500 },
+    );
   }
 }

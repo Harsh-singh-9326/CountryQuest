@@ -39,11 +39,16 @@ export class PostgresAdapter implements DatabaseRepository {
   private pool: Pool;
 
   constructor(databaseUrl: string, maxConnections = 20) {
+    const isLocalHost = /^postgres(ql)?:\/\/[^@]*@?(localhost|127\.0\.0\.1|postgres)(:|\/|$)/i.test(
+      databaseUrl,
+    );
+    const disableSsl = /[?&]sslmode=disable/i.test(databaseUrl);
     this.pool = new Pool({
       connectionString: databaseUrl,
       max: maxConnections,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
+      ...(!isLocalHost && !disableSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
   }
 

@@ -1,3 +1,5 @@
+import os from 'node:os';
+import path from 'node:path';
 import { getConfig } from '../config.js';
 import { logger } from '../logger.js';
 import { PostgresAdapter } from './postgres-adapter.js';
@@ -20,11 +22,27 @@ export async function getDb(): Promise<DatabaseRepository> {
         return pg;
       }
 
-      const sqlite = new SqliteAdapter(cfg.sqliteDbPath);
-      await sqlite.init();
-      logger.info('db.initialized', { backend: 'sqlite' });
-      repoInstance = sqlite;
-      return sqlite;
+      try {
+        const sqlite = new SqliteAdapter(cfg.sqliteDbPath);
+        await sqlite.init();
+        logger.info('db.initialized', { backend: 'sqlite' });
+        repoInstance = sqlite;
+        return sqlite;
+      } catch (err) {
+        const fallbackPath = path.join(os.tmpdir(), 'country-clash.sqlite');
+        if (cfg.sqliteDbPath !== fallbackPath) {
+          logger.warn('db.sqlite_retrying_tmpdir', {
+            error: err instanceof Error ? err.message : String(err),
+            fallbackPath,
+          });
+          const fallbackSqlite = new SqliteAdapter(fallbackPath);
+          await fallbackSqlite.init();
+          logger.info('db.initialized', { backend: 'sqlite', path: 'tmpdir' });
+          repoInstance = fallbackSqlite;
+          return fallbackSqlite;
+        }
+        throw err;
+      }
     })().catch((error) => {
       initPromise = null;
       throw error;
