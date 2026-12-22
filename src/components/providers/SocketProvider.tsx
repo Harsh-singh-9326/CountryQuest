@@ -108,7 +108,8 @@ function resolveGameServerUrl(): string {
     }
     return envUrl;
   }
-  return `${window.location.protocol}//${window.location.hostname}:3101`;
+  const gamePort = window.location.port === '8080' ? '8081' : '3101';
+  return `${window.location.protocol}//${window.location.hostname}:${gamePort}`;
 }
 
 export function SocketProvider({ children }: { children: React.ReactNode }) {
