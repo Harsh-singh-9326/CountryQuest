@@ -19,7 +19,7 @@ Read this file and check the current branch and working tree before editing. Aft
 - `npm run lint && npm run typecheck && npm run build`: passed (`0` errors, `54/54` app routes + `dist-server`).
 - `npm test`: passed (`9/9` files, `38/38` tests).
 - `npm run test:e2e`: passed (`18` routes + `404` + full 5-round live Socket.IO match).
-- **Live Cloudflare (`https://country-quest.harshs9326.workers.dev`)**: `verify_prod_live.py` passed (`originBypassBlocked: 403`, all `19` HTTPS routes `200`, custom `404`, Quick Play guest auth + live `wss://` Socket.IO Border Battle Round 1 submission + Country Ranking Chart on desktop `1280×800` & mobile `390×844` with `pageErrors: []`, `consoleErrors: []`, `overflowIssues: []`). Added `google-site-verification` meta tag (`src/app/layout.tsx`) verified live on `https://country-quest.harshs9326.workers.dev/`.
+- **Live Cloudflare (`https://country-quest.harshs9326.workers.dev`)**: `verify_prod_live.py` passed (`originBypassBlocked: 403`, all `19` HTTPS routes `200`, custom `404`, Quick Play guest auth + live `wss://` Socket.IO Border Battle Round 1 submission + Country Ranking Chart on desktop `1280×800` & mobile `390×844` with `pageErrors: []`, `consoleErrors: []`, `overflowIssues: []`). Added Google Search Console HTML file (`public/googled3f9d1e0a198882b.html`) and meta verification tags (`src/app/layout.tsx`) verified live on `https://country-quest.harshs9326.workers.dev/`.
 
 ---
 
