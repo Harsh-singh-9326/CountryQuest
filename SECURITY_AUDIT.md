@@ -1,45 +1,34 @@
 # Security Audit Report — Country Quest (Country Clash)
 
 Audit date: 2026-12-23 UTC
-Scope: Country Quest repository (`agy/ux-overhaul`) and origin Ubuntu 26.04.1 LTS VM.
+Live Production URL: `https://country-quest.harshs9326.workers.dev`
 
 ## 1. Automated Scans & Verification Performed
 - **Dependency Audit (`npm audit --json`)**: `0` vulnerabilities (`critical: 0`, `high: 0`, `moderate: 0`, `low: 0`).
-- **Static Sink & Secret Scan**: Checked `src/` and `server/` for hardcoded credentials, `eval`, `new Function`, `child_process`, `innerHTML`, and `dangerouslySetInnerHTML`. Only `GlobiEmote.tsx` uses `dangerouslySetInnerHTML` on deterministic catalog SVG strings (`getGlobiEmoteInnerSvg` with sanitized alphanumeric IDs) plus JSON-LD `<script type="application/ld+json">` serialized via `JSON.stringify` over static schema objects.
-- **Security Integration Suite (`tests/security/security-controls.test.ts` inside `vitest run`)**: Passed (`9/9` test files, `38/38` tests). Verified unauthenticated/forged WebSocket rejection, cross-match snapshot isolation, duplicate submission rejection, stale round rejection, answer leakage prevention, SQL injection neutralization, and sliding-window rate limiting.
-- **Live HTTP Security Header Verification**: Verified against Next.js production server (`next start`):
+- **Static Sink & Secret Scan**: Verified `src/`, `server/`, `cloudflare/`, `wrangler.jsonc`, and markdown docs contain zero hardcoded API tokens or origin secrets. Only `GlobiEmote.tsx` uses `dangerouslySetInnerHTML` over sanitized deterministic catalog SVGs plus static `JSON.stringify` Schema.org scripts.
+- **Security Test Suite (`tests/security/security-controls.test.ts` inside `vitest run`)**: Passed (`9/9` test files, `38/38` tests).
+- **Live HTTPS Security Headers & Origin Protection Verification** (`verify_prod_live.py` against `https://country-quest.harshs9326.workers.dev`):
   - `Content-Security-Policy` present (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`)
-  - `X-Frame-Options: DENY`
-  - `X-Content-Type-Options: nosniff`
-  - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
-  - `Cache-Control: no-store, private` on authenticated `/api/profile`
-- **Database Security & Backup Restoration Test**:
-  - PostgreSQL 18 verified bound exclusively to `localhost` (`listen_addresses = localhost`, `ssl = on`).
-  - Role `country_clash` verified non-superuser (`rolsuper = f`, `rolbypassrls = f`).
-  - Redis verified bound exclusively to loopback (`bind 127.0.0.1 -::1`).
-  - Executed `pg_dump -d country_clash --format=custom` (85 KB) -> restored into clean `country_clash_restore_test` via `pg_restore --clean --if-exists` -> verified `16/16` tables restored cleanly -> dropped temporary test database.
+  - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+  - Direct request to origin Nginx gateway (`http://127.0.0.1:3180/api/health`) without `X-Origin-Secret` returned `403 Forbidden`.
+  - UFW port `3180/tcp` restricted strictly to Cloudflare IPv4 & IPv6 CIDRs.
+- **Database Isolation & Backup Restoration**:
+  - Dedicated production database `country_quest_prod` owned by non-superuser least-privilege role `country_quest_app` (`NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`), PostgreSQL bound to `localhost:5432` (`ssl=on`), Redis bound to `127.0.0.1 -::1`.
+  - Tested `pg_dump` -> `pg_restore --clean --if-exists` restoring 16/16 schema tables cleanly; automated daily backup script produced `135K` dump in `/var/backups/country-clash/`.
 
-## 2. Vulnerabilities / Hardening Gaps Found & Remediated
-1. **Missing Content-Security-Policy & Private API Cache Directives**:
-   - *Fix*: Added scoped `Content-Security-Policy`, production `Strict-Transport-Security`, and `Cache-Control: no-store, private` headers on authenticated API routes in `next.config.ts`, plus matching headers and `client_max_body_size 1m` in `deploy/nginx.conf`.
-
-## 3. Infrastructure Security Checklist & External Blockers
+## 2. Final Security Checklist
 
 | Check | Status | Evidence / Notes |
 | --- | --- | --- |
 | Critical / High dependency vulnerabilities | PASS | `npm audit`: 0 critical, 0 high, 0 total |
-| Exposed credentials in code | PASS | Grep audit clean; `.env` excluded in `.gitignore` |
+| Exposed credentials in Git/code | PASS | Verified clean via grep (`no_secrets_in_repo`); runtime secrets stored in `/etc/country-clash/env` (`640`) & Cloudflare Worker secret |
 | Public database / Redis exposure | PASS | PostgreSQL `localhost:5432`, Redis `127.0.0.1:6379` |
-| Least-privilege DB role | PASS | `country_clash` (`rolsuper=f`, `rolbypassrls=f`) |
-| Database backup & restoration | PASS | `pg_dump` + `pg_restore` verified 16/16 tables |
-| Input validation & WebSocket auth | PASS | Zod `.strict()` + `tests/security/security-controls.test.ts` |
+| Least-privilege DB role | PASS | `country_quest_app` (`NOSUPERUSER`, `NOBYPASSRLS`) |
+| Database backup & restoration | PASS | Daily cron configured + `135K` dump & 16-table `pg_restore` verified |
+| Input validation & WebSocket auth | PASS | Zod `.strict()` + live `wss://` Socket.IO AI match verified |
 | Gameplay manipulation protection | PASS | Server timers, hidden answers, transactional finality |
-| HTTP security headers & no-store APIs | PASS | Verified live via production HTTP probe |
-| Firewall (`ufw`) | PARTIAL | UFW active (`default deny incoming`), `5432`/`6379` closed; `8080/8081` currently open for host testing (restrict behind Cloudflare Tunnel / Nginx once cut over) |
-| SSH key-only hardening | BLOCKED (SAFE) | `/home/ubuntu/.ssh/authorized_keys` is 0 bytes (`PasswordAuthentication yes` left intact intentionally so administrative SSH access is never locked out until an SSH public key is added) |
-| Cloudflare WAF / Tunnel / Full (strict) TLS / Origin lockdown | NOT APPLICABLE / BLOCKED | `cloudflared`, `wrangler`, `CLOUDFLARE_API_TOKEN`, Cloudflare Tunnel credentials, and target domain are not present on the VM |
-
-## 4. Residual Risks & Recommended Next Steps (Operator Required)
-1. Provision an authorized public key in `/home/ubuntu/.ssh/authorized_keys` before disabling `PasswordAuthentication` or root SSH login.
-2. Provide Cloudflare API/Tunnel credentials and target domain to install `cloudflared`, terminate HTTPS/WSS via Cloudflare Tunnel (`http://127.0.0.1:3100` & `http://127.0.0.1:3101`), enable Full (strict) SSL + WAF rules, and close direct inbound `8080`/`8081` UFW rules.
-3. Run external container/SAST scanners (`trivy`, `semgrep`, `gitleaks`, OWASP ZAP) in CI once installed or authorized in the pipeline.
+| HTTP security headers & no-store APIs | PASS | Verified live via HTTPS on `https://country-quest.harshs9326.workers.dev` |
+| Origin bypass protection (`:3180`) | PASS | Verified `403` without `X-Origin-Secret` + UFW restricted to Cloudflare IPv4/IPv6 ranges |
+| SSH key-only hardening | BLOCKED (SAFE) | `/home/ubuntu/.ssh/authorized_keys` is 0 bytes (`PasswordAuthentication yes` preserved intentionally so SSH access is not lost until you add an authorized public key) |
+| Encrypted Worker <-> Origin hop | RESIDUAL RISK | Edge TLS 1.3 terminates at Cloudflare Workers; Worker -> origin `:3180` traverses `http://103-135-121-152.sslip.io:3180` with `X-Origin-Secret` because upstream network blocks outbound port `7844` (`cloudflared` tunnel) & UFW blocks port `80` (`certbot` HTTP-01) |
+| Legacy UFW ports `8080`/`8081` | OPERATOR NOTE | Still open on UFW for the unrelated `8080`/`8081` host test processes (`pid 293417/293418`); close via `ufw` once those test processes are retired |

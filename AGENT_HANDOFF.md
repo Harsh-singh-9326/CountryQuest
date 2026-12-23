@@ -39,4 +39,5 @@ Planned integration points are `SocketProvider`, `MatchArena`, `MatchHud`, `Lazy
      - Weighted X limit & public URL checks in `src/shared/share.ts`
      - `src/shared/seo.ts`, SEO landing pages, `robots.ts`, `sitemap.ts`, `llms.txt`, and `next.config.ts` CSP/Cache-Control headers
      - Visual/UX components (`public/art/*`, `GameImage.tsx`, `TierBadge.tsx`, `Effects.tsx`, `HangmanBoard.tsx`, `RoundResultRevealPanel`, `MatchHud.tsx`, `MatchResultView.tsx`, `WorldMapPicker.tsx`).
-3. **External Deployment Blocker**: Cloudflare deployment (`cloudflared` / `wrangler`), WAF/DNS/Search Console/Bing remain unprovisioned until Cloudflare API/Tunnel credentials and domain DNS access are supplied.
+     - Cloudflare deployment config (`cloudflare/worker.ts`, `wrangler.jsonc`) serving live at `https://country-quest.harshs9326.workers.dev`.
+3. **Remaining External Notes**: `cloudflared` tunnel could not connect due to upstream outbound port `7844` blocking, so Cloudflare Worker relays via Nginx `:3180` locked to Cloudflare IPv4/IPv6 UFW CIDRs + 256-bit `ORIGIN_SECRET`. Search Console / Bing Webmaster submission & SSH `authorized_keys` addition remain for the operator.

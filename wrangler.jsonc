@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "country-quest",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "ORIGIN_URL": "http://103-135-121-152.sslip.io:3180"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "COUNTRY_QUEST_KV",
+      "id": "f0c9eb1fa9854b89b5e40153f0e42e0d"
+    }
+  ]
+}

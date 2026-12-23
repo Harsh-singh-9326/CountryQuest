@@ -1,45 +1,47 @@
 # Production Infrastructure Architecture — Country Quest
 
-## System Topology (Cloudflare + Origin VM)
+**Live Production URL**: `https://country-quest.harshs9326.workers.dev`
+
+## System Topology (Cloudflare Workers Edge + VM Origin)
 
 ```
 Browser / Search Crawlers
   │
-  ▼ HTTPS / WSS (443)
-Cloudflare Edge (DNS, CDN, Full Strict TLS, WAF, Bot / Rate Limiting)
-  │
-  ▼ Cloudflare Tunnel (`cloudflared`) OR TLS Nginx Reverse Proxy (`deploy/nginx.conf`)
+  ▼ HTTPS / WSS (443, Cloudflare TLS 1.3)
+Cloudflare Worker (`country-quest.harshs9326.workers.dev`)
+  ├── Static Assets (`env.ASSETS`, 239 files from `./public`: `/flags/*`, `/art/*`, `/avatars/*`, `/emotes/*`, `/geo/*`)
+  └── Proxy & WebSocket Relay (`cloudflare/worker.ts` injecting `X-Origin-Secret` -> `http://103-135-121-152.sslip.io:3180`)
+        │
+        ▼ Nginx Reverse Proxy Gateway (`:3180`, UFW allowlisted strictly to Cloudflare IPv4/IPv6 CIDRs + `X-Origin-Secret`)
 Origin VM (Ubuntu 26.04.1 LTS, 5.2 GiB RAM, 97 GiB disk)
-  ├── Web App: Next.js App Router (:3100 bound to 127.0.0.1 in origin-protected mode)
-  ├── Game Server: Node.js + Socket.IO (:3101 bound to 127.0.0.1, WSS upgrades on /socket.io/)
-  ├── Database: PostgreSQL 18 (`127.0.0.1:5432`, `ssl=on`, `listen_addresses=localhost`, 16 tables)
-  └── Cache / Pub-Sub: Redis (`127.0.0.1:6379`, loopback-bound)
+  ├── Web App (`country-clash-web.service`): Next.js App Router on `127.0.0.1:3100`
+  ├── Game Server (`country-clash-game.service`): Node.js + Socket.IO on `127.0.0.1:3101`
+  ├── Database: PostgreSQL 18 (`127.0.0.1:5432`, `ssl=on`, database `country_quest_prod`, least-privilege role `country_quest_app`)
+  └── Cache / Pub-Sub: Redis (`127.0.0.1:6379`, `bind 127.0.0.1 -::1`)
 ```
 
-## VM Inventory Observed on Host
-- **OS**: Ubuntu 26.04.1 LTS (`Linux 7.0.0-48-generic x86_64`)
-- **Compute / Disk**: 5.2 GiB RAM, 3.8 GiB Swap, 97 GiB root filesystem (50 GiB free, 47% used)
-- **PostgreSQL 18**: Active on `127.0.0.1:5432`, `ssl=on`, `max_connections=100`, database `country_clash`, role `country_clash` (`rolsuper=f`, `rolbypassrls=f`), 16 schema tables initialized.
-- **Redis**: Active on `127.0.0.1:6379`, responds `PONG`, `bind 127.0.0.1 -::1`.
-- **Nginx & Firewall**: Nginx active; UFW active (`default: deny incoming`, `22/tcp`, `5443/tcp`, `8080/tcp`, `8081/tcp` allowed; `80/tcp` denied; `5432` & `6379` not exposed publicly).
-- **Time Sync & Updates**: `chrony.service` and `unattended-upgrades.service` active.
-- **Co-hosted VM Services (Untouched)**: `agenthunt-backend.service`, `agenthunt-frontend.service`, `agenthunt-worker.service` on `:80`, `:3000`, `:5443`, `:8000` remain isolated.
+## Architecture & Upstream Constraint Notes
+- **Existing Cloudflare Resources Untouched**: Existing Worker `"tilebound"` and DNS zone `"opendeskapp.in"` were left unmodified.
+- **Why Worker -> Cloudflare-allowlisted Nginx `:3180` was chosen over `cloudflared` Tunnel**: Upstream ISP/network firewall on this host blocks outbound TCP/UDP port `7844` (`region1.v2.argotunnel.com` / `region2.v2.argotunnel.com`), preventing `cloudflared` tunnels from connecting. Nginx on `:3180` is locked down in UFW exclusively to Cloudflare's published IPv4 & IPv6 CIDRs and rejects any request lacking the 256-bit `ORIGIN_SECRET` secret (`403 Forbidden`), while browser traffic uses HTTPS/WSS (`443`) on `https://country-quest.harshs9326.workers.dev`.
+- **Cloudflare Bindings & Environment Variables** (`wrangler.jsonc`):
+  - `env.ASSETS`: `./public` (239 static files)
+  - `env.COUNTRY_QUEST_KV`: KV namespace `f0c9eb1fa9854b89b5e40153f0e42e0d`
+  - `env.ORIGIN_URL` (var): `http://103-135-121-152.sslip.io:3180`
+  - `env.ORIGIN_SECRET` (Cloudflare Worker Secret): matched against `/etc/country-clash/nginx-origin-secret.conf`
+- **VM Runtime Config** (`/etc/country-clash/env`, `chmod 640`, outside Git): `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_GAME_SERVER_URL` set to `https://country-quest.harshs9326.workers.dev`, `SESSION_SECRET` & `DATABASE_URL` generated with 256-bit/192-bit random secrets.
 
-## Backup & Disaster Recovery
-- Daily logical dumps via `pg_dump -d country_clash --format=custom --file=backup_YYYYMMDD.dump`.
-- Recovery verified by restoring into clean database `country_clash_restore_test` (`pg_restore --clean --if-exists`), confirming all 16 tables restored cleanly before dropping temporary test DB.
+## Automated Backups & Recovery
+- Automated daily backup cron `/etc/cron.d/country-clash-backup` (`03:15 UTC`) executes `/usr/local/bin/country-clash-backup.sh` -> `/var/backups/country-clash/country_quest_*.dump` (14-day retention; tested immediately producing `135K` dump; `pg_dump` -> `pg_restore` verified cleanly across 16 tables).
+- Systemd services (`country-clash-game.service`, `country-clash-web.service`) auto-restart on failure (`RestartSec=3`) and start automatically on boot.
 
-## Deployment & Rollback Commands
+## Rollback Procedure
 ```bash
-# Build & verify before starting production services
-npm run lint && npm run typecheck && npm run build && npm test
-
-# Rollback to prior commit
 git checkout <previous-commit>
+set -a && source /etc/country-clash/env && set +a
 npm ci && npm run build
+sudo systemctl restart country-clash-game country-clash-web
+npx wrangler deploy
 ```
 
-## Estimated Monthly Cost (Self-Hosted VM + Free Cloudflare Tier)
-- **VM Compute + Storage**: Existing Ubuntu VPS (no extra instance added).
-- **Cloudflare Free Plan** (DNS, CDN, DDoS, Universal SSL, Tunnel, Web Analytics): **$0/month**.
-- **PostgreSQL / Redis on VM**: **$0/month**.
+## Estimated Monthly Cost
+- Cloudflare Workers Free Tier + KV + Static Assets + Ubuntu VM (existing host): **$0 additional monthly cost**.
