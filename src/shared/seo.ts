@@ -89,7 +89,7 @@ export function buildVideoGameSchema(params: {
     name: params.name,
     description: params.description,
     url: params.url,
-    image: params.image ?? `${params.siteUrl}/api/og`,
+    image: params.image ?? `${params.siteUrl}/og-card.png`,
     genre: ['Puzzle', 'Educational', 'Trivia', 'Geography'],
     gamePlatform: ['Web Browser', 'Mobile Web'],
     applicationCategory: 'GameApplication',

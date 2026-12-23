@@ -30,7 +30,7 @@ export async function generateMetadata({
       : configuredBase || 'http://localhost:8080';
 
   const qs = buildOgQuery(resolved);
-  const ogImageUrl = qs ? `${origin}/api/og?${qs}` : `${origin}/api/og`;
+  const ogImageUrl = qs ? `${origin}/api/og?${qs}` : `${origin}/og-card.png`;
   const type = Array.isArray(resolved.type) ? resolved.type[0] : resolved.type;
   const me = (Array.isArray(resolved.me) ? resolved.me[0] : resolved.me) ?? 'Player';
   const status = (Array.isArray(resolved.status) ? resolved.status[0] : resolved.status) ?? 'WIN';
@@ -72,7 +72,7 @@ export default async function ShareCardPage({
 }) {
   const resolved = await searchParams;
   const qs = buildOgQuery(resolved);
-  const ogImageUrl = qs ? `/api/og?${qs}` : '/api/og';
+  const ogImageUrl = qs ? `/api/og?${qs}` : '/og-card.png';
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 space-y-6 text-center">

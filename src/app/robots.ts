@@ -18,6 +18,7 @@ const PUBLIC_ALLOW = [
   '/leaderboard/weekly',
   '/leaderboard/monthly',
   '/share',
+  '/og-card.png',
   '/api/og',
   '/flags/',
   '/art/',
@@ -69,7 +70,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: 'Twitterbot',
-        allow: ['/share', '/api/og', '/flags/', '/art/', '/avatars/'],
+        allow: ['/', '/share', '/og-card.png', '/api/og', '/flags/', '/art/', '/avatars/', '/emotes/'],
       },
       {
         userAgent: 'GPTBot',

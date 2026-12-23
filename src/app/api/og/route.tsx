@@ -1,5 +1,12 @@
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
+import {
+  OG_GLOBI_DRAW_URI,
+  OG_GLOBI_HOME_URI,
+  OG_GLOBI_LOSS_URI,
+  OG_GLOBI_WIN_URI,
+  OG_WORLD_BG_URI,
+} from './og-assets';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,8 +56,16 @@ export async function GET(req: NextRequest) {
     delta !== '' && !Number.isNaN(deltaNum)
       ? `${deltaNum >= 0 ? `+${deltaNum}` : deltaNum} Elo`
       : '';
+  const mascotUri =
+    type === 'match' || type === 'daily'
+      ? isWin
+        ? OG_GLOBI_WIN_URI
+        : isDraw
+          ? OG_GLOBI_DRAW_URI
+          : OG_GLOBI_LOSS_URI
+      : OG_GLOBI_HOME_URI;
 
-  return new ImageResponse(
+  const img = new ImageResponse(
     (
       <div
         style={{
@@ -60,6 +75,7 @@ export async function GET(req: NextRequest) {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '48px 56px',
+          position: 'relative',
           background: type === 'match' || type === 'daily'
             ? cardBgGradient
             : 'linear-gradient(135deg, #0B111E 0%, #172347 55%, #0F172A 100%)',
@@ -67,25 +83,34 @@ export async function GET(req: NextRequest) {
           fontFamily: 'sans-serif',
         }}
       >
+        <img
+          src={OG_WORLD_BG_URI}
+          width={1200}
+          height={630}
+          alt=""
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '1200px',
+            height: '630px',
+            opacity: 0.45,
+          }}
+        />
         {/* Top Bar */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div
+            <img
+              src={mascotUri}
+              width={64}
+              height={64}
+              alt=""
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '52px',
-                height: '52px',
+                width: '64px',
+                height: '64px',
                 borderRadius: '14px',
-                background: '#38BDF8',
-                color: '#0F172A',
-                fontSize: '28px',
-                fontWeight: 900,
               }}
-            >
-              CC
-            </div>
+            />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: '30px', fontWeight: 900, letterSpacing: '-0.02em' }}>
                 COUNTRY CLASH
@@ -361,9 +386,17 @@ export async function GET(req: NextRequest) {
     {
       width: 1200,
       height: 630,
-      headers: {
-        'Cache-Control': 'public, max-age=86400',
-      },
     },
   );
+
+  // Buffer PNG so X/Twitterbot always receives an explicit Content-Length header
+  const pngBuffer = await img.arrayBuffer();
+  return new Response(pngBuffer, {
+    status: 200,
+    headers: {
+      'Content-Type': 'image/png',
+      'Content-Length': String(pngBuffer.byteLength),
+      'Cache-Control': 'public, max-age=86400',
+    },
+  });
 }

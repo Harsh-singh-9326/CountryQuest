@@ -6,6 +6,18 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-23 · Antigravity (`agy/ux-overhaul`) · Cloudflare Pages Migration (`countryquest.pages.dev`), 301 Legacy Redirect & X/OG Preview Cards
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| Canonical URL & Legacy 301 Redirect | Created Cloudflare Pages project `countryquest` (`https://countryquest.pages.dev`) packaged via `cloudflare/pages-worker.ts` (delegating to shared `handleEdgeRequest` in `cloudflare/worker.ts`) with `ORIGIN_URL`, `ORIGIN_SECRET`, and `COUNTRY_QUEST_KV` bindings. Added `REDIRECT_TARGET_URL="https://countryquest.pages.dev"` to `wrangler.jsonc` and `cloudflare/worker.ts` so `https://country-quest.harshs9326.workers.dev` returns `301` permanent redirects (preserving paths/queries) to `https://countryquest.pages.dev`. Updated VM `/etc/country-clash/env` (`NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_GAME_SERVER_URL`, `CORS_ORIGIN` allowing both hosts) and `/etc/nginx/sites-available/country-clash-origin`. |
+| X/Twitter & OG Game-Asset Cards | Generated static `1200×630` game-asset preview PNG `public/og-card.png` (featuring `world.webp`, `title.svg`, flags, 3 mode cards, and Globi mascots) and pointed default metadata in `src/app/layout.tsx`, `src/shared/seo.ts`, and `src/app/share/page.tsx` fallback to `/og-card.png`. Upgraded `src/app/api/og/route.tsx` with pre-rendered `src/app/api/og/og-assets.ts` (`OG_WORLD_BG_URI` + Globi win/draw/loss/home PNG sprites) and buffered `ArrayBuffer` responses with explicit `Content-Length`, stripped `Vary` headers in `cloudflare/worker.ts` on `/og-card.png` and `/api/og`, and updated `src/app/robots.ts` so `Twitterbot` can crawl `/` and `/og-card.png`. |
+
+### Verification (`countryquest.pages.dev` + X Card & 301 Redirect)
+- `npm run lint && npm run typecheck && npm test`: passed (`0` errors; `9/9` test files, `38/38` tests).
+- `npm run build`: passed (`54/54` app routes + `dist-server`), services `country-clash-game`, `country-clash-web`, and `nginx` active.
+- Live checks: direct VM origin `:3180` blocked (`403`); `https://country-quest.harshs9326.workers.dev/` and `/share?...` return `301` to `https://countryquest.pages.dev/...`; `/`, `/play`, `/play-ai`, `/leaderboard`, `/games`, `/robots.txt`, `/sitemap.xml`, `/googled3f9d1e0a198882b.html` all return `200`; `Twitterbot` sees `twitter:image` = `https://countryquest.pages.dev/og-card.png`; `/api/og?...` returns `1200×630` `image/png` with Globi + world backdrop; live Playwright Chromium guest Quick Play + Socket.IO AI match (`/match/738ea6d4-418c-46a7-932a-5281797c42ba`) ran with `0` console/page errors.
+
 ## 2026-12-23 · Antigravity (`agy/ux-overhaul`) · Country Ranking Chart, 2s Timing Cap, Security Headers & SEO/AEO/GEO
 
 | Area | Changes in this checkpoint |

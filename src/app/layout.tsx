@@ -34,14 +34,14 @@ export const metadata: Metadata = {
       'Compete head-to-head in real-time 1v1 geography battles across Flag Roulette, Country Hangman, and Border Battle.',
     type: 'website',
     url: appBaseUrl,
-    images: [{ url: '/api/og', width: 1200, height: 630, alt: 'Country Quest — Country Clash' }],
+    images: [{ url: '/og-card.png', width: 1200, height: 630, alt: 'Country Quest — Country Clash' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Country Quest — Free Geography Games, Flag Quizzes & Map Puzzles',
     description:
       'Compete head-to-head in real-time 1v1 geography battles across Flag Roulette, Country Hangman, and Border Battle.',
-    images: ['/api/og'],
+    images: ['/og-card.png'],
   },
 };
 

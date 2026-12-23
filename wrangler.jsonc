@@ -12,7 +12,8 @@
     "not_found_handling": "none"
   },
   "vars": {
-    "ORIGIN_URL": "http://103-135-121-152.sslip.io:3180"
+    "ORIGIN_URL": "http://103-135-121-152.sslip.io:3180",
+    "REDIRECT_TARGET_URL": "https://countryquest.pages.dev"
   },
   "kv_namespaces": [
     {
