@@ -12,6 +12,7 @@ Read this file and check the current branch and working tree before editing. Aft
 | --- | --- |
 | MapLibre load/WebGL fix | Fixed `WorldMapPicker.tsx` `'load'` readiness (`map.isSourceLoaded('countries')` on `'load'` / `'sourcedata'` / `'idle'`), added `supportsWebGL()` detection and `map.resize()` on state updates, and prefetched `/geo/countries-lite.json` during `ModeSpinIntro` (`MatchArena.tsx`). |
 | Zero-WebGL SVG World Map | Added compact `217.3 KB` `public/geo/countries-lite.json` (`scripts/generate-world-lite.ts`) and `src/components/game/SvgWorldMap.tsx` (zoom/pan/hover/click/dropdown, wrong/correct highlights, `onReadyChange`) as automatic fallback in `WorldMapPicker.tsx` & `LazyMap.tsx` instead of `"Map unavailable"`. |
+| Production HTTPS Socket URL | Updated `resolveGameServerUrl()` in `src/components/providers/SocketProvider.tsx` so HTTPS origins without a port use `window.location.origin` (instead of `:3101`) when `NEXT_PUBLIC_GAME_SERVER_URL` is unset at build time. |
 
 ---
 

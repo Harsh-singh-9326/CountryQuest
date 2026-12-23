@@ -109,6 +109,9 @@ function resolveGameServerUrl(): string {
     }
     return envUrl;
   }
+  if (window.location.protocol === 'https:' && !window.location.port) {
+    return window.location.origin;
+  }
   const gamePort = window.location.port === '8080' ? '8081' : '3101';
   return `${window.location.protocol}//${window.location.hostname}:${gamePort}`;
 }
