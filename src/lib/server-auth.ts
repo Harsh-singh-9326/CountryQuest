@@ -47,7 +47,7 @@ export function attachSessionCookie(
     sameSite: 'lax',
     secure: cfg.isProduction && cfg.appUrl.startsWith('https://'),
     path: '/',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 24 * 90,
   });
   return res;
 }

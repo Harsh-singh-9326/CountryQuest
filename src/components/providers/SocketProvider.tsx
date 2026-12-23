@@ -12,6 +12,7 @@ import type {
   ServerToClientEvents,
 } from '../../shared/events';
 import { DEFAULT_EQUIPPED_EMOTES, EMOTE_DISPLAY_MS } from '../../shared/emotes';
+import { isTerminalMatchState } from '../../shared/state-machine';
 import type { z } from 'zod';
 import type {
   ActiveMatchSnapshot,
@@ -372,6 +373,14 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     socket.on('player:reconnect', (payload) => {
       if (payload.snapshot && payload.playerId === user.id) {
         setActiveMatch(payload.snapshot);
+        if (
+          !isTerminalMatchState(payload.snapshot.state) &&
+          typeof window !== 'undefined' &&
+          !window.location.pathname.startsWith('/match/') &&
+          window.location.pathname !== '/matchmaking'
+        ) {
+          router.push(`/match/${payload.matchId}`);
+        }
       } else {
         setActiveMatch((prev) => {
           if (!prev || prev.matchId !== payload.matchId) return prev;

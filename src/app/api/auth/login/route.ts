@@ -60,8 +60,9 @@ export async function POST(request: Request) {
       });
       const sessionUser = { id: profile.id, username: profile.username, email: profile.email };
       const socketToken = signSessionToken(sessionUser, 60 * 60 * 24);
+      const restoreToken = signSessionToken(sessionUser);
       const summary = await db.getPlayerSummary(profile.id);
-      const res = NextResponse.json({ user: summary, socketToken });
+      const res = NextResponse.json({ user: summary, socketToken, restoreToken });
       return attachSessionCookie(res, sessionUser);
     }
 
@@ -83,9 +84,10 @@ export async function POST(request: Request) {
       email: userRecord.email,
     };
     const socketToken = signSessionToken(sessionUser, 60 * 60 * 24);
+    const restoreToken = signSessionToken(sessionUser);
     const summary = await db.getPlayerSummary(userRecord.id);
 
-    const res = NextResponse.json({ user: summary, socketToken });
+    const res = NextResponse.json({ user: summary, socketToken, restoreToken });
     return attachSessionCookie(res, sessionUser);
   } catch (err) {
     logger.error('auth.login_error', {

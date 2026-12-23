@@ -9,6 +9,7 @@ import {
   MATCH_ROUNDS_COUNT,
   READY_TIMEOUT_MS,
   RECONNECT_GRACE_MS,
+  AI_RECONNECT_GRACE_MS,
   ROUND_DURATION_MS,
   ROUND_INTERMISSION_MS,
 } from '../../src/shared/constants.js';
@@ -1503,14 +1504,15 @@ export class MatchManager {
     ];
 
     const player = match.players.find((p) => p.id === playerId)!;
-    const graceEndsAt = Date.now() + RECONNECT_GRACE_MS;
+    const graceMs = match.botIdentity ? AI_RECONNECT_GRACE_MS : RECONNECT_GRACE_MS;
+    const graceEndsAt = Date.now() + graceMs;
 
     const existing = match.disconnectTimers.get(playerId);
     if (existing) clearTimeout(existing.timer);
 
     const timer = setTimeout(() => {
       void this.handleReconnectGraceExpired(matchId, playerId);
-    }, RECONNECT_GRACE_MS);
+    }, graceMs);
 
     match.disconnectTimers.set(playerId, { timer, graceEndsAt });
 
@@ -1518,7 +1520,7 @@ export class MatchManager {
       matchId,
       playerId,
       username: player.username,
-      gracePeriodMs: RECONNECT_GRACE_MS,
+      gracePeriodMs: graceMs,
       graceEndsAt,
     });
 

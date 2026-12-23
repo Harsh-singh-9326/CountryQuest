@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LivePlayersBadge } from '@/components/ui/LivePlayersBadge';
+import { ReturningUserBanner } from '@/components/ui/ReturningUserBanner';
 import { PixelIcon } from '@/components/ui/PixelIcon';
 import {
   buildOrganizationSchema,
@@ -49,6 +50,7 @@ export default function MainMenu() {
           />
         </h1>
         <LivePlayersBadge />
+        <ReturningUserBanner />
         <nav aria-label="Play" className="game-actions">
           {actions.map(([href, icon, label]) => (
             <Link key={href} className={'arcade ' + icon} href={'/' + href}>

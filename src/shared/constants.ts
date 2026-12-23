@@ -8,6 +8,7 @@ export const READY_TIMEOUT_MS = 30_000;
 export const COUNTDOWN_DURATION_MS = 2_000;
 export const FIRST_SUBMIT_REMAINING_CAP_MS = 2_000;
 export const RECONNECT_GRACE_MS = 15_000;
+export const AI_RECONNECT_GRACE_MS = 120_000;
 export const PLAY_ONLINE_BOT_FALLBACK_MS = 7_000;
 
 export const STARTING_ELO_RATING = 1000;

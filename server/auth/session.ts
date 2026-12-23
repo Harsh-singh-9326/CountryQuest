@@ -4,7 +4,7 @@ import { getConfig } from '../config.js';
 import { getDb } from '../db/index.js';
 
 export const SESSION_COOKIE_NAME = 'cc_session';
-const SESSION_TTL_SEC = 60 * 60 * 24 * 7; // 7 days
+const SESSION_TTL_SEC = 60 * 60 * 24 * 90; // 90 days
 
 export interface SessionUser {
   id: string;

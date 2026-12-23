@@ -6,6 +6,15 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-23 · Antigravity (`agy/ux-overhaul`) · Persistent Browser Session & Auto-Resume Match
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| Dual-layer session remember-me | Extended `SESSION_TTL_SEC` and `attachSessionCookie` `maxAge` from 7 days to 90 days (`server/auth/session.ts`, `src/lib/server-auth.ts`); updated `GET /api/auth/me` (`src/app/api/auth/me/route.ts`), `guest`, `login`, and `register` routes to return a 90-day `restoreToken` and refresh the `cc_session` cookie on every `/api/auth/me` check; updated `AuthProvider.tsx` to persist `cc_remember_token` in `localStorage` and automatically restore + re-issue the `HttpOnly` cookie via `Authorization: Bearer` if a browser clears cookies on exit. |
+| Resume active match on reopen | Added `AI_RECONNECT_GRACE_MS = 120_000` (2 min grace for AI/disguised solo matches while preserving `15s` `RECONNECT_GRACE_MS` for PvP) in `src/shared/constants.ts` and `server/game/match-manager.ts`; updated `SocketProvider.tsx` (`player:reconnect`) to auto-navigate back to `/match/<id>` on live match restore; added `ReturningUserBanner.tsx` on `/` showing remembered username, Elo, Tier, and `Resume Match`. |
+
+---
+
 ## 2026-12-23 · Antigravity (`agy/ux-overhaul`) · Reliable World Map + Zero-WebGL SVG Fallback
 
 | Area | Changes in this checkpoint |

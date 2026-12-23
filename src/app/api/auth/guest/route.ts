@@ -122,6 +122,7 @@ export async function POST(request: Request) {
 
     const sessionUser = { id: created.id, username: created.username, email: created.email };
     const socketToken = signSessionToken(sessionUser, 60 * 60 * 24);
+    const restoreToken = signSessionToken(sessionUser);
     const summary = await db.getPlayerSummary(created.id);
 
     logger.info('auth.guest_started', {
@@ -130,7 +131,7 @@ export async function POST(request: Request) {
       countryIso2: resolvedCountry.iso2,
     });
 
-    const res = NextResponse.json({ user: summary, socketToken }, { status: 201 });
+    const res = NextResponse.json({ user: summary, socketToken, restoreToken }, { status: 201 });
     return attachSessionCookie(res, sessionUser);
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Unable to start guest session';

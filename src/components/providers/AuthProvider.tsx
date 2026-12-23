@@ -39,6 +39,32 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const REMEMBER_TOKEN_KEY = 'cc_remember_token';
+
+function readRememberedToken(): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(REMEMBER_TOKEN_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveRememberedToken(token: unknown) {
+  if (typeof token !== 'string' || !token) return;
+  try {
+    if (typeof window !== 'undefined') window.localStorage.setItem(REMEMBER_TOKEN_KEY, token);
+  } catch {
+    // Ignore storage quota / restricted storage
+  }
+}
+
+function clearRememberedToken() {
+  try {
+    if (typeof window !== 'undefined') window.localStorage.removeItem(REMEMBER_TOKEN_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 async function safeJson(res: Response): Promise<Record<string, any>> {
   const text = await res.text();
@@ -60,16 +86,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await fetch('/api/auth/me?optional', { cache: 'no-store' });
       if (res.status >= 500) return;
-      if (!res.ok) {
+      let data = res.ok ? await safeJson(res) : {};
+
+      // If browser cleared the HttpOnly cookie on close, restore seamlessly from localStorage token
+      if (!data.user) {
+        const storedToken = readRememberedToken();
+        if (storedToken) {
+          const restoreRes = await fetch('/api/auth/me?optional', {
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${storedToken}` },
+          });
+          if (restoreRes.status >= 500) return;
+          if (restoreRes.ok) {
+            data = await safeJson(restoreRes);
+          }
+          if (!data.user) {
+            clearRememberedToken();
+          }
+        }
+      }
+
+      if (data.user) {
+        saveRememberedToken(data.restoreToken ?? data.socketToken);
+        setUser(data.user);
+        setSettings(data.settings ?? null);
+        setSocketToken(data.socketToken ?? null);
+      } else {
         setUser(null);
         setSettings(null);
         setSocketToken(null);
-        return;
       }
-      const data = await res.json();
-      setUser(data.user ?? null);
-      setSettings(data.settings ?? null);
-      setSocketToken(data.socketToken ?? null);
     } catch {
       // Keep the current session through temporary network outages.
     } finally {
@@ -93,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!res.ok) {
           return { ok: false, error: data.error || `Login failed (${res.status})` };
         }
+        saveRememberedToken(data.restoreToken ?? data.socketToken);
         setUser(data.user);
         setSocketToken(data.socketToken);
         await refreshUser();
@@ -126,6 +173,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!res.ok) {
           return { ok: false, error: data.error || `Registration failed (${res.status})` };
         }
+        saveRememberedToken(data.restoreToken ?? data.socketToken);
         setUser(data.user);
         setSocketToken(data.socketToken);
         await refreshUser();
@@ -153,6 +201,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!res.ok) {
           return { ok: false, error: data.error || `Unable to start session (${res.status})` };
         }
+        saveRememberedToken(data.restoreToken ?? data.socketToken);
         setUser(data.user);
         setSocketToken(data.socketToken);
         await refreshUser();
@@ -165,6 +214,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    clearRememberedToken();
     await fetch('/api/auth/logout', { method: 'POST' });
     setUser(null);
     setSettings(null);
@@ -192,6 +242,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 }
