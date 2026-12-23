@@ -18,5 +18,6 @@ Verified LIVE against deployed production Cloudflare Worker (`https://country-qu
 | Session route `noindex` | PASS | Verified `noindex` directive on `/play` + `layout.tsx` guards on private routes |
 | Mobile & desktop responsiveness + live gameplay | PASS | Playwright Chromium (`1280×800` & `390×844`) verified Quick Play registration, live `wss://` Socket.IO connection, Border Battle Round 1 play, Country Ranking Chart on `/leaderboard?period=countries` & `/dashboard`: `pageErrors: []`, `consoleErrors: []`, `overflowIssues: []` |
 | Automated unit & E2E verification | PASS | `npm test`: `9/9` files, `38/38` tests passed; `npm run test:e2e`: passed |
-| Google Search Console & Bing Webmaster submission | BLOCKED (EXTERNAL) | Requires Search Console / Bing Webmaster account login on `workers.dev` or a custom verified domain |
+| Google Search Console verification tag | READY / VERIFIED ON LIVE HTML | Embedded `google-site-verification` meta tag in `src/app/layout.tsx` and deployed live to `https://country-quest.harshs9326.workers.dev` (click **Verify** + submit `sitemap.xml` inside Search Console) |
+| Bing Webmaster submission | BLOCKED (EXTERNAL) | Requires external Bing Webmaster account sign-in |
 | Lighthouse production report | NOT RUN | Automated Playwright responsiveness & HTTP audit passed; formal Lighthouse CLI trace not run after final deploy |

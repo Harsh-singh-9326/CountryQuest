@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   description:
     'Test your geography knowledge with Country Quest (Country Clash). Guess countries, identify world flags, explore interactive maps, and challenge players or AI bots.',
   alternates: { canonical: '/' },
+  verification: {
+    google: 'qBUTewOyD4xZqyLMXCLhC7cdBtaCE50fiQgNjnPD7Rc',
+  },
   openGraph: {
     title: 'Country Quest — Free Geography Games, Flag Quizzes & Map Puzzles',
     description:
