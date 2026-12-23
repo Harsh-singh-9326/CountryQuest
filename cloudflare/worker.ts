@@ -101,6 +101,8 @@ export default {
     respHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     if (incomingUrl.pathname === '/api/og') {
       respHeaders.set('Cache-Control', 'public, max-age=86400');
+      respHeaders.delete('Content-Security-Policy');
+      respHeaders.delete('X-Frame-Options');
     } else if (incomingUrl.pathname === '/share') {
       respHeaders.set('Cache-Control', 'public, max-age=300');
     } else if (incomingUrl.pathname.startsWith('/api/')) {

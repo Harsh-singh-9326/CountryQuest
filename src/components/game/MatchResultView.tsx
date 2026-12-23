@@ -467,6 +467,19 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
           </Link>
           <ShareOnXButton text={shareText} sharePath={sharePath} imagePath={ogImagePath} />
         </div>
+
+        {/* Live Win / Loss / Draw Social Card Preview */}
+        <div className="mt-5 mx-auto max-w-md rounded-xl border border-[#25334F] bg-[#0B111E] p-2.5 text-left space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+            <span className="font-semibold text-slate-300">Share Card Preview ({isWinner ? 'WIN' : result.isDraw ? 'DRAW' : 'LOSS'})</span>
+            <span>Auto-copied on Share · Ctrl+V in X</span>
+          </div>
+          <img
+            src={ogImagePath}
+            alt="Country Clash Match Result Card"
+            className="w-full rounded-lg border border-[#25334F] aspect-[1200/630] object-cover"
+          />
+        </div>
       </div>
 
       {/* Per-Challenge Breakdown */}

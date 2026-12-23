@@ -3,16 +3,31 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const HIDDEN_PREFIXES = ['/match', '/play', '/play-ai', '/matchmaking', '/daily'];
+const SHOW_ON_EXACT = new Set([
+  '/games',
+  '/flag-quiz',
+  '/country-quiz',
+  '/map-quiz',
+  '/daily-challenge',
+  '/how-to-play',
+  '/about',
+  '/faq',
+  '/privacy',
+  '/terms',
+  '/share',
+]);
 
 export function FooterNav() {
   const pathname = usePathname() || '/';
-  if (HIDDEN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+  const showFooter =
+    SHOW_ON_EXACT.has(pathname) || pathname === '/leaderboard' || pathname.startsWith('/leaderboard/');
+
+  if (!showFooter) {
     return null;
   }
 
   return (
-    <footer className="border-t border-[#1d2944]/70 bg-[#080d18]/80 px-4 py-2 text-[11px] text-slate-400">
+    <footer className="shrink-0 border-t border-[#1d2944]/70 bg-[#080d18]/80 px-4 py-2 text-[11px] text-slate-400">
       <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="font-semibold text-slate-400">Country Quest</span>
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-3 gap-y-1">
