@@ -9,8 +9,9 @@ import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
 import { ShareOnXButton } from '../ui/ShareOnXButton';
 import { TierBadge } from '../ui/TierBadge';
+import { CountryRankingChart } from './CountryRankingChart';
 
-type LeaderboardPeriod = 'global' | 'weekly' | 'monthly' | 'friends';
+type LeaderboardPeriod = 'global' | 'weekly' | 'monthly' | 'friends' | 'countries';
 
 export function LeaderboardView({
   initialPeriod = 'global',
@@ -24,6 +25,10 @@ export function LeaderboardView({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (period === 'countries') {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     fetch(`/api/leaderboard?period=${period}&limit=50`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : { entries: [], personalRank: null }))
@@ -36,6 +41,7 @@ export function LeaderboardView({
 
   const tabs: Array<{ key: LeaderboardPeriod; label: string; href: string }> = [
     { key: 'global', label: 'Global Elo', href: '/leaderboard/global' },
+    { key: 'countries', label: 'Country Chart', href: '/leaderboard?period=countries' },
     { key: 'weekly', label: 'Weekly', href: '/leaderboard/weekly' },
     { key: 'monthly', label: 'Monthly', href: '/leaderboard/monthly' },
     { key: 'friends', label: 'Friends', href: '/leaderboard?period=friends' },
@@ -131,8 +137,12 @@ export function LeaderboardView({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="rounded-xl border border-[#25334F] bg-[#11192B] overflow-hidden">
+      {/* Country Ranking Chart or Player Table */}
+      {period === 'countries' ? (
+        <CountryRankingChart userCountryIso2={user?.countryIso2} limit={30} />
+      ) : (
+        <div className="space-y-6">
+          <div className="rounded-xl border border-[#25334F] bg-[#11192B] overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-400">
             Loading rankings...
@@ -223,7 +233,12 @@ export function LeaderboardView({
             </table>
           </div>
         )}
-      </div>
+          </div>
+          {period === 'global' && (
+            <CountryRankingChart compact limit={6} userCountryIso2={user?.countryIso2} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

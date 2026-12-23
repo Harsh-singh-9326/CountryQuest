@@ -5,9 +5,14 @@ export default async function LeaderboardPage({
 }: {
   searchParams: Promise<{ period?: string }>;
 }) {
-  return (
-    <LeaderboardView
-      initialPeriod={(await searchParams).period === 'friends' ? 'friends' : 'global'}
-    />
-  );
+  const periodParam = (await searchParams).period;
+  const initialPeriod =
+    periodParam === 'friends' ||
+    periodParam === 'countries' ||
+    periodParam === 'weekly' ||
+    periodParam === 'monthly'
+      ? periodParam
+      : 'global';
+
+  return <LeaderboardView initialPeriod={initialPeriod} />;
 }

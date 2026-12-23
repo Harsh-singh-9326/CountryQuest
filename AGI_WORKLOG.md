@@ -88,25 +88,15 @@ Studied proven UX loops in **GeoGuessr**, **Kahoot!**, **QuizUp**, and **Clash R
 
 ## 7. Verification & Human Usability Testing Results
 
-### Automated Checks (Branch `agy/ux-overhaul`, `/home/ubuntu/CountryQuest-ux`)
+### Latest Verification (`agy/ux-overhaul`)
 - **`npm run lint`** (`eslint src server scripts tests`): Passed (`0` errors).
 - **`npm run typecheck`** (`tsc --noEmit`): Passed (`0` errors).
-- **`npm run build`** (`next build` + `tsc -p tsconfig.server.json`): Passed (`40` app/API routes + server build compiled).
-- **`npm test`** (`vitest run`): Passed **7 / 7 test files, 33 / 33 tests**.
-- **`npm run test:e2e`** (`tsx tests/e2e/full-match-e2e.ts`): Passed (all `18` routes + `404`, geo detect, guest flag session, Daily Challenge, Emote Deck, AI Opponents API, 5-round 2-player Socket.IO match, leaderboard/history, and 1200×630 OG PNG verification).
-- **SVG Integrity Check**: Verified all files in `public/art/`, `public/avatars/`, and `public/emotes/` are well-formed `<svg>` documents (0 missing flags across all 194 `data/countries.json` entries).
+- **`npm run build`** (`next build` + `tsc -p tsconfig.server.json`): Passed (`54` static/dynamic app routes + server build compiled).
+- **`npm test`** (`vitest run`): Passed **9 / 9 test files, 38 / 38 tests** (including `country-ranking.test.ts` and `seo.test.ts`).
+- **`npm run test:e2e`** (`tsx tests/e2e/full-match-e2e.ts`): Passed (`18` routes + `404`, geo detect, guest flag session, Daily Challenge, Emote Deck, AI Opponents API, 5-round 2-player Socket.IO match, leaderboard/history, and 1200×630 OG PNG verification).
+- **Live HTTP & Playwright Verification** (`verify_live.py` on `127.0.0.1:3200`/`3201`): Verified `GET /api/leaderboard/countries`, security headers (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`, `Cache-Control: no-store, private` on `/api/profile`), `/robots.txt`, `/sitemap.xml`, `/llms.txt`, HTTP `404`, parsed Schema.org JSON-LD across all 11 SSR routes, `noindex` on `/play`, and responsive Chromium (`1280×800` & `390×844`) across `/`, `/games`, `/flag-quiz`, `/faq`, `/leaderboard?period=countries`, and `/dashboard` (`page_errors: []`, `overflow_issues: []`).
+- **Database Backup/Restore & Dependency Security**: Verified `npm audit --json` (`0` vulnerabilities), least-privilege PostgreSQL role (`country_clash` with `rolsuper=f`, `rolbypassrls=f`), and `pg_dump` -> `pg_restore` into `country_clash_restore_test` (`16/16` tables restored cleanly).
 
-### Browser Usability & Visual Walkthrough (Playwright Chromium, Desktop `1280×800` & Mobile `390×844`)
-Played real sessions against the live Next.js + Socket.IO server (`http://127.0.0.1:3200` / `:3201`) across:
-- First-time guest onboarding (`/play-ai` QuickPlayCard) + Illustrated `"How to Play"` modal (with Escape key dismissal).
-- Play vs AI 24-challenger roster browser, consistent card-flag matching, and Mystery Spin vs explicit mode brief.
-- Full 5-round Border Battle match (observing Round Start banner, locked-in clock freeze with calm rival countdown, unambiguous `RoundResultRevealPanel` with flag + pick comparison + opponent result + countdown, and `Victory!` / `Defeat` result screens).
-- Country Hangman interactive board (Expedition visual tracker, tactile QWERTY keyboard hits/misses, keyboard shortcuts) and Flag Roulette (MapLibre interactive world map + country `<select>` fallback).
-- Desktop & Mobile routes (`/`, `/play`, `/play-ai`, `/daily`, `/leaderboard`, `/emotes`, `/not-found`):
-  - **`overflow_issues`**: `[]` (zero horizontal overflow on both `1280×800` desktop and `390×844` mobile).
-  - **`page_errors`**: `[]` (zero uncaught page exceptions).
-  - **Console errors**: `0` on valid routes (`1` expected 404 resource log on deliberate `/this-route-does-not-exist` 404 page test).
-  - Caught and fixed visually during walkthrough: `.clock > div` CSS collision (`globals.css` -> `.clock-track`), `GameImage` cached `img.complete` state flash on fast mobile navigation, `.results h1` override forcing `Defeat` to yellow instead of rose, `.portrait` mobile avatar sizing, and mobile leaderboard username truncation spacing.
-
-### Known Remaining Items
-- Integration merge with `codex/game-reliability` (`f772fc4` + Codex's follow-up API/daily commits) to enable server-side `round:prepare`, `30s` Hangman timer, no human `5s` hurry-up cap, and `4.5s` `ROUND_INTERMISSION_MS` on the combined build.
+### Known Remaining Items & External Blockers
+- **Integration with `codex/game-reliability`**: Codex hit usage/token limit leaving `f772fc4` plus uncommitted API/Daily hardening in `/home/ubuntu/CountryQuest`. Preserve `CountryRankingChart`, `2s` timing preference, SEO/AEO/GEO routes, CSP/Cache-Control headers, and UX assets when integrating branches.
+- **External Cloudflare / Webmaster Blockers**: `cloudflared`, `wrangler`, Cloudflare API/Tunnel credentials, SSH public keys in `authorized_keys`, and Google Search Console / Bing Webmaster accounts are not provisioned on this VM, so live HTTPS domain launch and external Search Console submission remain blocked on operator credentials.

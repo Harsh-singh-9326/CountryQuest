@@ -29,8 +29,10 @@ Services started:
    npm run db:migrate
    ```
 4. Build and launch containers (`docker compose up -d --build`).
-5. Install `deploy/nginx.conf` in `/etc/nginx/sites-available/countryclash`, obtain TLS certificate via `certbot --nginx -d yourdomain.com`, and verify WSS upgrades on `/socket.io/`.
-6. Configure `NEXT_PUBLIC_GAME_SERVER_URL=https://yourdomain.com` so browser Socket.IO clients connect over HTTPS/WSS through Nginx.
+5. Install `deploy/nginx.conf` in `/etc/nginx/sites-available/countryclash`, obtain TLS certificate via `certbot --nginx -d yourdomain.com`, and verify WSS upgrades on `/socket.io/`. Or run **Cloudflare Tunnel (`cloudflared`)** pointing `yourdomain.com` -> `http://127.0.0.1:3100` and `/socket.io/*` -> `http://127.0.0.1:3101` so no origin HTTP port needs public firewall exposure.
+6. Configure `NEXT_PUBLIC_GAME_SERVER_URL=https://yourdomain.com` so browser Socket.IO clients connect over HTTPS/WSS.
+
+> **Note on Cloudflare Deployment**: Live Cloudflare Tunnel / Pages / DNS / WAF automation requires `cloudflared` or `wrangler`, `CLOUDFLARE_API_TOKEN` / tunnel credentials, and an active zone domain. See [INFRASTRUCTURE.md](../INFRASTRUCTURE.md) and [SECURITY_AUDIT.md](../SECURITY_AUDIT.md) for current VM verification and external credential blockers.
 
 ## Database Backups & Recovery
 - Automated daily logical backup:

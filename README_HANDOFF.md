@@ -6,6 +6,22 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-23 · Antigravity (`agy/ux-overhaul`) · Country Ranking Chart, 2s Timing Cap, Security Headers & SEO/AEO/GEO
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| Country Ranking Chart & Timing | Added `getCountryRankings` (SQLite & PostgreSQL), `GET /api/leaderboard/countries`, and interactive `CountryRankingChart.tsx` (`Avg Elo`, `Total Wins`, `Round Accuracy`, `Match Win Rate`, spotlight card & breakdown table) on `/leaderboard` (`Country Chart` tab + Global summary) and `/dashboard`. Updated `FIRST_SUBMIT_REMAINING_CAP_MS`, `ROUND_INTERMISSION_MS`, `EARLY_ROUND_INTERMISSION_MS`, and `COUNTDOWN_DURATION_MS` to `2_000` (`2s`) in `src/shared/constants.ts` and `MatchHud.tsx` per user request ("remove -5 do -2"). Added `tests/unit/country-ranking.test.ts`. |
+| Security Hardening & VM Audit | Added scoped `Content-Security-Policy`, production HSTS, and `Cache-Control: no-store, private` on authenticated API routes in `next.config.ts`; added matching headers + `client_max_body_size 1m` in `deploy/nginx.conf`. Audited VM (`npm audit`: 0 vulnerabilities, PostgreSQL `localhost:5432` with least-privilege `country_clash` role & `16/16` table `pg_dump`/`pg_restore` verified, Redis loopback-only) and documented Cloudflare / SSH-key blockers in `SECURITY.md`, `SECURITY_AUDIT.md`, and `INFRASTRUCTURE.md`. |
+| Technical SEO, AEO & GEO | Added `src/shared/seo.ts` (`getSiteUrl`, Schema.org JSON-LD builders), `/robots.txt` (`robots.ts` allowing search bots + `OAI-SearchBot`/`ChatGPT-User`/`PerplexityBot` and blocking `GPTBot`/`Google-Extended`/`CCBot`), `/sitemap.xml` (`sitemap.ts`), `/llms.txt`, `SeoLandingShell.tsx`, SSR pages (`/games`, `/flag-quiz`, `/country-quiz`, `/map-quiz`, `/daily-challenge`, `/how-to-play`, `/about`, `/faq`, `/privacy`, `/terms`), `noindex` layouts on private routes, footer links in `layout.tsx`, and `tests/unit/seo.test.ts`. Documented in `SEO.md`, `SEO_AUDIT.md`, `KEYWORD_STRATEGY.md`, `CONTENT_STRATEGY.md`, and `CHANGELOG.md`. |
+
+### Verification (`agy/ux-overhaul`)
+- `npm run lint && npm run typecheck && npm run build`: passed (`0` errors, `54/54` app routes + `dist-server`).
+- `npm test`: passed (`9/9` files, `38/38` tests).
+- `npm run test:e2e`: passed (`18` routes + `404` + full 5-round live Socket.IO match).
+- Live production server (`127.0.0.1:3200`/`3201`) + Playwright Chromium (`1280×800` & `390×844`): verified `/api/leaderboard/countries`, security & `no-store` headers, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `404`, JSON-LD schemas, `noindex` on `/play`, and Country Ranking Chart on `/leaderboard?period=countries` & `/dashboard` (`pageErrors: []`, `overflowIssues: []`).
+
+---
+
 ## 2026-12-23 · Antigravity (`agy/ux-overhaul`) · UI/UX, Visual Assets, Timer Clarity & Round Transitions
 
 | Area | Changes in this checkpoint |

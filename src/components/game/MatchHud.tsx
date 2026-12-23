@@ -36,7 +36,7 @@ function Clock({
   const isLockedOrPending = mySubmitted || Boolean(pendingLock);
 
   const initialWindowRef = useRef<{ roundId: string; ms: number }>({ roundId: '', ms: 20_000 });
-  const intermissionWindowRef = useRef<{ roundId: string; ms: number }>({ roundId: '', ms: 4_500 });
+  const intermissionWindowRef = useRef<{ roundId: string; ms: number }>({ roundId: '', ms: 2_000 });
   const lastTickSecRef = useRef<number | null>(null);
   const frozenAtMsRef = useRef<{ roundId: string; remainingMs: number } | null>(null);
 
@@ -96,7 +96,7 @@ function Clock({
   const secondsCeil = Math.ceil(rawRemainingMs / 1000);
   const expired = live && roundStarted && rawRemainingMs <= 0;
   const isHurriedCap = Boolean(
-    live && roundStarted && round && match.submittedPlayerIds.length > 0 && liveRemainingMs <= 5_200,
+    live && roundStarted && round && match.submittedPlayerIds.length > 0 && liveRemainingMs <= 2_200,
   );
   const isUrgent = Boolean(
     live && roundStarted && !isLockedOrPending && secondsCeil > 0 && secondsCeil <= 4,
@@ -121,7 +121,7 @@ function Clock({
   const totalIntermissionMs =
     lastRoundEnd?.roundId && intermissionWindowRef.current.roundId === lastRoundEnd.roundId
       ? intermissionWindowRef.current.ms
-      : 4_500;
+      : 2_000;
 
   // Progress bar fraction
   let barScale = 0;

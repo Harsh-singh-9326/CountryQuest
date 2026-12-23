@@ -5,6 +5,7 @@ import type {
   BotPersonality,
 } from '../../src/shared/ai-types.js';
 import type {
+  CountryRankingEntry,
   GameMode,
   LeaderboardEntry,
   MatchHistorySummary,
@@ -236,6 +237,7 @@ export interface DatabaseRepository {
     viewerId?: string;
     limit?: number;
   }): Promise<LeaderboardEntry[]>;
+  getCountryRankings(limit?: number): Promise<CountryRankingEntry[]>;
   getPlayerGlobalRank(playerId: string): Promise<number | null>;
   getPlayerCount(): Promise<number>;
   applyDisguisedOnlineMatchStats(input: {

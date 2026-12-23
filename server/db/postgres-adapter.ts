@@ -10,6 +10,7 @@ import type {
   BotPersonality,
 } from '../../src/shared/ai-types.js';
 import type {
+  CountryRankingEntry,
   GameMode,
   LeaderboardEntry,
   MatchHistorySummary,
@@ -867,6 +868,63 @@ export class PostgresAdapter implements DatabaseRepository {
       totalMatches: row.total_matches,
       winRate: row.total_matches > 0 ? Math.round((row.wins / row.total_matches) * 1000) / 10 : 0,
     }));
+  }
+
+  async getCountryRankings(limit = 30): Promise<CountryRankingEntry[]> {
+    const safeLimit = Math.min(100, Math.max(1, Math.trunc(limit)));
+    const res = await this.pool.query(
+      `SELECT
+        COALESCE(UPPER(p.country_iso2), UPPER(p.country_iso3), LOWER(p.country_name)) AS country_key,
+        MAX(p.country_iso2) AS country_iso2,
+        MAX(p.country_iso3) AS country_iso3,
+        MAX(p.country_name) AS country_name,
+        MAX(p.flag_url) AS flag_url,
+        COUNT(*)::int AS player_count,
+        ROUND(AVG(r.rating))::int AS avg_rating,
+        MAX(r.rating)::int AS top_rating,
+        COALESCE(SUM(s.wins), 0)::int AS total_wins,
+        COALESCE(SUM(s.total_matches), 0)::int AS total_matches,
+        COALESCE(SUM(ans.correct_answers), 0)::int AS correct_answers,
+        COALESCE(SUM(ans.total_answers), 0)::int AS total_answers
+       FROM public.profiles p
+       JOIN public.player_ratings r ON r.player_id = p.id
+       JOIN public.player_stats s ON s.player_id = p.id
+       LEFT JOIN (
+         SELECT
+           player_id,
+           COUNT(*)::int AS total_answers,
+           COUNT(*) FILTER (WHERE is_correct)::int AS correct_answers
+         FROM public.player_answers
+         GROUP BY player_id
+       ) ans ON ans.player_id = p.id
+       WHERE p.country_name IS NOT NULL AND TRIM(p.country_name) <> ''
+       GROUP BY COALESCE(UPPER(p.country_iso2), UPPER(p.country_iso3), LOWER(p.country_name))
+       ORDER BY avg_rating DESC, total_wins DESC, player_count DESC, country_name ASC
+       LIMIT $1`,
+      [safeLimit],
+    );
+
+    return res.rows.map((row, idx) => {
+      const iso2 = String(row.country_iso2 ?? row.country_key ?? '').slice(0, 2).toLowerCase();
+      const totalMatches = Number(row.total_matches) || 0;
+      const totalWins = Number(row.total_wins) || 0;
+      const totalAnswers = Number(row.total_answers) || 0;
+      const correctAnswers = Number(row.correct_answers) || 0;
+      return {
+        rank: idx + 1,
+        countryIso2: iso2,
+        countryIso3: row.country_iso3 ?? undefined,
+        countryName: row.country_name,
+        flagUrl: row.flag_url || `/flags/${iso2}.svg`,
+        playerCount: Number(row.player_count) || 0,
+        avgRating: Number(row.avg_rating) || 1000,
+        topRating: Number(row.top_rating) || 1000,
+        totalWins,
+        totalMatches,
+        winRate: totalMatches > 0 ? Math.round((totalWins / totalMatches) * 1000) / 10 : 0,
+        accuracyRate: totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 1000) / 10 : 0,
+      };
+    });
   }
 
   async getPlayerGlobalRank(playerId: string): Promise<number | null> {

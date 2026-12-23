@@ -4,6 +4,7 @@ import { ArrowRight, Bot, Calendar, History, Swords, Trophy } from 'lucide-react
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { QuickPlayCard } from '../../components/auth/QuickPlayCard';
+import { CountryRankingChart } from '../../components/leaderboard/CountryRankingChart';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { TierBadge } from '../../components/ui/TierBadge';
 import { GAME_MODE_META } from '../../shared/constants';
@@ -301,6 +302,9 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Country Ranking Chart */}
+      <CountryRankingChart compact limit={6} userCountryIso2={user.countryIso2} />
     </div>
   );
 }

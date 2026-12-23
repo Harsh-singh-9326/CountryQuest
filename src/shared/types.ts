@@ -213,6 +213,21 @@ export interface LeaderboardEntry {
   countryName?: string;
 }
 
+export interface CountryRankingEntry {
+  rank: number;
+  countryIso2: string;
+  countryIso3?: string;
+  countryName: string;
+  flagUrl: string;
+  playerCount: number;
+  avgRating: number;
+  topRating: number;
+  totalWins: number;
+  totalMatches: number;
+  winRate: number;
+  accuracyRate: number;
+}
+
 export interface PlayerProfileData {
   id: string;
   username: string;
