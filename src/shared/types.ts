@@ -137,6 +137,7 @@ export interface RoundEndPayload {
     centroid: [number, number];
   };
   correctChoiceId?: string;
+  roundWinnerId?: string | null;
   playerResults: Record<string, PlayerRoundResult>;
   scores: Record<string, number>;
   nextRoundStartsAt: number | null;

@@ -135,13 +135,21 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
 
           {/* Score Center */}
           <div className="py-2">
-            <div className="text-3xl font-bold font-mono text-white">
-              {me.totalScore} <span className="text-slate-600">:</span> {opponent.totalScore}
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Rounds Won (Out of {result.rounds.length || 5})
             </div>
-            <div className="mt-1 text-xs text-slate-400">
-              {scoreDiff === 0
-                ? 'Tied score'
-                : `${scoreDiff > 0 ? '+' : ''}${scoreDiff} pt differential`}
+            <div className="text-4xl font-black font-mono text-white">
+              {me.correctCount} <span className="text-slate-600">-</span> {opponent.correctCount}
+            </div>
+            <div className="mt-1 text-xs font-mono font-semibold text-sky-300">
+              {me.totalScore} pts : {opponent.totalScore} pts
+            </div>
+            <div className="mt-0.5 text-[11px] text-slate-400">
+              {me.correctCount === opponent.correctCount && !result.isDraw
+                ? 'Rounds tied — decided by speed tiebreak score'
+                : scoreDiff === 0
+                  ? 'Tied battle score'
+                  : `${scoreDiff > 0 ? '+' : ''}${scoreDiff} pt battle differential`}
             </div>
           </div>
 

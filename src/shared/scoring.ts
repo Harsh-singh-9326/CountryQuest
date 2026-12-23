@@ -139,8 +139,8 @@ export interface MatchTieBreakOutcome {
 
 /**
  * Deterministic match tie-breaker:
- * 1. Total score (higher wins)
- * 2. Correct answers (higher wins)
+ * 1. Correct/won rounds out of 5 (higher wins: 1..5)
+ * 2. Total battle score including speed/first bonuses (higher wins)
  * 3. Cumulative response time on correctly completed challenges (lower wins)
  * 4. Draw if still tied
  */
@@ -148,14 +148,14 @@ export function resolveMatchWinner(
   p1: PlayerMatchStandingInput,
   p2: PlayerMatchStandingInput
 ): MatchTieBreakOutcome {
-  if (p1.totalScore !== p2.totalScore) {
-    const winner = p1.totalScore > p2.totalScore ? p1 : p2;
+  if (p1.correctCount !== p2.correctCount) {
+    const winner = p1.correctCount > p2.correctCount ? p1 : p2;
     const loser = winner.playerId === p1.playerId ? p2 : p1;
     return { isDraw: false, winnerId: winner.playerId, loserId: loser.playerId };
   }
 
-  if (p1.correctCount !== p2.correctCount) {
-    const winner = p1.correctCount > p2.correctCount ? p1 : p2;
+  if (p1.totalScore !== p2.totalScore) {
+    const winner = p1.totalScore > p2.totalScore ? p1 : p2;
     const loser = winner.playerId === p1.playerId ? p2 : p1;
     return { isDraw: false, winnerId: winner.playerId, loserId: loser.playerId };
   }
@@ -168,4 +168,41 @@ export function resolveMatchWinner(
   }
 
   return { isDraw: true, winnerId: null, loserId: null };
+}
+
+export interface RoundResultStanding {
+  playerId: string;
+  isCorrect: boolean;
+  pointsAwarded: number;
+  responseTimeMs: number | null;
+}
+
+/**
+ * Determines which player won an individual round (`null` if draw / both missed / identical).
+ */
+export function resolveRoundWinner(
+  results: Record<string, RoundResultStanding>
+): string | null {
+  const entries = Object.values(results);
+  if (entries.length < 2) {
+    return entries[0]?.isCorrect ? entries[0].playerId : null;
+  }
+  const [a, b] = entries;
+  if (a.isCorrect !== b.isCorrect) {
+    return a.isCorrect ? a.playerId : b.playerId;
+  }
+  if (!a.isCorrect && !b.isCorrect) {
+    return null;
+  }
+  if (a.pointsAwarded !== b.pointsAwarded) {
+    return a.pointsAwarded > b.pointsAwarded ? a.playerId : b.playerId;
+  }
+  if (
+    a.responseTimeMs !== null &&
+    b.responseTimeMs !== null &&
+    a.responseTimeMs !== b.responseTimeMs
+  ) {
+    return a.responseTimeMs < b.responseTimeMs ? a.playerId : b.playerId;
+  }
+  return null;
 }

@@ -6,6 +6,15 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-23 · Agy · Round 1–5 scoring, winning mechanism fix, & instant per-round feedback
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| Winning mechanism & 1–5 scoreboard | Updated `resolveMatchWinner` (`src/shared/scoring.ts`) so **Rounds Won (`correctCount`, `0..5`)** is primary #1, battle/speed `totalScore` breaks ties (#2), and `cumulativeCorrectTimeMs` breaks any remaining tie (#3). Updated `MatchHud.tsx` to display `0..5` round score (`/ 5`) prominently with the battle `pts` tiebreak score right beneath it plus a live `1 2 3 4 5` round pip strip, and updated `MatchResultView.tsx` similarly. |
+| Instant answer & round-winner feedback | Added `isCorrect` on private `answer:result` socket events (`src/shared/events.ts`, `server/game/match-manager.ts`, `SocketProvider.tsx`) and `roundWinnerId` (`resolveRoundWinner`) on `RoundEndPayload` (`src/shared/types.ts`). Updated `MatchArena.tsx` to show immediate `✓ Correct!` / `✗ Incorrect` confirmation on submit (with green/red choice rings) and a clear `You Won Round X!` / `Rival Won Round X` / `Round X Draw` banner during intermissions (`EARLY_ROUND_INTERMISSION_MS = 1800`, `ROUND_INTERMISSION_MS = 2200`). |
+
+---
+
 ## 2026-12-23 · Agy · X/Twitter Share Card images, prominent new emotes, & bot country realism
 
 | Area | Changes in this checkpoint |

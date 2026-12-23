@@ -26,6 +26,7 @@ import {
   calculateStandardRoundScore,
   determineFirstCorrectPlayer,
   resolveMatchWinner,
+  resolveRoundWinner,
 } from '../../src/shared/scoring.js';
 import {
   assertMatchStateTransition,
@@ -720,6 +721,7 @@ export class MatchManager {
       matchId,
       roundId,
       accepted: true,
+      isCorrect,
       locked: true,
     });
 
@@ -859,6 +861,7 @@ export class MatchManager {
         matchId,
         roundId,
         accepted: true,
+        isCorrect: false,
         reason: 'Incorrect country name guess',
         hangmanBoard: hState.board,
         locked: false,
@@ -875,6 +878,7 @@ export class MatchManager {
       matchId,
       roundId,
       accepted: true,
+      isCorrect: true,
       hangmanBoard: hState.board,
       locked: true,
       pointsAwarded: bonus,
@@ -1114,6 +1118,7 @@ export class MatchManager {
         centroid: round.country.centroid,
       },
       correctChoiceId: correctChoice?.choiceId,
+      roundWinnerId: resolveRoundWinner(playerResults),
       playerResults,
       scores: { ...match.scores },
       nextRoundStartsAt,

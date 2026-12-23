@@ -38,6 +38,7 @@ interface SocketContextValue {
   lastAnswerFeedback: {
     roundId: string;
     accepted: boolean;
+    isCorrect?: boolean;
     reason?: string;
     locked: boolean;
     pointsAwarded?: number;
@@ -282,6 +283,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       setLastAnswerFeedback({
         roundId: payload.roundId,
         accepted: payload.accepted,
+        isCorrect: payload.isCorrect,
         reason: payload.reason,
         locked: payload.locked,
         pointsAwarded: payload.pointsAwarded,

@@ -318,8 +318,14 @@ function Battle({
   me: PlayerSummary;
   opponent: PlayerSummary;
 }) {
-  const { submitAnswer, guessHangmanLetter, solveHangmanName, leaveMatch, connectionStatus } =
-    useSocket();
+  const {
+    submitAnswer,
+    guessHangmanLetter,
+    solveHangmanName,
+    leaveMatch,
+    connectionStatus,
+    lastAnswerFeedback,
+  } = useSocket();
   const [selectedMapCountry, setSelectedMapCountry] = useState<{
     iso3: string;
     name: string;
@@ -331,6 +337,9 @@ function Battle({
   const { matchId, round } = snap;
   const lastCompleted = snap.state === 'ROUND_COMPLETED' ? snap.completedRounds.at(-1) : undefined;
   const result = lastCompleted?.playerResults[me.id];
+  const oppResult = lastCompleted?.playerResults[opponent.id];
+  const myFeedback =
+    round && lastAnswerFeedback?.roundId === round.roundId ? lastAnswerFeedback : null;
   const mySubmitted = snap.submittedPlayerIds.includes(me.id);
   const disabled =
     mySubmitted || submitting || snap.state !== 'ACTIVE' || connectionStatus !== 'connected';
@@ -393,21 +402,64 @@ function Battle({
           if (!res.ok) setSubmitError(res.error || 'Try again');
         }}
       />
-      <div className="feedback" role="status">
-        {lastCompleted && result ? (
-          <>
-            <img src={lastCompleted.correctCountry.flagUrl} width="34" alt="" />
-            <strong>{lastCompleted.correctCountry.name}</strong>
-            <span className={result.isCorrect ? 'text-emerald-300' : 'text-rose-300'}>
-              {result.isCorrect ? 'Correct' : result.submitted ? 'Missed' : 'Time up'} +
-              {result.pointsAwarded}
+      <div
+        className={`feedback px-4 py-2.5 gap-3 ${
+          lastCompleted
+            ? lastCompleted.roundWinnerId === me.id
+              ? '!bg-emerald-950/90 !border-emerald-400'
+              : lastCompleted.roundWinnerId === opponent.id
+                ? '!bg-rose-950/90 !border-rose-400'
+                : '!bg-amber-950/80 !border-amber-400'
+            : mySubmitted && myFeedback?.isCorrect === true
+              ? '!bg-emerald-950/80 !border-emerald-400'
+              : mySubmitted && myFeedback?.isCorrect === false
+                ? '!bg-rose-950/80 !border-rose-400'
+                : ''
+        }`}
+        role="status"
+      >
+        {lastCompleted && result && oppResult ? (
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span
+              className={`rounded-full px-3 py-0.5 text-xs sm:text-sm font-black uppercase tracking-wide ${
+                lastCompleted.roundWinnerId === me.id
+                  ? 'bg-emerald-400 text-slate-950'
+                  : lastCompleted.roundWinnerId === opponent.id
+                    ? 'bg-rose-500 text-white'
+                    : 'bg-amber-400 text-slate-950'
+              }`}
+            >
+              {lastCompleted.roundWinnerId === me.id
+                ? `You Won Round ${lastCompleted.roundNumber}!`
+                : lastCompleted.roundWinnerId === opponent.id
+                  ? `${opponent.username} Won Round ${lastCompleted.roundNumber}`
+                  : `Round ${lastCompleted.roundNumber} Draw`}
             </span>
-            <span>Rival +{lastCompleted.playerResults[opponent.id].pointsAwarded}</span>
-          </>
+            <span className="inline-flex items-center gap-2 font-bold text-white">
+              <img src={lastCompleted.correctCountry.flagUrl} width="32" alt="" className="rounded" />
+              {lastCompleted.correctCountry.name}
+            </span>
+            <span className={result.isCorrect ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold'}>
+              You: {result.isCorrect ? `✓ +1 (+${result.pointsAwarded} pts)` : result.submitted ? '✗ Wrong (+0)' : '✗ Time up (+0)'}
+            </span>
+            <span className={oppResult.isCorrect ? 'text-sky-300 font-semibold' : 'text-slate-400'}>
+              {opponent.username}: {oppResult.isCorrect ? `✓ +1 (+${oppResult.pointsAwarded} pts)` : '✗ +0'}
+            </span>
+          </div>
         ) : mySubmitted ? (
-          'Answer locked · Advancing...'
+          myFeedback?.isCorrect === true ? (
+            <span className="font-extrabold text-emerald-300">
+              ✓ Correct! Locked in — waiting for {opponent.username}...
+            </span>
+          ) : myFeedback?.isCorrect === false ? (
+            <span className="font-extrabold text-rose-300">
+              ✗ Incorrect answer — waiting for {opponent.username}...
+            </span>
+          ) : (
+            'Answer locked · Advancing...'
+          )
         ) : snap.submittedPlayerIds.length > 0 ? (
-          'Rival locked in! 5s left to answer!'
+          `${opponent.username} locked in! 5s left to answer!`
         ) : round?.mode === 'BORDER_BATTLE' ? (
           'Pick the matching flag · Tap or press 1–4'
         ) : round?.mode === 'FLAG_ROULETTE' ? (
@@ -473,6 +525,15 @@ function Battle({
               {round.choices.map((choice, index) => {
                 const isSelected = (selectedChoiceId || snap.ownAnswer) === choice.choiceId;
                 const isRevealedCorrect = lastCompleted?.correctChoiceId === choice.choiceId;
+                const isRevealedWrong = Boolean(
+                  lastCompleted && isSelected && lastCompleted.correctChoiceId !== choice.choiceId,
+                );
+                const isImmediateCorrect = Boolean(
+                  !lastCompleted && isSelected && myFeedback?.isCorrect === true,
+                );
+                const isImmediateWrong = Boolean(
+                  !lastCompleted && isSelected && myFeedback?.isCorrect === false,
+                );
                 return (
                   <button
                     key={choice.choiceId}
@@ -483,11 +544,13 @@ function Battle({
                       void lock(choice.choiceId);
                     }}
                     className={`group relative overflow-hidden rounded-xl border p-2.5 transition-all ${
-                      isRevealedCorrect
+                      isRevealedCorrect || isImmediateCorrect
                         ? 'border-emerald-500 bg-emerald-500/20 ring-2 ring-emerald-500/50'
-                        : isSelected
-                          ? 'border-blue-500 bg-blue-500/15 ring-2 ring-blue-500/40'
-                          : 'border-[#25334F] bg-[#0B111E] hover:border-blue-400 hover:bg-[#182238]'
+                        : isRevealedWrong || isImmediateWrong
+                          ? 'border-rose-500 bg-rose-500/20 ring-2 ring-rose-500/50'
+                          : isSelected
+                            ? 'border-blue-500 bg-blue-500/15 ring-2 ring-blue-500/40'
+                            : 'border-[#25334F] bg-[#0B111E] hover:border-blue-400 hover:bg-[#182238]'
                     } disabled:cursor-not-allowed`}
                   >
                     <img
@@ -499,8 +562,21 @@ function Battle({
                       {index + 1}
                     </span>
                     {isSelected && (
-                      <span className="absolute bottom-1 left-1 bg-indigo-950 p-1 rounded inline-flex items-center gap-1 text-[11px] font-semibold text-blue-300">
-                        <Lock className="h-3 w-3" /> Selected
+                      <span
+                        className={`absolute bottom-1 left-1 p-1 rounded inline-flex items-center gap-1 text-[11px] font-semibold ${
+                          isRevealedCorrect || isImmediateCorrect
+                            ? 'bg-emerald-950 text-emerald-300'
+                            : isRevealedWrong || isImmediateWrong
+                              ? 'bg-rose-950 text-rose-300'
+                              : 'bg-indigo-950 text-blue-300'
+                        }`}
+                      >
+                        <Lock className="h-3 w-3" />{' '}
+                        {isRevealedCorrect || isImmediateCorrect
+                          ? 'Correct!'
+                          : isRevealedWrong || isImmediateWrong
+                            ? 'Wrong'
+                            : 'Selected'}
                       </span>
                     )}
                   </button>

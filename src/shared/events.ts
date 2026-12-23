@@ -126,6 +126,7 @@ export interface AnswerResultEvent {
   matchId: string;
   roundId: string;
   accepted: boolean;
+  isCorrect?: boolean;
   reason?: string;
   hangmanBoard?: HangmanBoardState;
   locked: boolean;

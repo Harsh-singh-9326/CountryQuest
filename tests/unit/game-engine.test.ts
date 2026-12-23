@@ -16,6 +16,7 @@ import {
   calculateStandardRoundScore,
   determineFirstCorrectPlayer,
   resolveMatchWinner,
+  resolveRoundWinner,
 } from '../../src/shared/scoring.js';
 import {
   assertMatchStateTransition,
@@ -77,11 +78,28 @@ describe('Scoring Engine', () => {
     expect(first).toBe('p1');
   });
 
-  it('resolves match winner using score -> correctCount -> cumulativeTime -> draw', () => {
+  it('resolves match winner using correctCount (1..5) -> battle score -> cumulativeTime -> draw', () => {
+    // Player with more correct rounds (4/5 slow) MUST beat player with fewer correct rounds (3/5 fast)
     expect(
       resolveMatchWinner(
-        { playerId: 'a', totalScore: 300, correctCount: 2, cumulativeCorrectTimeMs: 5000 },
-        { playerId: 'b', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 9000 }
+        { playerId: 'a', totalScore: 420, correctCount: 4, cumulativeCorrectTimeMs: 18000 },
+        { playerId: 'b', totalScore: 450, correctCount: 3, cumulativeCorrectTimeMs: 4500 }
+      ).winnerId
+    ).toBe('a');
+
+    // Hangman letter spam (0 solved, 200 pts) cannot beat someone who solved 1 country (1 solved, 90 pts)
+    expect(
+      resolveMatchWinner(
+        { playerId: 'spammer', totalScore: 200, correctCount: 0, cumulativeCorrectTimeMs: 0 },
+        { playerId: 'solver', totalScore: 90, correctCount: 1, cumulativeCorrectTimeMs: 8000 }
+      ).winnerId
+    ).toBe('solver');
+
+    // Tied on correctCount -> higher battle score (speed/first bonuses) breaks tie
+    expect(
+      resolveMatchWinner(
+        { playerId: 'a', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 9000 },
+        { playerId: 'b', totalScore: 390, correctCount: 3, cumulativeCorrectTimeMs: 5000 }
       ).winnerId
     ).toBe('b');
 
@@ -98,6 +116,26 @@ describe('Scoring Engine', () => {
         { playerId: 'b', totalScore: 300, correctCount: 3, cumulativeCorrectTimeMs: 5000 }
       )
     ).toEqual({ isDraw: true, winnerId: null, loserId: null });
+
+    // Individual round winner identification
+    expect(
+      resolveRoundWinner({
+        a: { playerId: 'a', isCorrect: true, pointsAwarded: 145, responseTimeMs: 1800 },
+        b: { playerId: 'b', isCorrect: true, pointsAwarded: 120, responseTimeMs: 4100 },
+      })
+    ).toBe('a');
+    expect(
+      resolveRoundWinner({
+        a: { playerId: 'a', isCorrect: false, pointsAwarded: 0, responseTimeMs: 2500 },
+        b: { playerId: 'b', isCorrect: true, pointsAwarded: 110, responseTimeMs: 7000 },
+      })
+    ).toBe('b');
+    expect(
+      resolveRoundWinner({
+        a: { playerId: 'a', isCorrect: false, pointsAwarded: 0, responseTimeMs: null },
+        b: { playerId: 'b', isCorrect: false, pointsAwarded: 0, responseTimeMs: null },
+      })
+    ).toBeNull();
   });
 
   it('computes Hangman time & completion bonuses', () => {

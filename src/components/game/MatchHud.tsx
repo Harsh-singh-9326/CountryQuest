@@ -170,9 +170,14 @@ export function MatchHud({
   onLeave: () => void;
 }) {
   const { activeEmotesByPlayer } = useSocket();
+  const getRoundPoints = (playerId: string) =>
+    match.completedRounds.filter((r) => r.playerResults[playerId]?.isCorrect).length;
+
   function score(p: PlayerSummary, alignRight: boolean) {
     const emote = activeEmotesByPlayer[p.id];
     const emoteDef = emote ? getEmoteById(emote.emoteId) : null;
+    const roundPts = getRoundPoints(p.id);
+    const battlePts = match.scores[p.id] ?? 0;
     return (
       <div className="player relative">
         <div className="portrait">
@@ -184,10 +189,18 @@ export function MatchHud({
             {p.isAi && 'AI · '}
             {p.username}
           </div>
-          <b key={match.scores[p.id]}>{match.scores[p.id]}</b>
-          {match.submittedPlayerIds.includes(p.id) && (
-            <Lock className="inline ml-2 text-emerald-300" size={16} aria-label="Locked" />
-          )}
+          <div className={`flex items-baseline gap-1.5 ${alignRight ? 'justify-end' : ''}`}>
+            <b key={`rp-${roundPts}`} aria-label={`${p.username} round points`}>
+              {roundPts}
+            </b>
+            <span className="text-[11px] font-bold text-slate-300">/ {match.totalRounds}</span>
+            {match.submittedPlayerIds.includes(p.id) && (
+              <Lock className="inline text-emerald-300" size={15} aria-label="Locked" />
+            )}
+          </div>
+          <div className="text-[11px] font-mono font-bold text-sky-300/90" title="Tiebreak speed score">
+            {battlePts} pts
+          </div>
         </div>
         {emote && (
           <div
@@ -213,7 +226,39 @@ export function MatchHud({
       </div>
       <div className="scores">
         {score(me, false)}
-        <Clock match={match} />
+        <div className="flex flex-col items-center gap-1.5">
+          <Clock match={match} />
+          <div className="flex items-center gap-1.5" aria-label="Round progression 1 to 5">
+            {Array.from({ length: match.totalRounds }, (_, idx) => {
+              const rNum = idx + 1;
+              const completed = match.completedRounds.find((r) => r.roundNumber === rNum);
+              const myRes = completed?.playerResults[me.id];
+              const isCurrent = match.state === 'ACTIVE' && match.currentRoundNumber === rNum;
+              const pillClass = completed
+                ? completed.roundWinnerId === me.id
+                  ? 'border-emerald-300 bg-emerald-500 text-slate-950 font-black'
+                  : myRes?.isCorrect
+                    ? 'border-teal-300 bg-teal-500/80 text-slate-950 font-black'
+                    : 'border-rose-400 bg-rose-500/80 text-white font-bold'
+                : isCurrent
+                  ? 'border-amber-300 bg-amber-400 text-slate-950 font-black scale-110'
+                  : 'border-[#41467e] bg-[#121742] text-slate-400';
+              return (
+                <span
+                  key={rNum}
+                  title={
+                    completed
+                      ? `Round ${rNum}: ${completed.correctCountry.name}`
+                      : `Round ${rNum}`
+                  }
+                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs transition-all ${pillClass}`}
+                >
+                  {completed ? (myRes?.isCorrect ? '✓' : '✗') : rNum}
+                </span>
+              );
+            })}
+          </div>
+        </div>
         {score(other, true)}
       </div>
       {match.opponentDisconnected && (
