@@ -82,9 +82,31 @@ describe('Globi Original Emotes & Deck Validation', () => {
 });
 
 describe('Share on X Formatter (280-Char Limit)', () => {
+  it('leads with correct answers even when the winner scored fewer points', () => {
+    const result = {
+      mode: 'COUNTRY_HANGMAN',
+      meName: 'Ada',
+      opponentName: 'Sam',
+      myCorrect: 1,
+      opponentCorrect: 0,
+      myScore: 90,
+      opponentScore: 200,
+      isDraw: false,
+      didWin: true,
+      accuracyPercent: 20,
+    } as const;
+    expect(buildMatchShareText(result)).toContain('[WIN] 1-0 correct (90-200 pts)');
+    const query = new URLSearchParams(buildMatchShareQuery(result));
+    expect(Object.fromEntries(query)).toMatchObject({
+      status: 'WIN', myCorrect: '1', oppCorrect: '0', myScore: '90', oppScore: '200',
+    });
+  });
+
   it('formats match, daily, and profile share payloads strictly within 280 characters', () => {
     const matchText = buildMatchShareText({
       mode: 'FLAG_ROULETTE',
+      myCorrect: 5,
+      opponentCorrect: 4,
       myScore: 680,
       opponentScore: 540,
       opponentName: 'SuperLongChallengerName',
@@ -105,6 +127,9 @@ describe('Share on X Formatter (280-Char Limit)', () => {
 
     const aiMatchText = buildMatchShareText({
       mode: 'COUNTRY_HANGMAN',
+      myCorrect: 4,
+      opponentCorrect: 4,
+      decision: 'Points tiebreak',
       myScore: 420,
       opponentScore: 490,
       opponentName: 'GeoNinja',
@@ -116,6 +141,7 @@ describe('Share on X Formatter (280-Char Limit)', () => {
     });
     expect(aiMatchText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
     expect(aiMatchText).toContain('[LOSS]');
+    expect(aiMatchText).toContain('4-4 correct (420-490 pts · Points tiebreak)');
     expect(aiMatchText).toContain('India');
     expect(aiMatchText).toContain('[AI]');
 
@@ -144,6 +170,8 @@ describe('Share on X Formatter (280-Char Limit)', () => {
     const matchQuery = buildMatchShareQuery({
       mode: 'FLAG_ROULETTE',
       meName: 'Tester',
+      myCorrect: 5,
+      opponentCorrect: 4,
       myScore: 680,
       opponentScore: 540,
       opponentName: 'GeoNinja',

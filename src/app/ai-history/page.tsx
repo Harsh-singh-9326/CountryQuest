@@ -97,7 +97,7 @@ export default function AiHistoryPage() {
           <div className="rounded-xl border border-[#25334F] bg-[#11192B] p-4">
             <div className="text-xs text-slate-400">Best Score vs AI</div>
             <div className="mt-1 font-mono text-2xl font-bold text-blue-300">
-              {stats.highestScore}
+              {stats.highestScore} pts
             </div>
           </div>
         </div>
@@ -153,9 +153,12 @@ export default function AiHistoryPage() {
                     <div className="flex items-center gap-5 font-mono text-xs">
                       <div className="text-right">
                         <div className="text-sm font-bold text-white">
-                          {m.humanScore} - {m.botScore}
+                          {m.rounds.filter((r) => r.humanCorrect).length} –{' '}
+                          {m.rounds.filter((r) => r.botCorrect).length} correct
                         </div>
-                        <div className="text-slate-400">{m.humanAccuracy}% accuracy</div>
+                        <div className="text-slate-400">
+                          {m.humanScore} – {m.botScore} pts · {m.humanAccuracy}% accuracy
+                        </div>
                       </div>
                       <span
                         className={`rounded px-2 py-0.5 font-semibold uppercase ${

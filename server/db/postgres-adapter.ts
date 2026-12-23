@@ -641,16 +641,20 @@ export class PostgresAdapter implements DatabaseRepository {
         p1.username AS p1_name, p1.avatar_url AS p1_avatar, r1.rating AS p1_rating,
         p2.username AS p2_name, p2.avatar_url AS p2_avatar, r2.rating AS p2_rating,
         COALESCE(rh.delta, 0) AS rating_delta,
-        (
-          SELECT COUNT(*)::int FROM public.player_answers pa
-          WHERE pa.match_id = m.id AND pa.player_id = $1 AND pa.is_correct = TRUE
-        ) AS correct_count
+        answers.my_correct, answers.opponent_correct, answers.rounds_played
        FROM public.matches m
        JOIN public.profiles p1 ON p1.id = m.player1_id
        JOIN public.player_ratings r1 ON r1.player_id = p1.id
        JOIN public.profiles p2 ON p2.id = m.player2_id
        JOIN public.player_ratings r2 ON r2.player_id = p2.id
        LEFT JOIN public.rating_history rh ON rh.match_id = m.id AND rh.player_id = $1
+       CROSS JOIN LATERAL (
+         SELECT
+           COUNT(*) FILTER (WHERE player_id = $1 AND is_correct)::int AS my_correct,
+           COUNT(*) FILTER (WHERE player_id <> $1 AND is_correct)::int AS opponent_correct,
+           COUNT(*) FILTER (WHERE player_id = $1)::int AS rounds_played
+         FROM public.player_answers WHERE match_id = m.id
+       ) answers
        WHERE (m.player1_id = $1 OR m.player2_id = $1)
          AND m.state IN ('MATCH_COMPLETED', 'ABANDONED')
        ORDER BY COALESCE(m.completed_at, m.created_at) DESC
@@ -677,9 +681,11 @@ export class PostgresAdapter implements DatabaseRepository {
         opponent: opp,
         myScore: isP1 ? r.player1_score : r.player2_score,
         opponentScore: isP1 ? r.player2_score : r.player1_score,
+        myCorrect: r.my_correct,
+        opponentCorrect: r.opponent_correct,
         outcome,
         ratingDelta: r.rating_delta,
-        accuracyPercent: Math.round((r.correct_count / 5) * 100),
+        accuracyPercent: Math.round((r.my_correct / Math.max(1, r.rounds_played)) * 100),
       };
     });
   }

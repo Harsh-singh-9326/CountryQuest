@@ -257,6 +257,8 @@ export interface MatchHistorySummary {
   };
   myScore: number;
   opponentScore: number;
+  myCorrect: number;
+  opponentCorrect: number;
   outcome: 'WIN' | 'LOSS' | 'DRAW' | 'ABANDONED';
   ratingDelta: number;
   accuracyPercent: number;

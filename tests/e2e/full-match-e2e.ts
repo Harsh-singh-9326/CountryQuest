@@ -10,6 +10,7 @@ import type {
   ServerToClientEvents,
 } from '../../src/shared/events.js';
 import type { MatchEndPayload } from '../../src/shared/types.js';
+import { buildMatchShareQuery } from '../../src/shared/share.js';
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -226,7 +227,7 @@ async function main() {
     assert.ok(aiOppData.identities.length >= 20);
     assert.equal(aiOppData.countries.length, 40);
 
-    // 5. Connect two authenticated Socket.IO clients, match, play 5 rounds (including disconnect/reconnect)
+    // 5. Connect two authenticated Socket.IO clients and play 5 rounds.
     const sockA: ClientSocket = createClient(gameUrl, {
       auth: { token: dataA.socketToken },
       transports: ['websocket'],
@@ -312,6 +313,13 @@ async function main() {
     const histData = await histRes.json();
     assert.equal(histData.matches.length, 1);
     assert.equal(histData.matches[0].matchId, matchId);
+    const me = matchEnd.players[dataA.user.id];
+    const opponent = matchEnd.players[dataB.user.id];
+    assert.equal(histData.matches[0].myCorrect, me.correctCount);
+    assert.equal(histData.matches[0].opponentCorrect, opponent.correctCount);
+    assert.equal(histData.matches[0].myScore, me.totalScore);
+    assert.equal(histData.matches[0].opponentScore, opponent.totalScore);
+    assert.equal(histData.matches[0].accuracyPercent, me.accuracyPercent);
 
     const detailRes = await fetch(`${webUrl}/api/matches/${matchId}`, {
       headers: { Cookie: cookieB },
@@ -325,6 +333,29 @@ async function main() {
 
     sockA.disconnect();
     sockB.disconnect();
+
+    // 7. Check the public share page and its rendered card with the same result.
+    const query = buildMatchShareQuery({
+      mode: matchEnd.mode,
+      meName: me.username,
+      opponentName: opponent.username,
+      myCorrect: me.correctCount,
+      opponentCorrect: opponent.correctCount,
+      myScore: me.totalScore,
+      opponentScore: opponent.totalScore,
+      isDraw: matchEnd.isDraw,
+      didWin: matchEnd.winnerId === me.playerId,
+      accuracyPercent: me.accuracyPercent,
+    });
+    const share = await fetch(`${webUrl}/share?${query}`);
+    assert.equal(share.status, 200);
+    assert.ok((await share.text()).includes('summary_large_image'));
+    const image = await fetch(`${webUrl}/api/og?${query}`);
+    assert.equal(image.status, 200);
+    assert.match(image.headers.get('content-type') ?? '', /^image\/png/);
+    const png = Buffer.from(await image.arrayBuffer());
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
     console.log('E2E: Full user journey passed successfully!');
   } finally {
     gameProc.kill('SIGTERM');

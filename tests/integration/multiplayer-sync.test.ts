@@ -9,11 +9,13 @@ import { resetDbForTests } from '../../server/db/index.js';
 import { createGameServer, type GameServerRuntime } from '../../server/index.js';
 import { MatchmakingQueue } from '../../server/matchmaking/queue.js';
 import type {
+  AnswerResultEvent,
   ClientToServerEvents,
   RoundStartEvent,
+  ScoreUpdateEvent,
   ServerToClientEvents,
 } from '../../src/shared/events.js';
-import type { ActiveMatchSnapshot, MatchEndPayload } from '../../src/shared/types.js';
+import type { ActiveMatchSnapshot, MatchEndPayload, RoundEndPayload } from '../../src/shared/types.js';
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -84,7 +86,7 @@ describe('Multiplayer Integration & Reconnection', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('widens matchmaking search range over time and never fabricates bots past 20s', () => {
+  it('widens the rating range and leaves unmatched players in the queue for server fallback', () => {
     const q = new MatchmakingQueue();
     const now = Date.now();
     q.enqueue({ playerId: 'solo', username: 'solo', rating: 1000, joinedAt: now - 30_000 });
@@ -203,11 +205,15 @@ describe('Multiplayer Integration & Reconnection', () => {
       expect(active).toBeDefined();
       const roundId = rs1.round.roundId;
 
-      const roundEnd1 = waitForEvent(c1, 'round:end', 10000);
-      const roundEnd2 = waitForEvent(c2Socket, 'round:end', 10000);
+      const roundEnd1 = waitForEvent<RoundEndPayload>(c1, 'round:end');
+      const roundEnd2 = waitForEvent<RoundEndPayload>(c2Socket, 'round:end');
+      const feedback1 = waitForEvent<AnswerResultEvent>(c1, 'answer:result');
+      const feedback2 = waitForEvent<AnswerResultEvent>(c2Socket, 'answer:result');
+      const progress = waitForEvent<ScoreUpdateEvent>(c2Socket, 'score:update');
+      const bothCorrect = r === 5 || rs1.round.mode === 'COUNTRY_HANGMAN';
 
       if (rs1.round.mode === 'FLAG_ROULETTE') {
-        // p1 submits correct country fast, p2 submits wrong
+        // Both players get credit in the last round, but only the first gets the bonus.
         const targetIso3 = (active as unknown as { rounds: Array<{ country: { iso3: string } }> })
           .rounds[r - 1].country.iso3;
         const wrongIso3 = targetIso3 === 'FRA' ? 'DEU' : 'FRA';
@@ -215,7 +221,7 @@ describe('Multiplayer Integration & Reconnection', () => {
           c1.emit('answer:submit', { matchId, roundId, answer: targetIso3 }, res),
         );
         await new Promise((res) =>
-          c2Socket.emit('answer:submit', { matchId, roundId, answer: wrongIso3 }, res),
+          c2Socket.emit('answer:submit', { matchId, roundId, answer: bothCorrect ? targetIso3 : wrongIso3 }, res),
         );
       } else if (rs1.round.mode === 'BORDER_BATTLE') {
         const choices = (
@@ -229,7 +235,7 @@ describe('Multiplayer Integration & Reconnection', () => {
           c1.emit('answer:submit', { matchId, roundId, answer: correctChoice.choiceId }, res),
         );
         await new Promise((res) =>
-          c2Socket.emit('answer:submit', { matchId, roundId, answer: wrongChoice.choiceId }, res),
+          c2Socket.emit('answer:submit', { matchId, roundId, answer: (bothCorrect ? correctChoice : wrongChoice).choiceId }, res),
         );
       } else {
         // COUNTRY_HANGMAN: p1 solves full country name, p2 solves too (after p1)
@@ -248,7 +254,19 @@ describe('Multiplayer Integration & Reconnection', () => {
         );
       }
 
-      await Promise.all([roundEnd1, roundEnd2]);
+      expect(await feedback1).toMatchObject({ roundId, isCorrect: true, locked: true });
+      expect(await feedback2).toMatchObject({
+        roundId,
+        isCorrect: bothCorrect && rs1.round.mode !== 'COUNTRY_HANGMAN',
+        locked: rs1.round.mode !== 'COUNTRY_HANGMAN',
+      });
+      const update = await progress;
+      expect(update.submittedPlayerIds).toEqual([user1.id]);
+      expect(update.roundEndsAt).toBeLessThanOrEqual(Date.now() + 5000);
+      const [first, second] = await Promise.all([roundEnd1, roundEnd2]);
+      expect(first.roundWinnerId).toBe(user1.id);
+      expect(first.playerResults[user2.id].isCorrect).toBe(bothCorrect);
+      expect(second).toEqual(first);
     }
 
     const matchEnd = await matchEndP1;
@@ -257,6 +275,8 @@ describe('Multiplayer Integration & Reconnection', () => {
     expect(matchEnd.players[user1.id].ratingAfter).toBeGreaterThan(1000);
     expect(matchEnd.players[user2.id].ratingAfter).toBeLessThan(1000);
     expect(matchEnd.rounds).toHaveLength(5);
+    expect(matchEnd.players[user1.id].correctCount).toBe(5);
+    expect(matchEnd.players[user2.id].correctCount).toBe(mf1.mode === 'COUNTRY_HANGMAN' ? 5 : 1);
     for (const p of Object.values(matchEnd.players)) {
       expect(p.totalScore).toBe(
         matchEnd.rounds.reduce((sum, r) => sum + r.playerResults[p.playerId].pointsAwarded, 0),
@@ -264,6 +284,16 @@ describe('Multiplayer Integration & Reconnection', () => {
     }
 
     const db = await resetDbForTests();
+    for (const [me, other] of [[user1, user2], [user2, user1]]) {
+      const [history] = await db.getMatchHistory(me.id);
+      expect(history).toMatchObject({
+        myCorrect: matchEnd.players[me.id].correctCount,
+        opponentCorrect: matchEnd.players[other.id].correctCount,
+        myScore: matchEnd.players[me.id].totalScore,
+        opponentScore: matchEnd.players[other.id].totalScore,
+        accuracyPercent: matchEnd.players[me.id].accuracyPercent,
+      });
+    }
     const leaderboard = await db.getLeaderboard({ period: 'global', limit: 10 });
     expect(leaderboard[0].playerId).toBe(user1.id);
     expect(leaderboard[1].playerId).toBe(user2.id);

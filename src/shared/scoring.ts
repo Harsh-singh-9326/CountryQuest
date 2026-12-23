@@ -139,7 +139,7 @@ export interface MatchTieBreakOutcome {
 
 /**
  * Deterministic match tie-breaker:
- * 1. Correct/won rounds out of 5 (higher wins: 1..5)
+ * 1. Correct answers out of 5 (both players can earn credit in the same round)
  * 2. Total battle score including speed/first bonuses (higher wins)
  * 3. Cumulative response time on correctly completed challenges (lower wins)
  * 4. Draw if still tied

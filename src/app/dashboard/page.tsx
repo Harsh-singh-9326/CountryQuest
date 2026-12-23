@@ -236,7 +236,8 @@ export default function DashboardPage() {
                       vs {m.opponent.username}
                     </div>
                     <div className="text-xs text-slate-400">
-                      {GAME_MODE_META[m.mode].label} • {m.myScore} - {m.opponentScore}
+                      {GAME_MODE_META[m.mode].label} • {m.myCorrect} – {m.opponentCorrect} correct
+                      {' · '}{m.myScore} – {m.opponentScore} pts
                     </div>
                   </div>
                   <div className="text-right font-mono text-xs">

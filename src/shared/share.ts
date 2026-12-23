@@ -8,10 +8,13 @@ function truncateToLimit(text: string, maxLen = X_CHAR_LIMIT): string {
   return text.slice(0, Math.max(0, maxLen - 1)).trimEnd() + '…';
 }
 
-export function buildMatchShareText(params: {
+interface MatchShareParams {
   mode: GameMode;
+  myCorrect: number;
+  opponentCorrect: number;
   myScore: number;
   opponentScore: number;
+  decision?: string;
   opponentName: string;
   opponentCountry?: string;
   isAiMatch?: boolean;
@@ -21,7 +24,9 @@ export function buildMatchShareText(params: {
   ratingAfter?: number;
   ratingDelta?: number;
   leaderboardRank?: number | null;
-}): string {
+}
+
+export function buildMatchShareText(params: MatchShareParams): string {
   const modeName = GAME_MODE_META[params.mode].label;
   const status = params.isDraw ? 'DRAW' : params.didWin ? 'WIN' : 'LOSS';
   const countryTag = params.opponentCountry ? ` (${params.opponentCountry})` : '';
@@ -36,37 +41,27 @@ export function buildMatchShareText(params: {
       : '';
 
   const base =
-    `[${status}] ${params.myScore}-${params.opponentScore} vs ${params.opponentName}${countryTag}${aiTag} ` +
+    `[${status}] ${params.myCorrect}-${params.opponentCorrect} correct (${params.myScore}-${params.opponentScore} pts` +
+    `${params.decision ? ` · ${params.decision}` : ''}) vs ${params.opponentName}${countryTag}${aiTag} ` +
     `in Country Clash (${modeName})! ${params.accuracyPercent}% accuracy${rankSnippet}${eloSnippet} #CountryClash`;
 
   return truncateToLimit(base, X_CHAR_LIMIT);
 }
 
-export function buildMatchShareQuery(params: {
-  mode: GameMode;
-  meName: string;
-  myScore: number;
-  opponentScore: number;
-  opponentName: string;
-  opponentCountry?: string;
-  isAiMatch?: boolean;
-  isDraw: boolean;
-  didWin: boolean;
-  accuracyPercent: number;
-  ratingAfter?: number;
-  ratingDelta?: number;
-  leaderboardRank?: number | null;
-}): string {
+export function buildMatchShareQuery(params: MatchShareParams & { meName: string }): string {
   const qp = new URLSearchParams({
     type: 'match',
     status: params.isDraw ? 'DRAW' : params.didWin ? 'WIN' : 'LOSS',
     mode: GAME_MODE_META[params.mode].label,
     me: params.meName.slice(0, 24),
+    myCorrect: String(params.myCorrect),
+    oppCorrect: String(params.opponentCorrect),
     myScore: String(params.myScore),
     oppScore: String(params.opponentScore),
     opp: params.opponentName.slice(0, 24),
     acc: String(params.accuracyPercent),
   });
+  if (params.decision) qp.set('decision', params.decision);
   if (params.opponentCountry) qp.set('oppCountry', params.opponentCountry.slice(0, 32));
   if (params.isAiMatch) qp.set('ai', '1');
   if (params.leaderboardRank) qp.set('rank', String(params.leaderboardRank));

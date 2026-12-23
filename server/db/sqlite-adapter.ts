@@ -1245,6 +1245,13 @@ export class SqliteAdapter implements DatabaseRepository {
       rating_delta: number;
     }>;
 
+    const answerCounts = this.db.prepare(`
+      SELECT COUNT(*) FILTER (WHERE a.player_id = ? AND a.is_correct) AS my_correct,
+             COUNT(*) FILTER (WHERE a.player_id <> ? AND a.is_correct) AS opponent_correct,
+             COUNT(*) FILTER (WHERE a.player_id = ?) AS rounds_played
+      FROM match_rounds mr JOIN player_answers a ON a.round_id = mr.id
+      WHERE mr.match_id = ?
+    `);
     return rows.map((r) => {
       const isP1 = r.player1_id === playerId;
       const myScore = isP1 ? r.player1_score : r.player2_score;
@@ -1253,18 +1260,11 @@ export class SqliteAdapter implements DatabaseRepository {
         ? { id: r.player2_id, username: r.p2_name, avatarUrl: r.p2_avatar, rating: r.p2_rating }
         : { id: r.player1_id, username: r.p1_name, avatarUrl: r.p1_avatar, rating: r.p1_rating };
 
-      const ansStats = this.db
-        .prepare(
-          `
-          SELECT COUNT(*) AS total, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS correct
-          FROM player_answers
-          WHERE match_id = ? AND player_id = ?
-        `,
-        )
-        .get(r.id, playerId) as { total: number; correct: number | null };
-
-      const accuracyPercent =
-        ansStats.total > 0 ? Math.round(((ansStats.correct ?? 0) / 5) * 100) : 0;
+      const counts = answerCounts.get(playerId, playerId, playerId, r.id) as {
+        my_correct: number;
+        opponent_correct: number;
+        rounds_played: number;
+      };
 
       let outcome: 'WIN' | 'LOSS' | 'DRAW' | 'ABANDONED' = 'LOSS';
       if (r.is_draw === 1) outcome = 'DRAW';
@@ -1279,9 +1279,11 @@ export class SqliteAdapter implements DatabaseRepository {
         opponent: opp,
         myScore,
         opponentScore: oppScore,
+        myCorrect: counts.my_correct,
+        opponentCorrect: counts.opponent_correct,
         outcome,
         ratingDelta: r.rating_delta,
-        accuracyPercent,
+        accuracyPercent: Math.round((counts.my_correct / Math.max(1, counts.rounds_played)) * 100),
       };
     });
   }

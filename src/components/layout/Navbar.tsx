@@ -229,8 +229,14 @@ export function Navbar() {
           {panel === 'How to play' && (
             <>
               <p>
-                Race a real player for Elo or practice against AI. Each duel has one mode, five
-                rounds and 20 seconds per round.
+                Play five rounds in one mode. Each round lasts up to 20 seconds. Once either
+                player locks an answer or solves the word, the other has at most 5 seconds left.
+              </p>
+              <p>
+                <strong className="block text-amber-300">How to win</strong>
+                Whoever gets more answers right wins. Both players can score in the same round. Ties
+                go to the player with more points, then to the player who spent less total time
+                on correct answers. If all three are tied, it’s a draw.
               </p>
               {Object.entries(GAME_MODE_META).map(([key, m]) => (
                 <p key={key}>
@@ -243,8 +249,7 @@ export function Navbar() {
                 extra points and earn up to 30 for speed.
               </p>
               <p>
-                Highest score wins. Ties go to more correct answers, then less time on correct
-                answers. Daily challenges allow one submission per UTC day.
+                Daily challenges allow one submission per UTC day.
               </p>
             </>
           )}

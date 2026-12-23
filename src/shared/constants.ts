@@ -38,7 +38,7 @@ export const GAME_MODE_META: Record<
   COUNTRY_HANGMAN: {
     label: 'Country Hangman',
     shortDesc: 'Uncover the hidden country name simultaneously on independent boards.',
-    rules: 'Guess unique letters (+10 each) and solve the full country name (+50) before time runs out.',
+    rules: 'Guess letters (+10 per distinct correct letter) or enter the country name. Completing the word earns 50 points.',
   },
   BORDER_BATTLE: {
     label: 'Border Battle',

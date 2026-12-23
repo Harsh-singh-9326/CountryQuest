@@ -793,6 +793,7 @@ export class MatchManager {
       matchId,
       roundId,
       accepted: true,
+      isCorrect: outcome.isCorrect,
       hangmanBoard: hState.board,
       locked: hState.board.completed,
       pointsAwarded: totalAddedNow,

@@ -170,13 +170,10 @@ export function MatchHud({
   onLeave: () => void;
 }) {
   const { activeEmotesByPlayer } = useSocket();
-  const getRoundPoints = (playerId: string) =>
-    match.completedRounds.filter((r) => r.playerResults[playerId]?.isCorrect).length;
-
   function score(p: PlayerSummary, alignRight: boolean) {
     const emote = activeEmotesByPlayer[p.id];
     const emoteDef = emote ? getEmoteById(emote.emoteId) : null;
-    const roundPts = getRoundPoints(p.id);
+    const correctCount = match.completedRounds.filter((r) => r.playerResults[p.id]?.isCorrect).length;
     const battlePts = match.scores[p.id] ?? 0;
     return (
       <div className="player relative">
@@ -184,21 +181,21 @@ export function MatchHud({
           <img src={p.avatarUrl} alt="" />
         </div>
         <div className="min-w-0">
-          <div className="truncate">
+          <div className="truncate" title={p.username}>
             {p.flagUrl && <img className="inline w-5 mr-1" src={p.flagUrl} alt={p.countryName} />}
             {p.isAi && 'AI · '}
             {p.username}
           </div>
-          <div className={`flex items-baseline gap-1.5 ${alignRight ? 'justify-end' : ''}`}>
-            <b key={`rp-${roundPts}`} aria-label={`${p.username} round points`}>
-              {roundPts}
-            </b>
-            <span className="text-[11px] font-bold text-slate-300">/ {match.totalRounds}</span>
+          <div className={`flex items-baseline gap-1 whitespace-nowrap ${alignRight ? 'justify-end' : ''}`}>
+            <b key={correctCount}>{correctCount}</b>
+            <span className="text-[11px] font-bold text-slate-300">
+              / {match.totalRounds} <span className="sr-only sm:not-sr-only">correct</span>
+            </span>
             {match.submittedPlayerIds.includes(p.id) && (
               <Lock className="inline text-emerald-300" size={15} aria-label="Locked" />
             )}
           </div>
-          <div className="text-[11px] font-mono font-bold text-sky-300/90" title="Tiebreak speed score">
+          <div className="text-[11px] font-mono font-bold text-sky-300/90" title="Points break ties in correct answers">
             {battlePts} pts
           </div>
         </div>

@@ -17,6 +17,11 @@ export async function GET(req: NextRequest) {
   const me = pickStr(sp, 'me', 'Player');
   const myScore = pickStr(sp, 'myScore', '0');
   const oppScore = pickStr(sp, 'oppScore', '0');
+  // Links shared before correct counts were added only carry point totals.
+  const myCorrect = pickStr(sp, 'myCorrect');
+  const oppCorrect = pickStr(sp, 'oppCorrect');
+  const hasCounts = myCorrect !== '' && oppCorrect !== '';
+  const decision = pickStr(sp, 'decision');
   const opp = pickStr(sp, 'opp', 'Challenger');
   const oppCountry = pickStr(sp, 'oppCountry', '');
   const acc = pickStr(sp, 'acc', '100');
@@ -143,24 +148,30 @@ export async function GET(req: NextRequest) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '330px' }}>
                 <span style={{ fontSize: '20px', color: '#94A3B8', fontWeight: 700 }}>PLAYER</span>
-                <span style={{ fontSize: '38px', fontWeight: 900, color: '#FFFFFF' }}>{me}</span>
+                <span style={{ fontSize: '38px', fontWeight: 900, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{me}</span>
               </div>
 
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '16px',
+                  flexDirection: 'column',
                   fontSize: '64px',
                   fontWeight: 900,
                   color: '#FACC15',
                 }}
               >
-                <span>{myScore}</span>
-                <span style={{ fontSize: '38px', color: '#64748B' }}>-</span>
-                <span style={{ color: '#CBD5E1' }}>{oppScore}</span>
+                <span style={{ fontSize: '20px', color: '#94A3B8' }}>
+                  {hasCounts ? 'CORRECT ANSWERS' : 'POINTS'}
+                </span>
+                <span>{hasCounts ? `${myCorrect} – ${oppCorrect}` : `${myScore} – ${oppScore}`}</span>
+                {hasCounts && (
+                  <span style={{ fontSize: '24px', color: '#CBD5E1' }}>
+                    {`${myScore} pts – ${oppScore} pts`}
+                  </span>
+                )}
               </div>
 
               <div
@@ -168,17 +179,23 @@ export async function GET(req: NextRequest) {
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'flex-end',
+                  width: '330px',
                   gap: '6px',
                 }}
               >
                 <span style={{ fontSize: '20px', color: '#94A3B8', fontWeight: 700 }}>
                   OPPONENT{oppCountry ? ` · ${oppCountry.toUpperCase()}` : ''}
                 </span>
-                <span style={{ fontSize: '38px', fontWeight: 900, color: '#E2E8F0' }}>{opp}</span>
+                <span style={{ fontSize: '38px', fontWeight: 900, color: '#E2E8F0', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{opp}</span>
               </div>
             </div>
 
             <div style={{ display: 'flex', gap: '20px' }}>
+              {decision && (
+                <span style={{ display: 'flex', alignItems: 'center', fontSize: '24px', color: '#FACC15' }}>
+                  {decision}
+                </span>
+              )}
               <div
                 style={{
                   display: 'flex',

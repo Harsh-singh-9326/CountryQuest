@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import { Flag, Keyboard, Lock, Map as MapIcon, ShieldAlert, Sparkles } from 'lucide-react';
-import type { ActiveMatchSnapshot, GameMode, PlayerSummary } from '@/shared/types';
+import type { ActiveMatchSnapshot, GameMode, PlayerRoundResult, PlayerSummary } from '@/shared/types';
 import { GAME_MODES, GAME_MODE_META } from '@/shared/constants';
 import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
@@ -309,6 +309,13 @@ export function MatchArena({ matchId }: { matchId: string }) {
   return <Battle key={matchId} snap={match} me={me} opponent={other} />;
 }
 
+function roundFeedback(result: PlayerRoundResult, mode: GameMode) {
+  const points = `+${result.pointsAwarded} pts`;
+  if (result.isCorrect) return `✓ +1 (${points})`;
+  if (mode === 'COUNTRY_HANGMAN') return `✗ Unsolved (${points})`;
+  return result.submitted ? '✗ Wrong' : '✗ Time up';
+}
+
 function Battle({
   snap,
   me,
@@ -440,10 +447,10 @@ function Battle({
               {lastCompleted.correctCountry.name}
             </span>
             <span className={result.isCorrect ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold'}>
-              You: {result.isCorrect ? `✓ +1 (+${result.pointsAwarded} pts)` : result.submitted ? '✗ Wrong (+0)' : '✗ Time up (+0)'}
+              You · {roundFeedback(result, snap.mode)}
             </span>
             <span className={oppResult.isCorrect ? 'text-sky-300 font-semibold' : 'text-slate-400'}>
-              {opponent.username}: {oppResult.isCorrect ? `✓ +1 (+${oppResult.pointsAwarded} pts)` : '✗ +0'}
+              {opponent.username} · {roundFeedback(oppResult, snap.mode)}
             </span>
           </div>
         ) : mySubmitted ? (
@@ -459,7 +466,7 @@ function Battle({
             'Answer locked · Advancing...'
           )
         ) : snap.submittedPlayerIds.length > 0 ? (
-          `${opponent.username} locked in! 5s left to answer!`
+          `${opponent.username} locked in! Check the clock!`
         ) : round?.mode === 'BORDER_BATTLE' ? (
           'Pick the matching flag · Tap or press 1–4'
         ) : round?.mode === 'FLAG_ROULETTE' ? (

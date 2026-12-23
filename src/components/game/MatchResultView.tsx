@@ -38,7 +38,12 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
 
   const isWinner = !result.isDraw && result.winnerId === me.playerId;
   const isLoser = !result.isDraw && result.loserId === me.playerId;
-  const scoreDiff = me.totalScore - opponent.totalScore;
+  let decision: string | undefined;
+  if (result.state === 'ABANDONED') {
+    decision = result.abandonmentReason === 'forfeit' ? 'Forfeit' : 'Disconnect';
+  } else if (!result.isDraw && me.correctCount === opponent.correctCount) {
+    decision = me.totalScore === opponent.totalScore ? 'Time tiebreak' : 'Points tiebreak';
+  }
   const myRematchAccepted = Boolean(user && rematchStatus?.acceptedPlayerIds.includes(user.id));
   const opponentRematchAccepted = Boolean(
     rematchStatus?.acceptedPlayerIds.some((id) => id !== user?.id),
@@ -46,8 +51,11 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
   const shareParams = {
     mode: result.mode,
     meName: me.username,
+    myCorrect: me.correctCount,
+    opponentCorrect: opponent.correctCount,
     myScore: me.totalScore,
     opponentScore: opponent.totalScore,
+    decision,
     opponentName: opponent.username,
     opponentCountry: opponent.countryName,
     isAiMatch: result.isAiMatch,
@@ -136,21 +144,25 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
           {/* Score Center */}
           <div className="py-2">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Rounds Won (Out of {result.rounds.length || 5})
+              Correct answers{result.rounds.length > 0 && ` out of ${result.rounds.length}`}
             </div>
             <div className="text-4xl font-black font-mono text-white">
               {me.correctCount} <span className="text-slate-600">-</span> {opponent.correctCount}
             </div>
             <div className="mt-1 text-xs font-mono font-semibold text-sky-300">
-              {me.totalScore} pts : {opponent.totalScore} pts
+              {me.totalScore} pts – {opponent.totalScore} pts
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-400">
-              {me.correctCount === opponent.correctCount && !result.isDraw
-                ? 'Rounds tied — decided by speed tiebreak score'
-                : scoreDiff === 0
-                  ? 'Tied battle score'
-                  : `${scoreDiff > 0 ? '+' : ''}${scoreDiff} pt battle differential`}
-            </div>
+            {decision && result.state === 'MATCH_COMPLETED' && (
+              <div className="mt-1 text-xs text-slate-300">
+                {decision}
+                {me.totalScore === opponent.totalScore && (
+                  <div>
+                    {(me.cumulativeCorrectTimeMs / 1000).toFixed(3)}s –{' '}
+                    {(opponent.cumulativeCorrectTimeMs / 1000).toFixed(3)}s on correct answers
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Opponent */}

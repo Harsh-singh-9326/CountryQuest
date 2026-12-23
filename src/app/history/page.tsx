@@ -116,9 +116,11 @@ export default function MatchHistoryPage() {
                 <div className="flex items-center gap-6 font-mono text-xs">
                   <div className="text-right">
                     <div className="text-sm font-bold text-white">
-                      {m.myScore} - {m.opponentScore}
+                      {m.myCorrect} – {m.opponentCorrect} correct
                     </div>
-                    <div className="text-slate-400">{m.accuracyPercent}% accuracy</div>
+                    <div className="text-slate-400">
+                      {m.myScore} – {m.opponentScore} pts · {m.accuracyPercent}% accuracy
+                    </div>
                   </div>
 
                   <div className="text-right w-20">
