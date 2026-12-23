@@ -6,6 +6,15 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-23 · Agy · Reliable interactive world map + SVG World Map fallback
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| MapLibre load/WebGL fix | Fixed `WorldMapPicker.tsx` `'load'` readiness (`map.isSourceLoaded('countries')` on `'load'` / `'sourcedata'` / `'idle'`), added `supportsWebGL()` detection and `map.resize()` on state updates, and prefetched `/geo/countries-lite.json` during `ModeSpinIntro` (`MatchArena.tsx`). |
+| Zero-WebGL SVG World Map | Added compact `217.3 KB` `public/geo/countries-lite.json` via `scripts/generate-world-lite.ts` and `src/components/game/SvgWorldMap.tsx` (zoom/pan/hover/click/dropdown, zero WebGL required) as automatic fallback in `WorldMapPicker.tsx` & `LazyMap.tsx` instead of `"Map unavailable"`. |
+
+---
+
 ## 2026-12-23 · Agy · Round 1–5 scoring, winning mechanism fix, & instant per-round feedback
 
 | Area | Changes in this checkpoint |
