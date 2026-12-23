@@ -93,8 +93,11 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
   let runningStreak = 0;
   let firstBonuses = 0;
   let speedBonuses = 0;
+  let oppFirstBonuses = 0;
+  let oppSpeedBonuses = 0;
   for (const r of result.rounds) {
     const mine = r.playerResults[me.playerId];
+    const oppRes = r.playerResults[opponent.playerId];
     if (mine?.isCorrect) {
       runningStreak += 1;
       if (runningStreak > bestStreak) bestStreak = runningStreak;
@@ -103,6 +106,8 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
     }
     firstBonuses += mine?.firstBonus ?? 0;
     speedBonuses += mine?.speedBonus ?? 0;
+    oppFirstBonuses += oppRes?.firstBonus ?? 0;
+    oppSpeedBonuses += oppRes?.speedBonus ?? 0;
   }
 
   const encouragement =
@@ -253,7 +258,17 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
                 ) : (
                   <TierBadge tier={opponent.tierAfter} />
                 )}
-                <span className="font-semibold text-white truncate">{opponent.username}</span>
+                {opponent.isAi ? (
+                  <span className="font-semibold text-white truncate">{opponent.username}</span>
+                ) : (
+                  <Link
+                    href={`/profile/${encodeURIComponent(opponent.username)}`}
+                    className="font-semibold text-white hover:text-sky-300 underline decoration-slate-600 truncate"
+                    title={`View ${opponent.username}'s profile stats`}
+                  >
+                    {opponent.username}
+                  </Link>
+                )}
                 {opponent.flagUrl && (
                   <GameImage
                     src={opponent.flagUrl}
@@ -288,6 +303,51 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
               fallbackKind="avatar"
               className="h-12 w-12 rounded-xl border border-[#3c4887] bg-[#11192B] shrink-0"
             />
+          </div>
+        </div>
+
+        {/* Opponent / Enemy Performance Comparison */}
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <div className="rounded-xl border border-[#25334F] bg-[#182238]/60 p-3.5 space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+              Your Match Stats ({me.username})
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-200">
+              <span>Accuracy: {me.accuracyPercent}%</span>
+              <span>
+                Avg Speed:{' '}
+                {me.avgResponseTimeMs !== null ? `${(me.avgResponseTimeMs / 1000).toFixed(2)}s` : '—'}
+              </span>
+              <span className="text-amber-300">
+                +{firstBonuses} First · +{speedBonuses} Speed
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#25334F] bg-[#0e1526] p-3.5 space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              <span>Opponent Stats ({opponent.username})</span>
+              {!opponent.isAi && (
+                <Link
+                  href={`/profile/${encodeURIComponent(opponent.username)}`}
+                  className="text-sky-300 hover:underline normal-case font-semibold"
+                >
+                  Open Profile →
+                </Link>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-200">
+              <span>Accuracy: {opponent.accuracyPercent}%</span>
+              <span>
+                Avg Speed:{' '}
+                {opponent.avgResponseTimeMs !== null
+                  ? `${(opponent.avgResponseTimeMs / 1000).toFixed(2)}s`
+                  : '—'}
+              </span>
+              <span className="text-amber-300">
+                +{oppFirstBonuses} First · +{oppSpeedBonuses} Speed
+              </span>
+            </div>
           </div>
         </div>
 
@@ -382,12 +442,21 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
               AI Match History
             </Link>
           )}
+          {!opponent.isAi && (
+            <Link
+              href={`/profile/${encodeURIComponent(opponent.username)}`}
+              className="inline-flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-sm font-medium text-amber-200 hover:bg-amber-500/20"
+            >
+              <User className="h-4 w-4" />
+              Opponent Profile
+            </Link>
+          )}
           <Link
             href="/profile"
             className="inline-flex items-center gap-2 rounded-lg border border-[#25334F] bg-[#11192B] px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-[#182238]"
           >
             <User className="h-4 w-4" />
-            View Profile
+            My Profile
           </Link>
           <Link
             href="/leaderboard"

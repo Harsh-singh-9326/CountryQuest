@@ -99,7 +99,11 @@ export default {
     respHeaders.set('X-Content-Type-Options', 'nosniff');
     respHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     respHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    if (incomingUrl.pathname.startsWith('/api/')) {
+    if (incomingUrl.pathname === '/api/og') {
+      respHeaders.set('Cache-Control', 'public, max-age=86400');
+    } else if (incomingUrl.pathname === '/share') {
+      respHeaders.set('Cache-Control', 'public, max-age=300');
+    } else if (incomingUrl.pathname.startsWith('/api/')) {
       respHeaders.set('Cache-Control', 'no-store, private');
     }
 

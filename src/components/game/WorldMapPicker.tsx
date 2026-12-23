@@ -39,6 +39,7 @@ export function WorldMapPicker({
       .catch(() => {});
   }, []);
   const [mapReady, setMapReady] = useState(false);
+  const wasRevealedRef = useRef(false);
 
   disabledRef.current = disabled;
   onSelectRef.current = onSelectCountry;
@@ -258,12 +259,15 @@ export function WorldMapPicker({
     map.setFilter('countries-wrong-reveal', ['==', ['get', 'iso3'], wrongVal]);
 
     if (revealCorrectIso3 && revealCentroid) {
+      wasRevealedRef.current = true;
       map.flyTo({
         center: revealCentroid,
         zoom: Math.max(map.getZoom(), 2.8),
         duration: document.documentElement.classList.contains('still') ? 0 : 600,
       });
-    } else {
+    } else if (wasRevealedRef.current && !revealCorrectIso3) {
+      // Only reset camera when transitioning out of a previous round reveal — never on country selection clicks.
+      wasRevealedRef.current = false;
       setTerritoryNotice(null);
       map.jumpTo({
         center: [12, 20],

@@ -17,6 +17,8 @@ const PUBLIC_ALLOW = [
   '/leaderboard/global',
   '/leaderboard/weekly',
   '/leaderboard/monthly',
+  '/share',
+  '/api/og',
   '/flags/',
   '/art/',
   '/avatars/',
@@ -64,6 +66,10 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: 'PerplexityBot',
         allow: PUBLIC_ALLOW,
         disallow: PRIVATE_DISALLOW,
+      },
+      {
+        userAgent: 'Twitterbot',
+        allow: ['/share', '/api/og', '/flags/', '/art/', '/avatars/'],
       },
       {
         userAgent: 'GPTBot',

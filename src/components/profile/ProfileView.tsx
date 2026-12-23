@@ -116,6 +116,15 @@ export function ProfileView({ targetUsername }: { targetUsername?: string }) {
               )}
               <h1 className="text-2xl font-bold text-white">{profile.username}</h1>
               <TierBadge tier={profile.tier} />
+              <span
+                className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  isOwn
+                    ? 'border border-blue-500/40 bg-blue-500/15 text-blue-300'
+                    : 'border border-amber-500/40 bg-amber-500/15 text-amber-300'
+                }`}
+              >
+                {isOwn ? 'Your Profile' : 'Opponent Stats'}
+              </span>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
               <span className="text-blue-300 font-semibold">{profile.rating} Elo</span>
@@ -179,19 +188,29 @@ export function ProfileView({ targetUsername }: { targetUsername?: string }) {
               />
             </>
           ) : (
-            user && (
-              <div className="text-right space-y-1">
-                <button
-                  type="button"
-                  onClick={() => void handleAddFriend()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+            <div className="flex flex-wrap items-center gap-2">
+              {user && (
+                <Link
+                  href="/profile"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#25334F] bg-[#182238] px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-[#22304d]"
                 >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  Add Friend
-                </button>
-                {friendMsg && <p className="text-[11px] text-slate-300">{friendMsg}</p>}
-              </div>
-            )
+                  My Profile ({user.username})
+                </Link>
+              )}
+              {user && (
+                <div className="text-right space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleAddFriend()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" />
+                    Add Friend
+                  </button>
+                  {friendMsg && <p className="text-[11px] text-slate-300">{friendMsg}</p>}
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>

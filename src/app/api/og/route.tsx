@@ -34,12 +34,15 @@ export async function GET(req: NextRequest) {
   const secs = pickStr(sp, 'secs', '');
   const isAi = sp.get('ai') === '1';
 
-  const badgeBg =
-    status === 'WIN' || status === 'SOLVED'
-      ? '#10B981'
-      : status === 'DRAW'
-        ? '#F59E0B'
-        : '#F43F5E';
+  const isWin = status === 'WIN' || status === 'SOLVED';
+  const isDraw = status === 'DRAW';
+  const badgeBg = isWin ? '#10B981' : isDraw ? '#F59E0B' : '#F43F5E';
+  const resultHeadline = isWin ? 'VICTORY' : isDraw ? 'MATCH DRAW' : 'DEFEAT';
+  const cardBgGradient = isWin
+    ? 'linear-gradient(135deg, #06281E 0%, #103A2E 45%, #0B111E 100%)'
+    : isDraw
+      ? 'linear-gradient(135deg, #2B1F09 0%, #3A2A10 45%, #0B111E 100%)'
+      : 'linear-gradient(135deg, #2D0B18 0%, #3B1222 45%, #0B111E 100%)';
 
   const deltaNum = Number(delta);
   const deltaLabel =
@@ -57,7 +60,9 @@ export async function GET(req: NextRequest) {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '48px 56px',
-          background: 'linear-gradient(135deg, #0B111E 0%, #172347 55%, #0F172A 100%)',
+          background: type === 'match' || type === 'daily'
+            ? cardBgGradient
+            : 'linear-gradient(135deg, #0B111E 0%, #172347 55%, #0F172A 100%)',
           color: '#F8FAFC',
           fontFamily: 'sans-serif',
         }}
@@ -126,15 +131,17 @@ export async function GET(req: NextRequest) {
               <div
                 style={{
                   display: 'flex',
-                  padding: '8px 22px',
+                  alignItems: 'center',
+                  gap: '12px',
+                  padding: '10px 26px',
                   borderRadius: '999px',
                   background: badgeBg,
                   color: '#0F172A',
-                  fontSize: '24px',
+                  fontSize: '28px',
                   fontWeight: 900,
                 }}
               >
-                {status}
+                {resultHeadline}
               </div>
               {rank ? (
                 <div style={{ display: 'flex', fontSize: '26px', fontWeight: 800, color: '#38BDF8' }}>
@@ -354,6 +361,9 @@ export async function GET(req: NextRequest) {
     {
       width: 1200,
       height: 630,
+      headers: {
+        'Cache-Control': 'public, max-age=86400',
+      },
     },
   );
 }
