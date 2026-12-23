@@ -3,7 +3,12 @@ import { useState, useEffect } from 'react';
 import { Lock, Smile } from 'lucide-react';
 import type { ActiveMatchSnapshot, PlayerSummary } from '@/shared/types';
 import { GAME_MODE_META } from '@/shared/constants';
-import { getEmoteById } from '@/shared/emotes';
+import {
+  EMOTE_CATALOG,
+  NEW_EMOTE_IDS,
+  getEmoteById,
+  getUnlockedLaunchEmotes,
+} from '@/shared/emotes';
 import { GlobiEmote } from '../emotes/GlobiEmote';
 import { useSocket } from '../providers/SocketProvider';
 import { playCue } from '../providers/Effects';
@@ -46,8 +51,12 @@ function Clock({ match }: { match: ActiveMatchSnapshot }) {
 
 function Emotes({ matchId }: { matchId: string }) {
   const { sendEmote, equippedEmotes, muteEmotes, setMuteEmotes } = useSocket();
-  const [open, setOpen] = useState(false),
-    [cool, setCool] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [cool, setCool] = useState(0);
+  const allUnlocked = getUnlockedLaunchEmotes().sort(
+    (a, b) => Number(NEW_EMOTE_IDS.has(b.id)) - Number(NEW_EMOTE_IDS.has(a.id)),
+  );
   useEffect(() => {
     if (!cool) return;
     const timer = setTimeout(() => setCool(cool - 1), 1000);
@@ -63,14 +72,14 @@ function Emotes({ matchId }: { matchId: string }) {
   return (
     <div className="relative flex items-center gap-1.5">
       <div className="hidden sm:flex items-center gap-1">
-        {equippedEmotes.slice(0, 4).map((id) => (
+        {equippedEmotes.slice(0, 6).map((id, idx) => (
           <button
             key={id}
             type="button"
             title={getEmoteById(id)?.name}
             disabled={cool > 0}
             onClick={() => void fire(id)}
-            className="rounded-lg border border-[#41467e] bg-[#121742] p-0.5 hover:border-amber-300 transition-transform active:scale-95"
+            className={`${idx >= 4 ? 'hidden md:inline-flex' : 'inline-flex'} rounded-lg border border-[#41467e] bg-[#121742] p-0.5 hover:border-amber-300 transition-transform active:scale-95`}
           >
             <GlobiEmote emoteId={id} size={28} animate={false} />
           </button>
@@ -87,24 +96,58 @@ function Emotes({ matchId }: { matchId: string }) {
         {cool ? `${cool}s` : 'Emotes'}
       </button>
       {open && (
-        <div className="reactions">
-          <div className="grid grid-cols-4 gap-2">
-            {equippedEmotes.map((id) => (
+        <div className="reactions space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+            <div className="flex gap-1">
               <button
-                key={id}
                 type="button"
-                title={getEmoteById(id)?.name}
-                disabled={cool > 0}
-                onClick={() => void fire(id)}
-                className="flex flex-col items-center rounded-lg p-1 hover:bg-white/10"
+                onClick={() => setShowAll(false)}
+                className={`rounded px-2 py-1 min-h-0 ${
+                  !showAll ? 'bg-amber-400 text-slate-950' : 'bg-[#121742] text-slate-300'
+                }`}
               >
-                <GlobiEmote emoteId={id} size={56} />
+                My Deck (8)
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className={`rounded px-2 py-1 min-h-0 ${
+                  showAll ? 'bg-amber-400 text-slate-950' : 'bg-[#121742] text-slate-300'
+                }`}
+              >
+                All {allUnlocked.length} + New
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {(showAll ? allUnlocked.map((e) => e.id) : equippedEmotes).map((id) => {
+              const def = getEmoteById(id) ?? EMOTE_CATALOG.find((e) => e.id === id);
+              const isNew = NEW_EMOTE_IDS.has(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  title={def?.name}
+                  disabled={cool > 0}
+                  onClick={() => void fire(id)}
+                  className="relative flex flex-col items-center rounded-lg p-1 hover:bg-white/10"
+                >
+                  {isNew && (
+                    <span className="absolute right-0.5 top-0.5 rounded bg-amber-400 px-1 text-[8px] font-extrabold text-slate-950">
+                      NEW
+                    </span>
+                  )}
+                  <GlobiEmote emoteId={id} size={52} />
+                  <span className="mt-0.5 max-w-full truncate text-[9px] font-semibold text-slate-200">
+                    {def?.name ?? id}
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
-            className="mt-2 w-full rounded bg-[#121742] py-1 text-xs text-slate-300"
+            className="w-full rounded bg-[#121742] py-1 text-xs text-slate-300"
             onClick={() => setMuteEmotes(!muteEmotes)}
           >
             {muteEmotes ? 'Unmute' : 'Mute'} opponent emotes

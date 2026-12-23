@@ -3,7 +3,7 @@
 import { Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { buildProfileShareText } from '../../shared/share';
+import { buildProfileShareQuery, buildProfileShareText } from '../../shared/share';
 import type { LeaderboardEntry } from '../../shared/types';
 import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
@@ -67,6 +67,30 @@ export function LeaderboardView({
             <ShareOnXButton
               compact
               label="Share Rank on X"
+              sharePath={`/share?${buildProfileShareQuery({
+                username: user.username,
+                rating: user.rating,
+                tier: user.tier,
+                wins: user.wins,
+                losses: user.losses,
+                winPercentage:
+                  user.wins + user.losses + user.draws > 0
+                    ? Math.round((user.wins / (user.wins + user.losses + user.draws)) * 1000) / 10
+                    : 0,
+                globalRank: personalRank,
+              })}`}
+              imagePath={`/api/og?${buildProfileShareQuery({
+                username: user.username,
+                rating: user.rating,
+                tier: user.tier,
+                wins: user.wins,
+                losses: user.losses,
+                winPercentage:
+                  user.wins + user.losses + user.draws > 0
+                    ? Math.round((user.wins / (user.wins + user.losses + user.draws)) * 1000) / 10
+                    : 0,
+                globalRank: personalRank,
+              })}`}
               text={buildProfileShareText({
                 username: user.username,
                 rating: user.rating,

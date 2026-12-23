@@ -42,6 +42,41 @@ export function buildMatchShareText(params: {
   return truncateToLimit(base, X_CHAR_LIMIT);
 }
 
+export function buildMatchShareQuery(params: {
+  mode: GameMode;
+  meName: string;
+  myScore: number;
+  opponentScore: number;
+  opponentName: string;
+  opponentCountry?: string;
+  isAiMatch?: boolean;
+  isDraw: boolean;
+  didWin: boolean;
+  accuracyPercent: number;
+  ratingAfter?: number;
+  ratingDelta?: number;
+  leaderboardRank?: number | null;
+}): string {
+  const qp = new URLSearchParams({
+    type: 'match',
+    status: params.isDraw ? 'DRAW' : params.didWin ? 'WIN' : 'LOSS',
+    mode: GAME_MODE_META[params.mode].label,
+    me: params.meName.slice(0, 24),
+    myScore: String(params.myScore),
+    oppScore: String(params.opponentScore),
+    opp: params.opponentName.slice(0, 24),
+    acc: String(params.accuracyPercent),
+  });
+  if (params.opponentCountry) qp.set('oppCountry', params.opponentCountry.slice(0, 32));
+  if (params.isAiMatch) qp.set('ai', '1');
+  if (params.leaderboardRank) qp.set('rank', String(params.leaderboardRank));
+  if (!params.isAiMatch && params.ratingAfter !== undefined) {
+    qp.set('elo', String(params.ratingAfter));
+    qp.set('delta', String(params.ratingDelta ?? 0));
+  }
+  return qp.toString();
+}
+
 export function buildDailyShareText(params: {
   challengeDate: string;
   mode: GameMode;
@@ -58,6 +93,24 @@ export function buildDailyShareText(params: {
   return truncateToLimit(text, X_CHAR_LIMIT);
 }
 
+export function buildDailyShareQuery(params: {
+  challengeDate: string;
+  mode: GameMode;
+  isCorrect: boolean;
+  score: number;
+  responseTimeMs: number;
+}): string {
+  const qp = new URLSearchParams({
+    type: 'daily',
+    status: params.isCorrect ? 'SOLVED' : 'ATTEMPTED',
+    date: params.challengeDate,
+    mode: GAME_MODE_META[params.mode].label,
+    myScore: String(params.score),
+    secs: (params.responseTimeMs / 1000).toFixed(1),
+  });
+  return qp.toString();
+}
+
 export function buildProfileShareText(params: {
   username: string;
   rating: number;
@@ -72,6 +125,27 @@ export function buildProfileShareText(params: {
     `${params.username} on Country Clash: ${rankTag}${params.rating} Elo (${params.tier}) • ` +
     `${params.wins}W-${params.losses}L (${params.winPercentage}% win rate). #CountryClash`;
   return truncateToLimit(text, X_CHAR_LIMIT);
+}
+
+export function buildProfileShareQuery(params: {
+  username: string;
+  rating: number;
+  tier: string;
+  wins: number;
+  losses: number;
+  winPercentage: number;
+  globalRank?: number | null;
+}): string {
+  const qp = new URLSearchParams({
+    type: 'rank',
+    me: params.username.slice(0, 24),
+    elo: String(params.rating),
+    tier: params.tier,
+    record: `${params.wins}W-${params.losses}L`,
+    acc: String(params.winPercentage),
+  });
+  if (params.globalRank) qp.set('rank', String(params.globalRank));
+  return qp.toString();
 }
 
 export function buildXIntentUrl(text: string, url?: string): string {

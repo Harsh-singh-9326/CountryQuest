@@ -4,7 +4,7 @@ import { Flame, History, Smile, TrendingUp, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GAME_MODE_META } from '../../shared/constants';
-import { buildProfileShareText } from '../../shared/share';
+import { buildProfileShareQuery, buildProfileShareText } from '../../shared/share';
 import type { PlayerProfileData } from '../../shared/types';
 import { QuickPlayCard } from '../auth/QuickPlayCard';
 import { useAuth } from '../providers/AuthProvider';
@@ -152,6 +152,22 @@ export function ProfileView({ targetUsername }: { targetUsername?: string }) {
               </Link>
               <ShareOnXButton
                 compact
+                sharePath={`/share?${buildProfileShareQuery({
+                  username: profile.username,
+                  rating: profile.rating,
+                  tier: profile.tier,
+                  wins: profile.wins,
+                  losses: profile.losses,
+                  winPercentage: profile.winPercentage,
+                })}`}
+                imagePath={`/api/og?${buildProfileShareQuery({
+                  username: profile.username,
+                  rating: profile.rating,
+                  tier: profile.tier,
+                  wins: profile.wins,
+                  losses: profile.losses,
+                  winPercentage: profile.winPercentage,
+                })}`}
                 text={buildProfileShareText({
                   username: profile.username,
                   rating: profile.rating,

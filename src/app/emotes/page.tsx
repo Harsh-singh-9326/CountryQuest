@@ -11,9 +11,12 @@ import {
   EMOTE_CATALOG,
   EMOTE_COLLECTIONS,
   EMOTE_DECK_SIZE,
+  NEW_EMOTE_IDS,
   getEmoteById,
   type EmoteCategory,
 } from '../../shared/emotes';
+
+type EmoteFilter = 'all' | 'new' | EmoteCategory;
 
 export default function EmotesCollectionPage() {
   const { applyDeck } = useSocket();
@@ -22,7 +25,7 @@ export default function EmotesCollectionPage() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [muteEmotes, setMuteEmotes] = useState(false);
   const [activeSlot, setActiveSlot] = useState<number>(0);
-  const [categoryFilter, setCategoryFilter] = useState<'all' | EmoteCategory>('all');
+  const [categoryFilter, setCategoryFilter] = useState<EmoteFilter>('all');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
@@ -91,8 +94,14 @@ export default function EmotesCollectionPage() {
   const reducedMotion = settings ? !settings.animationsEnabled : false;
   const filteredCatalog =
     categoryFilter === 'all'
-      ? EMOTE_CATALOG
-      : EMOTE_CATALOG.filter((e) => e.category === categoryFilter);
+      ? [...EMOTE_CATALOG].sort(
+          (a, b) =>
+            Number(b.unlockedByDefault) - Number(a.unlockedByDefault) ||
+            Number(NEW_EMOTE_IDS.has(b.id)) - Number(NEW_EMOTE_IDS.has(a.id)),
+        )
+      : categoryFilter === 'new'
+        ? EMOTE_CATALOG.filter((e) => NEW_EMOTE_IDS.has(e.id))
+        : EMOTE_CATALOG.filter((e) => e.category === categoryFilter);
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
@@ -105,8 +114,8 @@ export default function EmotesCollectionPage() {
             Emote Deck & Collection
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Equip 8 animated Globi reactions for 1v1 matches. All 16 launch emotes are unlocked and
-            free.
+            Equip 8 animated Globi reactions for 1v1 matches. All 24 emotes (including 8 new Country
+            Flair reactions!) are unlocked and free.
           </p>
         </div>
 
@@ -215,7 +224,8 @@ export default function EmotesCollectionPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {[
-            { key: 'all', label: 'All Emotes' },
+            { key: 'all', label: 'All 24 + Upcoming' },
+            { key: 'new', label: 'New Country Flair (8)' },
             { key: 'geography_reactions', label: 'Geography Reactions' },
             { key: 'competitive_reactions', label: 'Competitive' },
             { key: 'celebration_friendly', label: 'Celebration & Friendly' },
@@ -223,7 +233,7 @@ export default function EmotesCollectionPage() {
             <button
               key={tab.key}
               type="button"
-              onClick={() => setCategoryFilter(tab.key as 'all' | EmoteCategory)}
+              onClick={() => setCategoryFilter(tab.key as EmoteFilter)}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-medium ${
                 categoryFilter === tab.key
                   ? 'bg-blue-600 text-white'
@@ -246,6 +256,7 @@ export default function EmotesCollectionPage() {
         {filteredCatalog.map((emote) => {
           const isEquipped = equipped.includes(emote.id);
           const isFav = favorites.includes(emote.id);
+          const isNew = NEW_EMOTE_IDS.has(emote.id);
           const locked = !emote.unlockedByDefault;
 
           return (
@@ -260,9 +271,16 @@ export default function EmotesCollectionPage() {
               }`}
             >
               <div className="flex items-start justify-between">
-                <span className="rounded bg-[#182238] px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                  {locked ? 'Locked (Future)' : isEquipped ? 'Equipped' : 'Unlocked'}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded bg-[#182238] px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                    {locked ? 'Locked (Future)' : isEquipped ? 'Equipped' : 'Unlocked'}
+                  </span>
+                  {isNew && (
+                    <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">
+                      NEW
+                    </span>
+                  )}
+                </div>
 
                 <button
                   type="button"

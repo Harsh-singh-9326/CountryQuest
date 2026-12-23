@@ -359,15 +359,26 @@ export const EMOTE_CATALOG: EmoteDefinition[] = [
   },
 ];
 
+export const NEW_EMOTE_IDS = new Set<string>([
+  'liberty_blaster',
+  'maple_chill',
+  'tea_time_sip',
+  'samurai_focus',
+  'samba_party',
+  'viking_roar',
+  'pyramid_mystic',
+  'spartan_clutch',
+]);
+
 export const DEFAULT_EQUIPPED_EMOTES: string[] = [
-  'geography_exe_stopped',
-  'geography_genius',
+  'liberty_blaster',
+  'viking_roar',
+  'samurai_focus',
+  'tea_time_sip',
+  'samba_party',
   'cant_stop_laughing',
   'how_did_you_know',
-  'suspicious_globe',
-  'geography_tears',
-  'respect',
-  'good_game',
+  'spartan_clutch',
 ];
 
 export function getEmoteById(id: string): EmoteDefinition | undefined {

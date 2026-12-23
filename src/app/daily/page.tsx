@@ -8,7 +8,7 @@ import { WorldMapPicker } from '../../components/game/LazyMap';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { ShareOnXButton } from '../../components/ui/ShareOnXButton';
 import { GAME_MODE_META } from '../../shared/constants';
-import { buildDailyShareText } from '../../shared/share';
+import { buildDailyShareQuery, buildDailyShareText } from '../../shared/share';
 import type { GameMode, SilhouetteGeometry } from '../../shared/types';
 
 interface DailyResponse {
@@ -172,6 +172,20 @@ export default function DailyChallengePage() {
                 </div>
                 <ShareOnXButton
                   compact
+                  sharePath={`/share?${buildDailyShareQuery({
+                    challengeDate: data.challengeDate,
+                    mode: data.mode,
+                    isCorrect: data.attempt.isCorrect,
+                    score: data.attempt.score,
+                    responseTimeMs: data.attempt.responseTimeMs,
+                  })}`}
+                  imagePath={`/api/og?${buildDailyShareQuery({
+                    challengeDate: data.challengeDate,
+                    mode: data.mode,
+                    isCorrect: data.attempt.isCorrect,
+                    score: data.attempt.score,
+                    responseTimeMs: data.attempt.responseTimeMs,
+                  })}`}
                   text={buildDailyShareText({
                     challengeDate: data.challengeDate,
                     mode: data.mode,

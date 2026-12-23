@@ -6,6 +6,16 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-23 · Agy · X/Twitter Share Card images, prominent new emotes, & bot country realism
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| Dynamic X/Twitter Card images (`/api/og` & `/share`) | Added `src/app/api/og/route.tsx` (`ImageResponse` 1200x630 PNG cards for match results, leaderboard rank, daily challenges, and homepage), `src/app/share/page.tsx` with dynamic `openGraph.images` + `twitter: { card: 'summary_large_image' }`, default `metadataBase`/OG/Twitter metadata in `src/app/layout.tsx`, inline preview + PNG download button in `ShareOnXButton.tsx` & `MatchResultView.tsx`, and query builders in `src/shared/share.ts` (`LeaderboardView.tsx`, `ProfileView.tsx`, `src/app/daily/page.tsx`). |
+| Newer Emotes front-and-center | Updated `DEFAULT_EQUIPPED_EMOTES` (`src/shared/emotes.ts`) to equip the new country-themed emotes (`liberty_blaster`, `viking_roar`, `samurai_focus`, `tea_time_sip`, `samba_party`, `spartan_clutch`) by default; added **"My Deck (8)" / "All 24 + New"** switcher in `src/components/game/MatchHud.tsx` (with `.reactions` sized cleanly in `src/app/globals.css`); added `NEW` badges, `"New Country Flair (8)"` filter tab, and unlocked-new-first ordering in `src/app/emotes/page.tsx`. |
+| Bot & online country realism | Replaced North Korea (`PRK`) with Poland (`POL`) in `data/bot-config.json` (preserving 40 curated countries); banned `PRK` in `server/bots/bot-country-selection.ts`; weighted `CHN` down to `0.08` for bots and excluded `['PRK', 'CHN']` in disguised online matchmaking (`server/bots/bot-identities.ts`, `server/index.ts`). |
+
+---
+
 ## 2026-12-22 · Agy · Gameplay pacing, auto-AI online fallback, Mode Spin, Hangman clues, Emotes & Share on X
 
 | Area | Changes in this checkpoint |

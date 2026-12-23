@@ -1,12 +1,14 @@
 'use client';
 
-import { Check, Copy, Share2 } from 'lucide-react';
+import { Check, Copy, Download, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { buildXIntentUrl, X_CHAR_LIMIT } from '../../shared/share';
 
 interface ShareOnXButtonProps {
   text: string;
   shareUrl?: string;
+  sharePath?: string;
+  imagePath?: string;
   label?: string;
   compact?: boolean;
 }
@@ -14,14 +16,18 @@ interface ShareOnXButtonProps {
 export function ShareOnXButton({
   text,
   shareUrl,
+  sharePath,
+  imagePath,
   label = 'Share on X',
   compact = false,
 }: ShareOnXButtonProps) {
   const [copied, setCopied] = useState(false);
 
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const resolvedUrl =
-    shareUrl ?? (typeof window !== 'undefined' ? window.location.origin : undefined);
-  const intentUrl = buildXIntentUrl(text, resolvedUrl);
+    shareUrl ??
+    (origin ? `${origin}${sharePath ?? ''}` : sharePath);
+  const intentUrl = buildXIntentUrl(text, resolvedUrl || undefined);
 
   const handleCopy = async () => {
     try {
@@ -50,6 +56,18 @@ export function ShareOnXButton({
           {text.length}/{X_CHAR_LIMIT}
         </span>
       </a>
+
+      {imagePath && (
+        <a
+          href={imagePath}
+          download="country-clash-card.png"
+          className="inline-flex items-center justify-center rounded-lg border border-[#25334F] bg-[#182238] p-2 text-slate-300 hover:text-white"
+          title="Download share card image (PNG)"
+          aria-label="Download share card image"
+        >
+          <Download className="h-3.5 w-3.5" />
+        </a>
+      )}
 
       <button
         type="button"

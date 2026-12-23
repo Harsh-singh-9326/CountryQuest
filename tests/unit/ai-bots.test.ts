@@ -112,6 +112,27 @@ describe('AI Bot Identities & 40-Country Pool', () => {
       rng: createDeterministicRng(1),
     });
     expect(['IND', 'PAK', 'CHN']).not.toContain(picked.country.iso3);
+
+    // North Korea must never be selected; China stays rare for bots and excluded for disguised online matches
+    const poolCheck = getCuratedBotCountries();
+    expect(poolCheck.some((c) => c.iso3 === 'PRK')).toBe(false);
+
+    let chnBotCount = 0;
+    const realismRng = createDeterministicRng(2027);
+    for (let i = 0; i < 2000; i++) {
+      const botPick = selectBotCountry({ mode: 'random', recentIso3s: [], rng: realismRng });
+      expect(botPick.country.iso3).not.toBe('PRK');
+      if (botPick.country.iso3 === 'CHN') chnBotCount++;
+
+      const onlineBot = generateRandomBotIdentity({
+        useProceduralName: true,
+        countrySelectionMode: 'random',
+        excludeCountryIso3s: ['PRK', 'CHN'],
+        rng: realismRng,
+      });
+      expect(['PRK', 'CHN']).not.toContain(onlineBot.countryIso3);
+    }
+    expect(chnBotCount).toBeLessThan(20);
   });
 });
 

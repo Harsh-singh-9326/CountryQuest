@@ -160,6 +160,7 @@ export function generateRandomBotIdentity(options?: {
   countrySelectionMode?: BotCountrySelectionMode;
   preferredCountryIso3?: string;
   botCountryIso3?: string;
+  excludeCountryIso3s?: string[];
   useProceduralName?: boolean;
   rng?: () => number;
 }): BotIdentity {
@@ -173,11 +174,13 @@ export function generateRandomBotIdentity(options?: {
   if (!options?.useProceduralName && cfg.identities.length > 0 && rng() < 0.7) {
     const bp = cfg.identities[Math.floor(rng() * cfg.identities.length) % cfg.identities.length];
     const selectedCountry = options?.botCountryIso3
-      ? getBotCountryByIso3(options.botCountryIso3) ?? selectBotCountry({ mode: 'random', rng }).country
+      ? getBotCountryByIso3(options.botCountryIso3) ??
+        selectBotCountry({ mode: 'random', excludeIso3s: options?.excludeCountryIso3s, rng }).country
       : selectBotCountry({
           mode: options?.countrySelectionMode ?? 'auto_weighted',
           anchorCountryIso3: options?.preferredCountryIso3 ?? bp.defaultCountryIso3,
           manualCountryIso3: options?.preferredCountryIso3,
+          excludeIso3s: options?.excludeCountryIso3s,
           rng,
         }).country;
 
@@ -205,11 +208,13 @@ export function generateRandomBotIdentity(options?: {
   const favoriteMode = modes[Math.floor(rng() * modes.length) % modes.length];
 
   const country = options?.botCountryIso3
-    ? getBotCountryByIso3(options.botCountryIso3) ?? selectBotCountry({ mode: 'random', rng }).country
+    ? getBotCountryByIso3(options.botCountryIso3) ??
+      selectBotCountry({ mode: 'random', excludeIso3s: options?.excludeCountryIso3s, rng }).country
     : selectBotCountry({
         mode: options?.countrySelectionMode ?? 'auto_weighted',
         anchorCountryIso3: options?.preferredCountryIso3,
         manualCountryIso3: options?.preferredCountryIso3,
+        excludeIso3s: options?.excludeCountryIso3s,
         rng,
       }).country;
 

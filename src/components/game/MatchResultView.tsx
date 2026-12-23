@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { playCue } from '../providers/Effects';
 import { useEffect, useState } from 'react';
 import { GAME_MODE_META } from '../../shared/constants';
-import { buildMatchShareText } from '../../shared/share';
+import { buildMatchShareQuery, buildMatchShareText } from '../../shared/share';
 import type { MatchEndPayload } from '../../shared/types';
 import { useAuth } from '../providers/AuthProvider';
 import { useSocket } from '../providers/SocketProvider';
@@ -43,8 +43,9 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
   const opponentRematchAccepted = Boolean(
     rematchStatus?.acceptedPlayerIds.some((id) => id !== user?.id),
   );
-  const shareText = buildMatchShareText({
+  const shareParams = {
     mode: result.mode,
+    meName: me.username,
     myScore: me.totalScore,
     opponentScore: opponent.totalScore,
     opponentName: opponent.username,
@@ -56,7 +57,11 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
     ratingAfter: me.ratingAfter,
     ratingDelta: me.ratingDelta,
     leaderboardRank: me.leaderboardPosition,
-  });
+  };
+  const shareText = buildMatchShareText(shareParams);
+  const shareQuery = buildMatchShareQuery(shareParams);
+  const sharePath = `/share?${shareQuery}`;
+  const ogImagePath = `/api/og?${shareQuery}`;
 
   return (
     <div className="results mx-auto max-w-5xl px-4 py-8 space-y-6">
@@ -285,7 +290,15 @@ export function MatchResultView({ result }: { result: MatchEndPayload }) {
             <Trophy className="h-4 w-4" />
             View Leaderboard
           </Link>
-          <ShareOnXButton text={shareText} />
+          <ShareOnXButton text={shareText} sharePath={sharePath} imagePath={ogImagePath} />
+        </div>
+
+        <div className="mt-5 mx-auto max-w-md overflow-hidden rounded-xl border border-[#25334F] bg-[#0B111E]">
+          <img
+            src={ogImagePath}
+            alt="X Share Card Preview"
+            className="w-full h-auto block"
+          />
         </div>
       </div>
 

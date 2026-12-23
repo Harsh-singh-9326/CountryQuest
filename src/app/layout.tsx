@@ -9,10 +9,27 @@ import { AuthProvider } from '../components/providers/AuthProvider';
 import { SocketProvider } from '../components/providers/SocketProvider';
 import './globals.css';
 
+const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:8080';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(appBaseUrl),
   title: 'Country Clash — Real-Time 1v1 Geography Battle',
   description:
     'Compete head-to-head in real-time 1v1 geography battles across Flag Roulette, Country Hangman, and Border Battle.',
+  openGraph: {
+    title: 'Country Clash — Real-Time 1v1 Geography Battle',
+    description:
+      'Compete head-to-head in real-time 1v1 geography battles across Flag Roulette, Country Hangman, and Border Battle.',
+    type: 'website',
+    images: [{ url: '/api/og', width: 1200, height: 630, alt: 'Country Clash' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Country Clash — Real-Time 1v1 Geography Battle',
+    description:
+      'Compete head-to-head in real-time 1v1 geography battles across Flag Roulette, Country Hangman, and Border Battle.',
+    images: ['/api/og'],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

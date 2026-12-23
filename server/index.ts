@@ -421,6 +421,7 @@ export async function createGameServer(): Promise<GameServerRuntime> {
           difficulty,
           useProceduralName: true,
           countrySelectionMode: 'random',
+          excludeCountryIso3s: ['PRK', 'CHN'],
         });
         const mode = GAME_MODES[crypto.randomInt(0, GAME_MODES.length)];
         try {

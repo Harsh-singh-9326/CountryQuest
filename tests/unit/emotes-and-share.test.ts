@@ -13,7 +13,9 @@ import {
 } from '../../src/shared/emotes.js';
 import {
   buildDailyShareText,
+  buildMatchShareQuery,
   buildMatchShareText,
+  buildProfileShareQuery,
   buildProfileShareText,
   buildXIntentUrl,
   X_CHAR_LIMIT,
@@ -138,5 +140,36 @@ describe('Share on X Formatter (280-Char Limit)', () => {
 
     const intent = buildXIntentUrl(matchText, 'https://countryclash.example.com');
     expect(intent.startsWith('https://twitter.com/intent/tweet?')).toBe(true);
+
+    const matchQuery = buildMatchShareQuery({
+      mode: 'FLAG_ROULETTE',
+      meName: 'Tester',
+      myScore: 680,
+      opponentScore: 540,
+      opponentName: 'GeoNinja',
+      opponentCountry: 'Japan',
+      isDraw: false,
+      didWin: true,
+      accuracyPercent: 100,
+      ratingAfter: 1016,
+      ratingDelta: 16,
+      leaderboardRank: 3,
+    });
+    const parsedMatch = new URLSearchParams(matchQuery);
+    expect(parsedMatch.get('type')).toBe('match');
+    expect(parsedMatch.get('status')).toBe('WIN');
+    expect(parsedMatch.get('oppCountry')).toBe('Japan');
+    expect(parsedMatch.get('rank')).toBe('3');
+
+    const rankQuery = buildProfileShareQuery({
+      username: 'atlas_master',
+      rating: 1420,
+      tier: 'Gold',
+      wins: 24,
+      losses: 10,
+      winPercentage: 70.6,
+      globalRank: 4,
+    });
+    expect(new URLSearchParams(rankQuery).get('rank')).toBe('4');
   });
 });
