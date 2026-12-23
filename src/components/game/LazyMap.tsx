@@ -1,7 +1,10 @@
 'use client';
 import dynamic from 'next/dynamic';
-export const WorldMapPicker = dynamic(
-  () => import('./WorldMapPicker').then((m) => m.WorldMapPicker),
+import { SvgWorldMap } from './SvgWorldMap';
+import type { WorldMapPickerProps } from './WorldMapPicker';
+
+export const WorldMapPicker = dynamic<WorldMapPickerProps>(
+  () => import('./WorldMapPicker').then((m) => m.WorldMapPicker).catch(() => SvgWorldMap),
   {
     ssr: false,
     loading: () => (

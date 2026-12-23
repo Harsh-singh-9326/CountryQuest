@@ -171,6 +171,7 @@ function ModeSpinIntro({
     if (match.mode === 'FLAG_ROULETTE') {
       void import('./WorldMapPicker');
       void fetch('/geo/countries.geojson', { cache: 'force-cache' }).catch(() => {});
+      void fetch('/geo/countries-lite.json', { cache: 'force-cache' }).catch(() => {});
     }
   }, [match.mode]);
 

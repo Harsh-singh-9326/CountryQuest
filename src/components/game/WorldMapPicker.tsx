@@ -4,8 +4,19 @@ import { Crosshair, Minus, Plus, RotateCcw } from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
+import { SvgWorldMap } from './SvgWorldMap';
 
-interface WorldMapPickerProps {
+function supportsWebGL(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+export interface WorldMapPickerProps {
   selectedIso3: string | null;
   onSelectCountry: (country: { iso3: string; name: string }) => void;
   disabled?: boolean;
@@ -30,7 +41,7 @@ export function WorldMapPicker({
   const [hoveredName, setHoveredName] = useState<string | null>(null);
   const [territoryNotice, setTerritoryNotice] = useState<string | null>(null);
   const [countries, setCountries] = useState<{ iso3: string; name: string }[]>([]);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(() => !supportsWebGL());
 
   useEffect(() => {
     fetch('/api/countries', { cache: 'force-cache' })
@@ -49,7 +60,7 @@ export function WorldMapPicker({
   }, [mapReady, failed, onReadyChange]);
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
+    if (failed || !containerRef.current || mapRef.current) return;
 
     let map: maplibregl.Map;
     try {
@@ -173,15 +184,29 @@ export function WorldMapPicker({
       return;
     }
     map.touchZoomRotate.disableRotation();
-    const timeout = setTimeout(() => setFailed(true), 9000);
+    const timeout = setTimeout(() => setFailed(true), 12000);
+    map.on('error', () => {
+      if (!map.isSourceLoaded('countries')) {
+        clearTimeout(timeout);
+        setFailed(true);
+      }
+    });
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(containerRef.current);
 
-    map.on('load', () => {
-      clearTimeout(timeout);
-      setFailed(false);
-      setMapReady(true);
+    const markReadyIfLoaded = () => {
+      if (map.isSourceLoaded('countries')) {
+        clearTimeout(timeout);
+        setFailed(false);
+        setMapReady(true);
+        map.resize();
+      }
+    };
+    map.on('load', markReadyIfLoaded);
+    map.on('sourcedata', (e) => {
+      if (e.sourceId === 'countries') markReadyIfLoaded();
     });
+    map.on('idle', markReadyIfLoaded);
 
     map.on('mousemove', 'countries-fill', (e) => {
       const feat = e.features?.[0];
@@ -236,7 +261,13 @@ export function WorldMapPicker({
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [failed]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    map.resize();
+  }, [disabled, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -275,6 +306,19 @@ export function WorldMapPicker({
       });
     }
   }, [revealCorrectIso3, revealCentroid, selectedIso3, mapReady]);
+
+  if (failed) {
+    return (
+      <SvgWorldMap
+        selectedIso3={selectedIso3}
+        onSelectCountry={onSelectCountry}
+        disabled={disabled}
+        revealCorrectIso3={revealCorrectIso3}
+        revealCentroid={revealCentroid}
+        onReadyChange={onReadyChange}
+      />
+    );
+  }
 
   const handleResetView = () => {
     mapRef.current?.flyTo({
@@ -371,7 +415,7 @@ export function WorldMapPicker({
       {!mapReady && (
         <div className="pointer-events-none absolute inset-x-0 inset-y-16 flex items-center justify-center bg-[#111842]/80 text-sm text-slate-300">
           <Crosshair className="mr-2 h-4 w-4 animate-spin text-blue-400" />
-          {failed ? 'Map unavailable. Use the country selector above.' : 'Loading interactive world map…'}
+          Loading interactive world map…
         </div>
       )}
     </div>
