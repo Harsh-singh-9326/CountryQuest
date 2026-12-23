@@ -18,6 +18,7 @@ import {
   buildProfileShareQuery,
   buildProfileShareText,
   buildXIntentUrl,
+  countXWeightedChars,
   X_CHAR_LIMIT,
 } from '../../src/shared/share.js';
 
@@ -164,8 +165,24 @@ describe('Share on X Formatter (280-Char Limit)', () => {
     });
     expect(profText.length).toBeLessThanOrEqual(X_CHAR_LIMIT);
 
-    const intent = buildXIntentUrl(matchText, 'https://countryclash.example.com');
+    const intent = buildXIntentUrl(matchText, 'https://countryclash.example.com/share?type=match');
     expect(intent.startsWith('https://twitter.com/intent/tweet?')).toBe(true);
+    const intentUrlParams = new URLSearchParams(intent.split('?')[1]);
+    expect((intentUrlParams.get('text') ?? '').length).toBeLessThanOrEqual(X_CHAR_LIMIT - 26);
+    expect(intentUrlParams.get('url')).toBe('https://countryclash.example.com/share?type=match');
+
+    // Localhost/raw-IP URLs are omitted from X intent so X never overflows 280 chars with an uncrawlable link
+    const localIntent = buildXIntentUrl(matchText, 'http://127.0.0.1:3100/share?type=match');
+    const localParams = new URLSearchParams(localIntent.split('?')[1]);
+    expect(localParams.get('url')).toBeNull();
+    expect(countXWeightedChars(localParams.get('text') ?? '')).toBeLessThanOrEqual(X_CHAR_LIMIT);
+
+    // Weighted truncation handles CJK & multi-codepoint emoji strictly inside X free limit
+    const emojiHeavy = '🌍'.repeat(160);
+    const trimmed = new URLSearchParams(
+      buildXIntentUrl(emojiHeavy, 'https://countryclash.example.com').split('?')[1],
+    ).get('text') ?? '';
+    expect(countXWeightedChars(trimmed)).toBeLessThanOrEqual(X_CHAR_LIMIT - 26);
 
     const matchQuery = buildMatchShareQuery({
       mode: 'FLAG_ROULETTE',

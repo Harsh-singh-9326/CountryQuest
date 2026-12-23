@@ -63,7 +63,8 @@ Studied proven UX loops in **GeoGuessr**, **Kahoot!**, **QuizUp**, and **Clash R
   - `src/components/ui/GameImage.tsx`
 - **Updated Components & Pages**:
   - `public/avatars/{atlas,compass,globe,meridian,ocean,peak}.svg`
-  - `src/components/ui/TierBadge.tsx`, `src/components/providers/Effects.tsx`
+  - Updated `src/components/ui/TierBadge.tsx`, `src/components/ui/ShareOnXButton.tsx`, `src/components/providers/Effects.tsx`
+  - Updated `src/shared/share.ts`, `src/app/share/page.tsx`, `tests/unit/emotes-and-share.test.ts`
   - `src/components/game/{MatchHud,MatchArena,HangmanBoard,WorldMapPicker,MatchResultView}.tsx`
   - `src/components/layout/Navbar.tsx`, `src/components/leaderboard/LeaderboardView.tsx`
   - `src/app/{globals.css,not-found.tsx,error.tsx}`

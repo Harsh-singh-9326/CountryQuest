@@ -2,10 +2,54 @@ import { GAME_MODE_META } from './constants.js';
 import type { GameMode } from './types.js';
 
 export const X_CHAR_LIMIT = 280;
+/** X counts every t.co URL as 23 chars; reserve 26 for spacing + safety margin. */
+export const X_URL_RESERVED_CHARS = 26;
 
-function truncateToLimit(text: string, maxLen = X_CHAR_LIMIT): string {
-  if (text.length <= maxLen) return text;
-  return text.slice(0, Math.max(0, maxLen - 1)).trimEnd() + '…';
+export function countXWeightedChars(text: string): number {
+  let weight = 0;
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(
+    text,
+  )) {
+    for (const char of segment) {
+      weight += (char.codePointAt(0) ?? 0) < 128 ? 1 : 2;
+    }
+  }
+  return weight;
+}
+
+export function truncateToLimit(text: string, maxLen = X_CHAR_LIMIT): string {
+  let weight = 0;
+  let safe = '';
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(
+    text,
+  )) {
+    for (const char of segment) {
+      weight += (char.codePointAt(0) ?? 0) < 128 ? 1 : 2;
+    }
+    if (weight > maxLen) return safe.trimEnd() + '…';
+    if (weight <= maxLen - 2) safe += segment;
+  }
+  return text;
+}
+
+/**
+ * Only attach a share URL to an X Web Intent when it resolves to a reachable public domain.
+ * Localhost / raw IP:port URLs cannot be crawled for twitter:image cards and can cause X's free
+ * composer to reject or fail to shorten long query strings.
+ */
+export function isPublicShareUrl(rawUrl?: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (!host || host === 'localhost' || host.endsWith('.local')) return false;
+    // Reject IPv4 & IPv6 literals
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':')) return false;
+    return host.includes('.');
+  } catch {
+    return false;
+  }
 }
 
 interface MatchShareParams {
@@ -43,9 +87,9 @@ export function buildMatchShareText(params: MatchShareParams): string {
   const base =
     `[${status}] ${params.myCorrect}-${params.opponentCorrect} correct (${params.myScore}-${params.opponentScore} pts` +
     `${params.decision ? ` · ${params.decision}` : ''}) vs ${params.opponentName}${countryTag}${aiTag} ` +
-    `in Country Clash (${modeName})! ${params.accuracyPercent}% accuracy${rankSnippet}${eloSnippet} #CountryClash`;
+    `(${modeName}) · ${params.accuracyPercent}% acc${rankSnippet}${eloSnippet} #CountryClash`;
 
-  return truncateToLimit(base, X_CHAR_LIMIT);
+  return truncateToLimit(base, X_CHAR_LIMIT - X_URL_RESERVED_CHARS);
 }
 
 export function buildMatchShareQuery(params: MatchShareParams & { meName: string }): string {
@@ -83,9 +127,9 @@ export function buildDailyShareText(params: {
   const status = params.isCorrect ? 'Solved' : 'Attempted';
   const secs = (params.responseTimeMs / 1000).toFixed(1);
   const text =
-    `Country Clash Daily (${params.challengeDate}) — ${modeName}: ` +
-    `${status} in ${secs}s for ${params.score} pts! #CountryClash`;
-  return truncateToLimit(text, X_CHAR_LIMIT);
+    `Country Clash Daily (${params.challengeDate}) · ${modeName}: ` +
+    `${status} in ${secs}s (${params.score} pts) #CountryClash`;
+  return truncateToLimit(text, X_CHAR_LIMIT - X_URL_RESERVED_CHARS);
 }
 
 export function buildDailyShareQuery(params: {
@@ -115,11 +159,11 @@ export function buildProfileShareText(params: {
   winPercentage: number;
   globalRank?: number | null;
 }): string {
-  const rankTag = params.globalRank ? `Rank #${params.globalRank} • ` : '';
+  const rankTag = params.globalRank ? `Rank #${params.globalRank} · ` : '';
   const text =
-    `${params.username} on Country Clash: ${rankTag}${params.rating} Elo (${params.tier}) • ` +
-    `${params.wins}W-${params.losses}L (${params.winPercentage}% win rate). #CountryClash`;
-  return truncateToLimit(text, X_CHAR_LIMIT);
+    `${params.username} in Country Clash: ${rankTag}${params.rating} Elo (${params.tier}) · ` +
+    `${params.wins}W-${params.losses}L (${params.winPercentage}% WR) #CountryClash`;
+  return truncateToLimit(text, X_CHAR_LIMIT - X_URL_RESERVED_CHARS);
 }
 
 export function buildProfileShareQuery(params: {
@@ -144,10 +188,10 @@ export function buildProfileShareQuery(params: {
 }
 
 export function buildXIntentUrl(text: string, url?: string): string {
-  // Reserve 25 chars for X's t.co shortened link when a URL is attached
-  const maxTextLen = url ? X_CHAR_LIMIT - 25 : X_CHAR_LIMIT;
+  const attachUrl = url && isPublicShareUrl(url) ? url : undefined;
+  const maxTextLen = attachUrl ? X_CHAR_LIMIT - X_URL_RESERVED_CHARS : X_CHAR_LIMIT;
   const safeText = truncateToLimit(text, maxTextLen);
   const params = new URLSearchParams({ text: safeText });
-  if (url) params.set('url', url);
+  if (attachUrl) params.set('url', attachUrl);
   return `https://twitter.com/intent/tweet?${params.toString()}`;
 }

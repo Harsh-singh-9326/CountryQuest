@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { Swords, Trophy } from 'lucide-react';
 
@@ -19,8 +20,17 @@ export async function generateMetadata({
   searchParams: SearchParamsInput;
 }): Promise<Metadata> {
   const resolved = await searchParams;
+  const hdrs = await headers();
+  const host = hdrs.get('x-forwarded-host') ?? hdrs.get('host') ?? '';
+  const proto = hdrs.get('x-forwarded-proto') ?? 'https';
+  const configuredBase = process.env.NEXT_PUBLIC_APP_URL;
+  const origin =
+    host && (!configuredBase || configuredBase.includes('localhost'))
+      ? `${proto}://${host}`
+      : configuredBase || 'http://localhost:8080';
+
   const qs = buildOgQuery(resolved);
-  const ogImageUrl = qs ? `/api/og?${qs}` : '/api/og';
+  const ogImageUrl = qs ? `${origin}/api/og?${qs}` : `${origin}/api/og`;
   const type = Array.isArray(resolved.type) ? resolved.type[0] : resolved.type;
   const me = (Array.isArray(resolved.me) ? resolved.me[0] : resolved.me) ?? 'Player';
   const status = (Array.isArray(resolved.status) ? resolved.status[0] : resolved.status) ?? 'WIN';
