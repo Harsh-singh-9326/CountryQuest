@@ -6,6 +6,22 @@ CountryQuest is the repository for Country Clash, a five-round geography duel. T
 
 Read this file and check the current branch and working tree before editing. After each change, add a dated entry with the affected paths, player-visible or technical changes, decisions the next contributor needs, and checks actually run. Update the outstanding work as tasks close. Commit the handoff with the implementation so either contributor can resume from the same checkpoint. Keep older entries for context.
 
+## 2026-12-23 · Antigravity (`agy/ux-overhaul`) · UI/UX, Visual Assets, Timer Clarity & Round Transitions
+
+| Area | Changes in this checkpoint |
+| --- | --- |
+| Round Lifecycle, Timer & Reveal UX | Rebuilt `MatchHud.tsx` (`Clock` using `requestAnimationFrame` + GPU `scaleX` `.clock-track`, freezes immediately on `pendingLock` or locked submission, stops urgent ticks once locked, shows streaks & `+pts` deltas, fixes mobile `.portrait` overlap) and `MatchArena.tsx` (`ModeSpinIntro` mystery-only spin + mode illustration, `round:prepare` / `round:ready` / `round:start` integration, `RoundResultRevealPanel` with flag, pick comparison, point breakdown & previous-round pill). Updated `WorldMapPicker.tsx` with `onReadyChange` and rose vs emerald reveal layers (`LazyMap.tsx` height-matched loading skeleton). |
+| Visual Assets, Audio & Mode Experiences | Created 6 bespoke game artwork SVGs in `public/art/` (`mode-flag-roulette`, `mode-country-hangman`, `mode-border-battle`, `daily-globe`, `uncharted-404`, `signal-lost`), upgraded all 6 explorer avatars (`public/avatars/*.svg`), added `GameImage.tsx` (shimmer loader + SVG fallback + `img.complete` cache check), upgraded `TierBadge.tsx` with SVG rank crests, added Globi Atlas Expedition tracker & key animations in `HangmanBoard.tsx`, and enriched synthesized Web Audio cues in `Effects.tsx`. |
+| Screens, Navigation & Usability Fixes | Upgraded `/play-ai` (24-challenger roster browser + mode artwork + faithful `botCountryIso3` option), `/play`, `/matchmaking` (radar scanner + tips), `MatchResultView.tsx` (Globi Victory/Draw/Defeat hero, bonus sums & answer breakdown), `Navbar.tsx` (illustrated How to Play modal), `/daily`, `/emotes` (`whitespace-nowrap`), `LeaderboardView.tsx` (clean tabs & mobile truncation), `/not-found`, `/error`, and `/connection-error`. Added `AGI_WORKLOG.md` & `AGENT_HANDOFF.md` reconciling with `codex/game-reliability`. |
+
+### Verification at handoff (`agy/ux-overhaul`)
+- `npm run lint && npm run typecheck`: `0` errors.
+- `npm run build` (`40/40` app routes + `dist-server`) and `npm test` (`7` files, `33/33` tests): passed.
+- `npm run test:e2e`: passed (`18` routes + `404`, geo detect, guest session, Daily, Emotes, AI API, 5-round Socket.IO match, leaderboard/history, 1200×630 OG PNG).
+- Playwright Chromium usability walkthrough (`1280×800` & `390×844` on `http://127.0.0.1:3200`/`3201`): passed across full 5-round Border Battle, Hangman, Flag Roulette, `/play`, `/play-ai`, `/daily`, `/leaderboard`, `/emotes`, and `404` (`0` overflow issues, `0` page errors).
+
+---
+
 ## 2026-12-23 · Agy · Round 1–5 scoring, winning mechanism fix, & instant per-round feedback
 
 | Area | Changes in this checkpoint |

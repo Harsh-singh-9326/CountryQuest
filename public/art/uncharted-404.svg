@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" fill="none">
+  <defs>
+    <radialGradient id="gl404" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="60%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </radialGradient>
+  </defs>
+  <!-- Dotted Off-Course Trail -->
+  <path d="M22 118 Q65 95 88 112 T196 98" stroke="#64748B" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+  <circle cx="196" cy="98" r="6" fill="#F43F5E"/>
+  <!-- Globi Lost with Upside-Down Map -->
+  <g transform="translate(50, 10)">
+    <ellipse cx="47" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+    <ellipse cx="73" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+    <circle cx="60" cy="66" r="30" fill="url(#gl404)" stroke="#0F172A" stroke-width="3"/>
+    <path d="M36 52 C45 48, 52 54, 48 64 C44 72, 37 68, 36 52 Z" fill="#22C55E"/>
+    <path d="M70 48 C80 46, 86 56, 80 68 C74 78, 66 70, 70 48 Z" fill="#22C55E"/>
+    <g transform="rotate(-12 60 36)">
+      <path d="M39 38 C40 24, 80 24, 81 38 Z" fill="#EAB308" stroke="#0F172A" stroke-width="2.6"/>
+      <ellipse cx="60" cy="39" rx="27" ry="5.5" fill="#EAB308" stroke="#0F172A" stroke-width="2.6"/>
+    </g>
+    <circle cx="50" cy="61" r="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+    <circle cx="70" cy="61" r="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+    <circle cx="48" cy="60" r="2.6" fill="#0F172A"/>
+    <circle cx="72" cy="62" r="2.6" fill="#0F172A"/>
+    <ellipse cx="60" cy="76" rx="4.5" ry="3.5" fill="#0F172A"/>
+    <!-- Question Mark Beacon -->
+    <path d="M98 28 C98 20 112 20 112 28 C112 34 105 35 105 40" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="105" cy="48" r="2.8" fill="#FACC15"/>
+  </g>
+</svg>

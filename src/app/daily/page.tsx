@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { CountrySilhouette } from '../../components/game/CountrySilhouette';
 import { WorldMapPicker } from '../../components/game/LazyMap';
 import { useAuth } from '../../components/providers/AuthProvider';
+import { GameImage } from '../../components/ui/GameImage';
 import { ShareOnXButton } from '../../components/ui/ShareOnXButton';
 import { GAME_MODE_META } from '../../shared/constants';
 import { buildDailyShareQuery, buildDailyShareText } from '../../shared/share';
@@ -126,15 +127,24 @@ export default function DailyChallengePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
-            <Calendar className="h-4 w-4" /> Daily Challenge • {data.challengeDate} UTC
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#25334F] bg-[#11192B] p-4 sm:p-5">
+        <div className="flex items-center gap-4">
+          <img
+            src="/art/daily-globe.svg"
+            alt="Daily Challenge Globe"
+            className="h-16 w-20 rounded-xl border border-[#3a4784] bg-[#0B111E] object-contain shrink-0"
+          />
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
+              <Calendar className="h-4 w-4" /> Daily Challenge • {data.challengeDate} UTC
+            </div>
+            <h1 className="mt-1 text-2xl font-bold text-white">{GAME_MODE_META[data.mode].label}</h1>
           </div>
-          <h1 className="mt-1 text-2xl font-bold text-white">{GAME_MODE_META[data.mode].label}</h1>
         </div>
 
-        <p>One guess · Up to 130 points</p>
+        <p className="text-xs sm:text-sm font-semibold text-slate-300">
+          One global puzzle per day · Up to 130 points
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -297,10 +307,10 @@ export default function DailyChallengePage() {
                         onClick={() => void submitDaily(c.choiceId)}
                         className="rounded-xl border border-[#25334F] bg-[#0B111E] p-2.5 hover:border-blue-500 disabled:opacity-50"
                       >
-                        <img
+                        <GameImage
                           src={c.flagUrl}
                           alt={'Daily flag choice ' + (i + 1)}
-                          className="w-full aspect-[4/3] rounded object-cover"
+                          className="w-full aspect-[4/3] rounded-md bg-[#090e26]"
                         />
                       </button>
                     ))}

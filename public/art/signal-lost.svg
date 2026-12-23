@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 140" fill="none">
+  <defs>
+    <radialGradient id="glSig" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="60%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </radialGradient>
+  </defs>
+  <!-- Signal Waves -->
+  <path d="M138 36 C152 24 168 24 182 36" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M146 48 C155 40 165 40 174 48" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="160" cy="58" r="5" fill="#FACC15"/>
+  <path d="M160 63 L148 112 H172 Z" fill="#334155" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Globi Adjusting Connection -->
+  <g transform="translate(22, 10)">
+    <ellipse cx="47" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+    <ellipse cx="73" cy="98" rx="7.5" ry="4.5" fill="#78350F" stroke="#0F172A" stroke-width="2.5"/>
+    <circle cx="60" cy="66" r="30" fill="url(#glSig)" stroke="#0F172A" stroke-width="3"/>
+    <path d="M36 52 C45 48, 52 54, 48 64 C44 72, 37 68, 36 52 Z" fill="#22C55E"/>
+    <path d="M70 48 C80 46, 86 56, 80 68 C74 78, 66 70, 70 48 Z" fill="#22C55E"/>
+    <path d="M39 38 C40 24, 80 24, 81 38 Z" fill="#EAB308" stroke="#0F172A" stroke-width="2.6"/>
+    <ellipse cx="60" cy="39" rx="27" ry="5.5" fill="#EAB308" stroke="#0F172A" stroke-width="2.6"/>
+    <circle cx="50" cy="61" r="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+    <circle cx="70" cy="61" r="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+    <circle cx="51" cy="61" r="2.6" fill="#0F172A"/>
+    <circle cx="71" cy="61" r="2.6" fill="#0F172A"/>
+    <path d="M52 75 Q60 80 68 75" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

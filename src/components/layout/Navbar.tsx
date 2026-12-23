@@ -1,15 +1,16 @@
 'use client';
+import { BookOpen, ChevronDown, House, Settings, Volume2, VolumeX, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Settings, Volume2, VolumeX, X, ChevronDown, House, BookOpen } from 'lucide-react';
-import { useEffects } from '../providers/Effects';
-import { useAuth } from '../providers/AuthProvider';
-import { useSocket } from '../providers/SocketProvider';
-import { QuickPlayCard } from '../auth/QuickPlayCard';
-import { PixelIcon } from '../ui/PixelIcon';
-import { isTerminalMatchState } from '@/shared/state-machine';
 import { GAME_MODE_META } from '@/shared/constants';
+import { isTerminalMatchState } from '@/shared/state-machine';
+import { QuickPlayCard } from '../auth/QuickPlayCard';
+import { useAuth } from '../providers/AuthProvider';
+import { useEffects } from '../providers/Effects';
+import { useSocket } from '../providers/SocketProvider';
+import { GameImage } from '../ui/GameImage';
+import { PixelIcon } from '../ui/PixelIcon';
 
 export function Navbar() {
   const path = usePathname(),
@@ -23,17 +24,21 @@ export function Navbar() {
   );
   const [confirmSwitch, setConfirmSwitch] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     setPanel(null);
     setConfirmSwitch(false);
   }, [path]);
+
   useEffect(() => {
     setConfirmSwitch(false);
     if (panel) ref.current?.showModal();
     else ref.current?.close();
   }, [panel]);
+
   const live = activeMatch && !isTerminalMatchState(activeMatch.state);
   const muted = !sound || settings?.soundEnabled === false;
+
   return (
     <>
       <header className="topbar">
@@ -67,7 +72,12 @@ export function Navbar() {
         </button>
         {user ? (
           <button className="mini" onClick={() => setPanel('Player')} aria-label="Player menu">
-            <img src={user.avatarUrl} alt="" width="25" />
+            <GameImage
+              src={user.avatarUrl}
+              alt=""
+              fallbackKind="avatar"
+              className="h-6 w-6 rounded-md"
+            />
             <span className="truncate max-w-32">{user.username}</span>
             <ChevronDown size={16} />
           </button>
@@ -83,6 +93,7 @@ export function Navbar() {
           </button>
         )}
       </header>
+
       {live && path !== '/match/' + activeMatch.matchId && (
         <Link className="return" href={'/match/' + activeMatch.matchId}>
           Return to match · Clock running
@@ -93,8 +104,9 @@ export function Navbar() {
           Searching for an opponent · Cancel search
         </button>
       )}
+
       <dialog
-        className="pop"
+        className={`pop ${panel === 'How to play' ? 'w-[min(640px,95vw)]' : ''}`}
         ref={ref}
         aria-label={panel || 'Menu'}
         onCancel={() => setPanel(null)}
@@ -102,13 +114,14 @@ export function Navbar() {
           if (e.target === ref.current) setPanel(null);
         }}
       >
-        <section className="space-y-4 p-6">
+        <section className="space-y-4 p-6 overflow-y-auto max-h-[85svh]">
           <div className="flex justify-between items-center">
             <h2>{panel === 'QuickPlay' ? 'Play as Guest' : panel}</h2>
             <button aria-label="Close" className="mini" onClick={() => setPanel(null)}>
               <X />
             </button>
           </div>
+
           {panel === 'QuickPlay' && !user && (
             <QuickPlayCard
               title="Enter Country Clash"
@@ -117,14 +130,15 @@ export function Navbar() {
               onSuccess={() => setPanel(null)}
             />
           )}
+
           {panel === 'Player' && user && (
             <>
               <div className="flex items-center gap-2">
                 {user.flagUrl && (
-                  <img
+                  <GameImage
                     src={user.flagUrl}
                     alt={user.countryName ?? 'Flag'}
-                    className="h-4 w-6 rounded-sm object-cover"
+                    className="h-4 w-6 rounded-sm"
                   />
                 )}
                 <span>
@@ -199,6 +213,7 @@ export function Navbar() {
               )}
             </>
           )}
+
           {panel === 'Settings' && (
             <>
               <p>On this device</p>
@@ -221,43 +236,66 @@ export function Navbar() {
               )}
               {user && (
                 <Link className="mini" onClick={() => setPanel(null)} href="/settings">
-                  Player settings & friends
+                  Player settings &amp; friends
                 </Link>
               )}
             </>
           )}
+
           {panel === 'How to play' && (
-            <>
-              <p>
-                Play five rounds in one mode. Each round lasts up to 20 seconds. Once either
-                player locks an answer or solves the word, the other has at most 5 seconds left.
-              </p>
-              <p>
-                <strong className="block text-amber-300">How to win</strong>
-                Whoever gets more answers right wins. Both players can score in the same round. Ties
-                go to the player with more points, then to the player who spent less total time
-                on correct answers. If all three are tied, it’s a draw.
-              </p>
-              {Object.entries(GAME_MODE_META).map(([key, m]) => (
-                <p key={key}>
-                  <strong className="block text-amber-300">{m.label}</strong>
-                  {m.rules}
+            <div className="space-y-4 text-sm text-slate-200">
+              <div className="rounded-xl border border-[#3a4784] bg-[#121742] p-3.5 space-y-1.5">
+                <strong className="block text-amber-300">Match Format &amp; Timer</strong>
+                <p>
+                  Every match plays <strong>5 rounds</strong> of 1 mode, up to{' '}
+                  <strong>20 seconds</strong> per round. When one player locks an answer (or solves
+                  Hangman), the rival’s clock drops to at most <strong>5 seconds</strong> — while
+                  your own locked timer freezes cleanly!
                 </p>
-              ))}
-              <p>
-                Map and flag answers earn 100 points. In all modes, finish correctly first for 20
-                extra points and earn up to 30 for speed.
-              </p>
-              <p>
-                Daily challenges allow one submission per UTC day.
-              </p>
-            </>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {[
+                  ['FLAG_ROULETTE', '/art/mode-flag-roulette.svg'],
+                  ['COUNTRY_HANGMAN', '/art/mode-country-hangman.svg'],
+                  ['BORDER_BATTLE', '/art/mode-border-battle.svg'],
+                ].map(([key, art]) => {
+                  const meta = GAME_MODE_META[key as keyof typeof GAME_MODE_META];
+                  return (
+                    <div
+                      key={key}
+                      className="rounded-xl border border-[#3a4784] bg-[#121742] overflow-hidden"
+                    >
+                      <img src={art} alt={meta.label} className="w-full h-20 object-cover" />
+                      <div className="p-2.5">
+                        <strong className="block text-amber-300 text-xs">{meta.label}</strong>
+                        <p className="text-xs text-slate-300 mt-1">{meta.rules}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl border border-[#3a4784] bg-[#121742] p-3.5 space-y-1.5">
+                <strong className="block text-amber-300">Scoring &amp; How to Win</strong>
+                <p>
+                  Whoever gets <strong>more correct answers out of 5</strong> wins. Map &amp; Flag
+                  answers earn <strong>100 base pts</strong>. Finishing correctly first earns{' '}
+                  <strong>+20 pts</strong>, plus up to <strong>+30 speed pts</strong>. Ties break by
+                  total battle points, then fastest cumulative correct time.
+                </p>
+              </div>
+            </div>
           )}
+
           {live && (
-            <p className="text-amber-300">The match clock keeps running while this menu is open.</p>
+            <p className="text-amber-300 text-xs">
+              The match clock keeps running while this menu is open.
+            </p>
           )}
         </section>
       </dialog>
+
       {home && (
         <button className="help-link" onClick={() => setPanel('How to play')}>
           <BookOpen size={21} />

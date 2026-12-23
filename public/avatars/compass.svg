@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#182238"/>
-  <circle cx="32" cy="32" r="18" stroke="#10B981" stroke-width="2.5"/>
-  <polygon points="32,18 37,32 32,46 27,32" fill="#34D399" fill-opacity="0.25" stroke="#34D399" stroke-width="2"/>
-  <circle cx="32" cy="32" r="3" fill="#10B981"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="avCompBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="80" height="80" rx="20" fill="url(#avCompBg)"/>
+  <rect x="2" y="2" width="76" height="76" rx="18" stroke="#34D399" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="40" cy="42" r="24" fill="#0B132B" stroke="#FBBF24" stroke-width="3"/>
+  <circle cx="40" cy="42" r="19" stroke="#34D399" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <circle cx="40" cy="14" r="4" stroke="#FBBF24" stroke-width="2.5"/>
+  <polygon points="40,22 46,42 40,38 34,42" fill="#F43F5E"/>
+  <polygon points="40,62 46,42 40,46 34,42" fill="#38BDF8"/>
+  <circle cx="40" cy="42" r="4" fill="#FEF08A" stroke="#0F172A" stroke-width="1.5"/>
 </svg>

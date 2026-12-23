@@ -1,6 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#182238"/>
-  <circle cx="32" cy="32" r="18" stroke="#F43F5E" stroke-width="2.5"/>
-  <path d="M22 22L42 42M42 22L22 42" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="5" fill="#182238" stroke="#FB7185" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="avMerBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D1F"/>
+    </linearGradient>
+  </defs>
+  <rect width="80" height="80" rx="20" fill="url(#avMerBg)"/>
+  <rect x="2" y="2" width="76" height="76" rx="18" stroke="#FBBF24" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Golden Astrolabe / Meridian Ring -->
+  <circle cx="40" cy="40" r="24" stroke="#FBBF24" stroke-width="3"/>
+  <ellipse cx="40" cy="40" rx="11" ry="24" stroke="#38BDF8" stroke-width="2.2"/>
+  <ellipse cx="40" cy="40" rx="24" ry="11" stroke="#38BDF8" stroke-width="2.2"/>
+  <circle cx="40" cy="40" r="6" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/>
+  <circle cx="24" cy="24" r="2.5" fill="#FDE047"/>
+  <circle cx="58" cy="22" r="2" fill="#F8FAFC"/>
+  <circle cx="56" cy="58" r="2.5" fill="#34D399"/>
 </svg>

@@ -11,6 +11,7 @@ interface WorldMapPickerProps {
   disabled?: boolean;
   revealCorrectIso3?: string | null;
   revealCentroid?: [number, number] | null;
+  onReadyChange?: (readyOrFallback: boolean) => void;
 }
 
 export function WorldMapPicker({
@@ -19,6 +20,7 @@ export function WorldMapPicker({
   disabled = false,
   revealCorrectIso3 = null,
   revealCentroid = null,
+  onReadyChange,
 }: WorldMapPickerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -29,6 +31,7 @@ export function WorldMapPicker({
   const [territoryNotice, setTerritoryNotice] = useState<string | null>(null);
   const [countries, setCountries] = useState<{ iso3: string; name: string }[]>([]);
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     fetch('/api/countries', { cache: 'force-cache' })
       .then((r) => r.json())
@@ -39,6 +42,10 @@ export function WorldMapPicker({
 
   disabledRef.current = disabled;
   onSelectRef.current = onSelectCountry;
+
+  useEffect(() => {
+    onReadyChange?.(mapReady || failed);
+  }, [mapReady, failed, onReadyChange]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -100,13 +107,23 @@ export function WorldMapPicker({
               },
             },
             {
+              id: 'countries-wrong-reveal',
+              type: 'fill',
+              source: 'countries',
+              filter: ['==', ['get', 'iso3'], '__NONE__'],
+              paint: {
+                'fill-color': '#F43F5E',
+                'fill-opacity': 0.85,
+              },
+            },
+            {
               id: 'countries-correct-reveal',
               type: 'fill',
               source: 'countries',
               filter: ['==', ['get', 'iso3'], '__NONE__'],
               paint: {
                 'fill-color': '#10B981',
-                'fill-opacity': 0.85,
+                'fill-opacity': 0.9,
               },
             },
             {
@@ -126,6 +143,16 @@ export function WorldMapPicker({
               paint: {
                 'line-color': '#93C5FD',
                 'line-width': 2.2,
+              },
+            },
+            {
+              id: 'countries-correct-border',
+              type: 'line',
+              source: 'countries',
+              filter: ['==', ['get', 'iso3'], '__NONE__'],
+              paint: {
+                'line-color': '#6EE7B7',
+                'line-width': 2.6,
               },
             },
           ],
@@ -222,7 +249,14 @@ export function WorldMapPicker({
     const map = mapRef.current;
     if (!map || !mapReady) return;
     const revealVal = revealCorrectIso3 ?? '__NONE__';
+    const wrongVal =
+      revealCorrectIso3 && selectedIso3 && selectedIso3 !== revealCorrectIso3
+        ? selectedIso3
+        : '__NONE__';
     map.setFilter('countries-correct-reveal', ['==', ['get', 'iso3'], revealVal]);
+    map.setFilter('countries-correct-border', ['==', ['get', 'iso3'], revealVal]);
+    map.setFilter('countries-wrong-reveal', ['==', ['get', 'iso3'], wrongVal]);
+
     if (revealCorrectIso3 && revealCentroid) {
       map.flyTo({
         center: revealCentroid,
@@ -236,7 +270,7 @@ export function WorldMapPicker({
         zoom: Math.max(0, Math.log2((map.getContainer().clientWidth || 800) / 512)),
       });
     }
-  }, [revealCorrectIso3, revealCentroid, mapReady]);
+  }, [revealCorrectIso3, revealCentroid, selectedIso3, mapReady]);
 
   const handleResetView = () => {
     mapRef.current?.flyTo({
@@ -247,14 +281,14 @@ export function WorldMapPicker({
   };
 
   return (
-    <div className="relative w-full h-[clamp(280px,49svh,570px)] rounded-xl border border-[#25334F] bg-[#111842] overflow-hidden">
+    <div className="relative w-full h-[clamp(280px,49svh,570px)] rounded-xl border-2 border-[#35437c] bg-[#111842] overflow-hidden shadow-lg">
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Map status bar top-left */}
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2">
         <select
           aria-label="Select country"
-          className="pointer-events-auto max-w-[195px] rounded-lg bg-[#121740] border border-indigo-400 px-2 py-2 text-sm"
+          className="pointer-events-auto max-w-[205px] rounded-lg bg-[#121740]/95 border border-indigo-400 px-2.5 py-2 text-sm shadow"
           value={selectedIso3 ?? ''}
           disabled={disabled}
           onChange={(e) => {
@@ -266,7 +300,7 @@ export function WorldMapPicker({
           }}
         >
           <option value="" disabled>
-            Map or country list
+            Map or search country…
           </option>
           {countries.map((c) => (
             <option value={c.iso3} key={c.iso3}>
@@ -275,11 +309,25 @@ export function WorldMapPicker({
           ))}
         </select>
         {hoveredName && (
-          <div className="hidden sm:block rounded-md border border-[#25334F] bg-[#0B111E]/85 px-2.5 py-1 text-xs text-slate-200">
+          <div className="hidden sm:block rounded-md border border-[#3a4784] bg-[#0B111E]/90 px-2.5 py-1 text-xs font-semibold text-slate-100">
             {hoveredName}
           </div>
         )}
       </div>
+
+      {/* Color Legend on reveal */}
+      {revealCorrectIso3 && (
+        <div className="pointer-events-none absolute top-3 right-3 flex items-center gap-2 rounded-lg border border-[#35437c] bg-[#0B111E]/90 px-2.5 py-1 text-xs">
+          <span className="inline-flex items-center gap-1 text-emerald-300 font-bold">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Correct
+          </span>
+          {selectedIso3 && selectedIso3 !== revealCorrectIso3 && (
+            <span className="inline-flex items-center gap-1 text-rose-300 font-bold">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Your pick
+            </span>
+          )}
+        </div>
+      )}
 
       {territoryNotice && (
         <div className="absolute bottom-3 left-3 right-14 sm:right-auto rounded-md border border-amber-500/40 bg-[#182238]/95 px-3 py-1.5 text-xs text-amber-200">
@@ -292,7 +340,7 @@ export function WorldMapPicker({
         <button
           type="button"
           onClick={() => mapRef.current?.zoomIn({ duration: 200 })}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#25334F] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#35437c] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
           aria-label="Zoom in"
         >
           <Plus className="h-4 w-4" />
@@ -300,7 +348,7 @@ export function WorldMapPicker({
         <button
           type="button"
           onClick={() => mapRef.current?.zoomOut({ duration: 200 })}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#25334F] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#35437c] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
           aria-label="Zoom out"
         >
           <Minus className="h-4 w-4" />
@@ -308,7 +356,7 @@ export function WorldMapPicker({
         <button
           type="button"
           onClick={handleResetView}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#25334F] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#35437c] bg-[#11192B]/90 text-slate-200 hover:bg-[#182238]"
           aria-label="Reset map view"
           title="Reset view"
         >
@@ -317,9 +365,9 @@ export function WorldMapPicker({
       </div>
 
       {!mapReady && (
-        <div className="pointer-events-none absolute inset-x-0 inset-y-16 flex items-center justify-center bg-[#111842]/80 text-sm text-slate-400">
+        <div className="pointer-events-none absolute inset-x-0 inset-y-16 flex items-center justify-center bg-[#111842]/80 text-sm text-slate-300">
           <Crosshair className="mr-2 h-4 w-4 animate-spin text-blue-400" />
-          {failed ? 'Map unavailable. Use the country list above.' : 'Loading world map…'}
+          {failed ? 'Map unavailable. Use the country selector above.' : 'Loading interactive world map…'}
         </div>
       )}
     </div>

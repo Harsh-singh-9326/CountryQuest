@@ -689,10 +689,12 @@ button:disabled {
   border-radius: 12px;
 }
 .versus b,
-.hud b,
-.results h1 {
+.hud b {
   font: 400 48px/1 var(--display);
   color: #ffda60;
+}
+.results h1 {
+  font: 400 48px/1 var(--display);
 }
 .arena {
   max-width: 1080px;
@@ -774,7 +776,7 @@ button:disabled {
   color: #eef1ff;
   font-size: 14px;
 }
-.clock > div {
+.clock > .clock-track {
   height: 7px;
   position: absolute;
   bottom: 0;
@@ -783,11 +785,10 @@ button:disabled {
   background: #0e1137;
   border-radius: 6px;
 }
-.clock > div > div {
+.clock > .clock-track > div {
   height: 100%;
   border-radius: 6px;
   background: currentColor;
-  transition: width 0.1s linear;
 }
 .reactions {
   position: absolute;
@@ -883,7 +884,7 @@ button:disabled {
     font-size: 13px;
   }
   .portrait {
-    width: 30px;
+    width: 32px;
   }
   .portrait svg {
     height: 32px;
@@ -994,4 +995,19 @@ button:disabled {
     transform: translateY(0) scale(1);
     opacity: 1;
   }
+}
+@keyframes key-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.animate-shake {
+  animation: key-shake 0.28s ease-in-out 2;
 }

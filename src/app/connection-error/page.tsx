@@ -28,6 +28,11 @@ export default function ConnectionErrorPage() {
   return (
     <div className="mx-auto max-w-xl px-4 py-16">
       <div className="rounded-2xl border border-[#25334F] bg-[#11192B] p-8 space-y-6">
+        <img
+          src="/art/signal-lost.svg"
+          alt="Globi checking server signal"
+          className="mx-auto h-28 w-auto"
+        />
         <div className="flex items-center gap-3">
           {connectionStatus === 'connected' ? (
             <CheckCircle2 className="h-8 w-8 text-emerald-400" />

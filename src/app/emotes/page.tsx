@@ -123,7 +123,7 @@ export default function EmotesCollectionPage() {
           <button
             type="button"
             onClick={() => setMuteEmotes((m) => !m)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium whitespace-nowrap ${
               muteEmotes
                 ? 'border-rose-500/40 bg-rose-950/40 text-rose-200'
                 : 'border-[#25334F] bg-[#11192B] text-slate-200'
@@ -131,11 +131,11 @@ export default function EmotesCollectionPage() {
           >
             {muteEmotes ? (
               <>
-                <VolumeX className="h-4 w-4" /> Emotes Muted
+                <VolumeX className="h-4 w-4 shrink-0" /> Emotes Muted
               </>
             ) : (
               <>
-                <Volume2 className="h-4 w-4 text-emerald-400" /> Emotes Active
+                <Volume2 className="h-4 w-4 shrink-0 text-emerald-400" /> Emotes Active
               </>
             )}
           </button>
@@ -145,18 +145,18 @@ export default function EmotesCollectionPage() {
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50 whitespace-nowrap"
             >
-              <Save className="h-4 w-4" />
+              <Save className="h-4 w-4 shrink-0" />
               {saving ? 'Saving...' : 'Save Deck'}
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setShowGuestPrompt((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500"
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 whitespace-nowrap"
             >
-              <Save className="h-4 w-4" />
+              <Save className="h-4 w-4 shrink-0" />
               Enter Name to Save
             </button>
           )}

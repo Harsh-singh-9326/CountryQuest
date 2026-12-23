@@ -110,33 +110,24 @@ export function LeaderboardView({
 
       {/* Period Navigation Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-[#25334F] pb-3">
-        {tabs.map((t) => {
-          const active = period === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setPeriod(t.key)}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? 'bg-blue-600 text-white'
-                  : 'border border-[#25334F] bg-[#11192B] text-slate-300 hover:bg-[#182238]'
-              }`}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-        <div className="ml-auto hidden sm:flex items-center gap-2 text-xs text-slate-500">
-          <Link href="/leaderboard/global" className="hover:text-slate-300">
-            /global
-          </Link>
-          <Link href="/leaderboard/weekly" className="hover:text-slate-300">
-            /weekly
-          </Link>
-          <Link href="/leaderboard/monthly" className="hover:text-slate-300">
-            /monthly
-          </Link>
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((t) => {
+            const active = period === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setPeriod(t.key)}
+                className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-blue-600 text-white'
+                    : 'border border-[#25334F] bg-[#11192B] text-slate-300 hover:bg-[#182238]'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -182,33 +173,33 @@ export function LeaderboardView({
                       key={e.playerId}
                       className={isSelf ? 'bg-blue-950/25' : 'hover:bg-[#182238]/50'}
                     >
-                      <td className="px-4 py-3 font-mono font-bold text-slate-300">
+                      <td className="px-3 sm:px-4 py-3 font-mono font-bold text-slate-300 whitespace-nowrap">
                         #{e.rank}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 sm:px-4 py-3 max-w-[165px] sm:max-w-none">
                         <Link
                           href={`/profile/${e.username}`}
-                          className="flex items-center gap-2.5 hover:underline"
+                          className="flex items-center gap-2 hover:underline min-w-0"
                         >
                           <img
                             src={e.avatarUrl}
                             alt={e.username}
-                            className="h-7 w-7 rounded border border-[#25334F]"
+                            className="h-7 w-7 rounded border border-[#25334F] shrink-0"
                           />
                           {e.flagUrl && (
                             <img
                               src={e.flagUrl}
                               alt={e.countryName ?? 'Flag'}
                               title={e.countryName}
-                              className="h-3.5 w-5 rounded-sm object-cover"
+                              className="h-3.5 w-5 rounded-sm object-contain shrink-0"
                             />
                           )}
-                          <span className="font-medium text-white">
+                          <span className="font-medium text-white truncate">
                             {e.username}
                           </span>
                         </Link>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 sm:px-4 py-3 whitespace-nowrap">
                         <TierBadge tier={e.tier} />
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-semibold text-blue-300">

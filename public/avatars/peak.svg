@@ -1,5 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#182238"/>
-  <path d="M12 46L26 22L36 37L42 29L52 46H12Z" fill="#3B82F6" fill-opacity="0.22" stroke="#60A5FA" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="44" cy="20" r="4" fill="#FBBF24"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="avPeakBg" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="65%" stop-color="#BE185D"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+  <rect width="80" height="80" rx="20" fill="url(#avPeakBg)"/>
+  <rect x="2" y="2" width="76" height="76" rx="18" stroke="#F472B6" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="57" cy="24" r="9" fill="#FDE047"/>
+  <path d="M12 64 L32 25 L48 48 L56 36 L70 64 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M32 25 L26 37 L31 35 L35 39 L39 36 Z" fill="#F8FAFC"/>
+  <path d="M56 36 L52 44 L56 42 L60 45 Z" fill="#F8FAFC"/>
+  <path d="M32 25 V14" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M32 14 L42 17 L32 21 Z" fill="#38BDF8"/>
 </svg>

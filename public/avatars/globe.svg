@@ -1,7 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#182238"/>
-  <circle cx="32" cy="32" r="18" stroke="#3B82F6" stroke-width="2.5"/>
-  <ellipse cx="32" cy="32" rx="9" ry="18" stroke="#60A5FA" stroke-width="2"/>
-  <line x1="14" y1="32" x2="50" y2="32" stroke="#60A5FA" stroke-width="2"/>
-  <path d="M17 22H47M17 42H47" stroke="#3B82F6" stroke-width="1.5" stroke-opacity="0.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="avGlobeBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <radialGradient id="avGlobeSphere" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </radialGradient>
+    <clipPath id="avGlobeClip"><circle cx="40" cy="40" r="24"/></clipPath>
+  </defs>
+  <rect width="80" height="80" rx="20" fill="url(#avGlobeBg)"/>
+  <rect x="2" y="2" width="76" height="76" rx="18" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="40" cy="40" r="24" fill="url(#avGlobeSphere)" stroke="#0F172A" stroke-width="2.5"/>
+  <g clip-path="url(#avGlobeClip)" fill="#34D399" stroke="#059669" stroke-width="1">
+    <path d="M20 28 C28 24, 35 28, 33 35 C31 41, 38 44, 34 52 C29 57, 21 53, 20 44 Z"/>
+    <path d="M46 22 C54 20, 62 27, 60 35 C58 41, 52 40, 50 47 C47 54, 55 58, 48 63 C42 64, 41 55, 43 46 Z"/>
+  </g>
+  <ellipse cx="40" cy="40" rx="24" ry="9" stroke="#BFDBFE" stroke-opacity="0.55" stroke-width="1.6"/>
+  <path d="M25 25 A18 18 0 0 1 40 19" stroke="#F0F9FF" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  <circle cx="61" cy="20" r="3" fill="#FACC15"/>
 </svg>
